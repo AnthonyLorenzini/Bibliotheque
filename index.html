@@ -433,7 +433,7 @@ async function openBook(b){
   stage=root.querySelector('x-st');pw=root.querySelector('.pw');ush=root.querySelector('.ush');fsc=root.querySelector('.fsc');
   $('#rtitle').textContent=b.title;$('#reader').hidden=false;$('#reader').classList.remove('calm');$('#rset').hidden=true;document.body.style.overflow='hidden';
   await loadFont();
-  await chapter(b.pos?.i||0,b.pos?.f||0);
+  await chapter(b.pos?.i||0,b.pos?.f||0);countSoon();
 }
 /* un « jeu » = un chapitre : sa feuille de style + 1 à 3 feuillets identiques */
 async function buildSet(i){
@@ -460,9 +460,9 @@ const setPos=(w,p)=>{w.querySelector('.bk').style.transform=`translateX(${-p*R.s
 function setVars(){
   const W=page.clientWidth,H=page.clientHeight,two=W>760,mx=Math.round(Math.min(72,Math.max(20,W*.06))),mt=Math.round($('#rbar').offsetHeight+Math.min(34,Math.max(14,H*.025))),mb=44,G=two?64:40,tw=W-2*mx,cw=two?(tw-G)/2:tw;
   const v={'--w':tw,'--h':H-mt-mb,'--cw':cw,'--g':G,'--fs':fs,'--mt':mt,'--mb':mb,'--mx':mx};for(const k in v)page.style.setProperty(k,v[k]+'px');
-  page.classList.toggle('two',two);R.two=two;R.step=tw+G;R.G=G;
+  page.classList.toggle('two',two);R.two=two;R.step=tw+G;R.G=G;R.cw=cw;
 }
-function measure(S){const bk=S.L[0].querySelector('.bk');S.n=Math.max(1,Math.ceil((bk.scrollWidth+R.G-2)/R.step))}
+function measure(S){const bk=S.L[0].querySelector('.bk'),sw=bk.scrollWidth;S.n=Math.max(1,Math.ceil((sw+R.G-2)/R.step));S.cols=R.two?Math.max(1,Math.min(2*S.n,Math.ceil((sw+R.G-2)/(R.cw+R.G)))):S.n}
 function idle(){
   for(const w of stage.querySelectorAll('x-w')){const on=!!R.S&&w===R.S.L[0];w.className=w===pw?'pw':on?'on':'';w.style.cssText=on?'z-index:1':'';const l=w.firstElementChild;l.style.transform='';l.style.clipPath='';l.style.webkitClipPath=''}
   ush.className='ush';fsc.className='fsc';
@@ -472,16 +472,36 @@ async function chapter(i,frac){
   setTimeout(()=>{if(R&&R.S===S&&!F)ensureClones(S)},500);
 }
 function layout(frac=0){
-  if(!R||!R.S)return;if(F)endFlip(F,F.goal);setVars();for(const w of R.S.L)w.querySelector('.bk').style.transform='';measure(R.S);show(Math.round(frac*(R.S.n-1)));
+  if(!R||!R.S)return;if(F)endFlip(F,F.goal);setVars();for(const w of R.S.L)w.querySelector('.bk').style.transform='';measure(R.S);show(Math.round(frac*(R.S.n-1)));countSoon();
 }
 function show(p){
   const S=R.S;S.p=Math.max(0,Math.min(S.n-1,p));R.i=S.i;R.p=S.p;R.n=S.n;setPos(S.L[0],S.p);
-  const L=R.b.spine.length,prog=(R.i+(R.p+1)/R.n)/L;
-  $('#rfoot').textContent=`Page ${R.p+1} / ${R.n} du chapitre · ${Math.round(prog*100)} % du livre`;
+  const L=R.b.spine.length;let prog=(R.i+(R.p+1)/R.n)/L;
+  const c=R.counts;if(c&&c.length===L){let before=0,total=0;for(let j=0;j<L;j++){const v=j===S.i?S.cols:c[j];total+=v;if(j<S.i)before+=v}
+    const a=before+(R.two?2*S.p:S.p)+1,z=Math.min(before+S.cols,R.two?a+1:a);prog=z/total;
+    $('#rfoot').textContent=`${z>a?`Pages ${a}–${z}`:`Page ${a}`} sur ${total} · ${Math.round(prog*100)} %`}
+  else $('#rfoot').textContent=`Page ${R.p+1} / ${R.n} du chapitre · comptage des pages du livre…`;
   R.b.pos={i:R.i,f:R.n>1?R.p/(R.n-1):0};R.b.progress=prog>.995||(R.i===L-1&&R.p===R.n-1)?1:prog;R.b.last=Date.now();
   clearTimeout(saveT);saveT=setTimeout(()=>putBook(R.b),400);
 }
 const keep=()=>R&&R.n>1?R.p/(R.n-1):0;
+/* nombre total de pages : chaque chapitre est mis en page en arrière-plan avec les réglages actuels (gardé en mémoire par livre) */
+let cT=0;
+const pkey=()=>`${page.clientWidth}x${page.clientHeight}|${fs}|${fontId}`;
+function countSoon(){if(!R||R.ckey===pkey())return;R.ckey=pkey();R.counts=null;clearTimeout(cT);cT=setTimeout(countAll,500)}
+const pause=()=>new Promise(r=>{const w=()=>(!R||!F)?r():setTimeout(w,120);setTimeout(w,20)});
+const imgsReady=S=>Promise.race([Promise.all([...S.L[0].querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,1500))]);
+async function countAll(){
+  if(!R)return;const tok={},b=R.b,k=pkey();R.tok=tok;
+  if(b.pc&&b.pc.key===k&&b.pc.counts.length===b.spine.length){R.counts=b.pc.counts;if(R.S)show(R.S.p);return}
+  const c=[];
+  for(let i=0;i<b.spine.length;i++){await pause();if(!R||R.tok!==tok||pkey()!==k)return;
+    if(R.S&&R.S.i===i){c.push(R.S.cols);continue}
+    let S;try{S=await buildSet(i)}catch(e){c.push(1);continue}
+    if(!R||R.tok!==tok){S&&S.st.isConnected&&dropSet(S);return}
+    await imgsReady(S);measure(S);c.push(S.cols);dropSet(S)}
+  R.counts=c;b.pc={key:k,counts:c};putBook(b);if(R.S)show(R.S.p);
+}
 
 /* ---------- la page qui tourne ---------- */
 const reduced=()=>fxMode==='none'||matchMedia('(prefers-reduced-motion: reduce)').matches;
