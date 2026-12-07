@@ -46,9 +46,11 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 </header>
 <p id="status" aria-live="polite"></p>
 <div id="layb" hidden>
+  <label class="lb" for="zr">Zoom <input id="zr" type="range" min="35" max="100" step="5"><span id="zv"></span></label>
   <label class="lb" for="szr">Taille des livres <input id="szr" type="range" min="55" max="115" step="5"><span id="szv"></span></label>
-  <span class="lb">Espacement <span class="sg" data-set="esp"><button type="button" data-v="rep">Réparti</button><button type="button" data-v="serre">Serré</button><button type="button" data-v="colle">Collé</button></span></span>
   <span class="lb">Tomes d'une saga <span class="sg" data-set="tom"><button type="button" data-v="ecart">Écartés</button><button type="button" data-v="normal">Normaux</button><button type="button" data-v="serre">Serrés</button></span></span>
+  <span class="lb">Étagères <span class="sg" data-set="rows"><button type="button" data-v="-1" aria-label="Retirer la dernière étagère">−</button><button type="button" data-v="1" aria-label="Ajouter une étagère">+</button></span></span>
+  <span class="lb">Tout réaligner <span class="sg" data-set="re"><button type="button" data-v="rep" data-l="Réparti">Réparti</button><button type="button" data-v="serre" data-l="Serré">Serré</button><button type="button" data-v="colle" data-l="Collé">Collé</button></span></span>
 </div>
 
 <style>
@@ -182,6 +184,15 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 #layb .sg button+button{border-left:1px solid var(--line)}
 #layb .sg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #layb input[type=range]{width:150px;accent-color:var(--acc)}#szv{min-width:42px;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* placement libre : chaque livre ou saga est posé à une position précise de son étagère */
+#shelf{touch-action:pan-x pan-y}#zw{transform-origin:50% 0}
+.row.free{display:block;padding:0}.row.free>.slot:not(.dslot){position:absolute;bottom:0}
+.tags.free{display:block;padding:0}.tags.free>span{position:absolute;top:0;bottom:0;align-items:center}
+.row.drop-in{outline:2px dashed rgb(201 165 96/.75);outline-offset:-2px;border-radius:6px}
+.ghost{position:absolute;bottom:5px;height:11px;border-radius:6px;background:rgb(201 165 96/.6);box-shadow:0 0 0 2px rgb(255 245 220/.75);pointer-events:none;z-index:2}
+.topz.hang{z-index:40!important}
+.dv svg{pointer-events:none}.dv svg *{pointer-events:visiblePainted}.dv svg .hg,.dv svg .hg *{pointer-events:none}
+#szv,#zv{min-width:42px;font-variant-numeric:tabular-nums;color:var(--ink)}
 @keyframes flick{30%{opacity:.86}55%{opacity:1}75%{opacity:.92}}
 .dx{display:none}#shelf.arr .dx{display:grid;position:absolute;top:-14px;right:-14px;width:32px;height:32px;place-items:center;border-radius:50%;background:#fbf6ea;color:#2a2017;font:600 20px/1 Figtree,sans-serif;box-shadow:0 2px 6px rgb(0 0 0/.45);cursor:pointer;z-index:6}
 .pv.back{transform:translateY(calc(var(--bw)*-.07)) scale(.93)}
@@ -488,17 +499,81 @@ const nF=(id,c='0 0 0',o=.5,f=1.1)=>{const [r,g,b]=c.split(' ');return `<filter 
 const dsF=(id,dx=1.2,dy=2.2,sd=1.6,op=.45,col='#0b1a06')=>`<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="${dx}" dy="${dy}" stdDeviation="${sd}" flood-color="${col}" flood-opacity="${op}"/></filter>`;
 const lg=(id,stops,x2=1,y2=0)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
 const cub=(P,t)=>{const m=1-t;return [m*m*m*P[0][0]+3*m*m*t*P[1][0]+3*m*t*t*P[2][0]+t*t*t*P[3][0],m*m*m*P[0][1]+3*m*m*t*P[1][1]+3*m*t*t*P[2][1]+t*t*t*P[3][1]]};
-/* plantes tombantes : des tiges qui passent par-dessus le bord du pot et retombent, feuilles alternées de plus en plus petites */
-function trail(u,p,o){
-  const defs=o.grads.map((g,k)=>{const st=[];let i=0,n=g.length;const items=[];while(i<n){if(typeof g[i]==='number'){items.push([g[i],g[i+1]]);i+=2}else{items.push([null,g[i]]);i++}}
-      const free=items.filter(x=>x[0]==null).length;let fi=0;items.forEach(x=>{if(x[0]==null){x[0]=g.length===3?fi/2:(fi===0?0:fi===free-1?1:(fi===1?.18:.82));fi++}});items.sort((a,b)=>a[0]-b[0]);return lg(`${p}${u}${k}`,items)}).join('')+dsF(`${p}${u}sh`,.8,1.6,1.1,.38);
-  const leaf=(x,y,r,sc,k)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)}) scale(${sc.toFixed(2)})"><path d="${o.leaf}" fill="url(#${p}${u}${k})"/>${o.over?`<path d="${o.over}" fill="${o.overC}" opacity="${o.overO}"/>`:''}<path d="M0 1.5Q.4 11 0 ${o.over?19:24}" stroke="${o.vein}" stroke-width=".55" fill="none"/></g>`;
-  const vines=list=>list.map((v,vi)=>{const P=[[v[0],v[1]],[v[2],v[3]],[v[4],v[5]],[v[6],v[7]]];let lf='',side=vi%2?1:-1,k=vi;
-    for(let t=.06;t<.995;t+=o.step){const q=cub(P,t),q2=cub(P,Math.min(1,t+.01)),ta=Math.atan2(q2[1]-q[1],q2[0]-q[0])*180/Math.PI,sc=o.s0+(o.s1-o.s0)*t;side=-side;k=(k+1)%3;
-      lf+=leaf(q[0],q[1],ta-90+side*o.ang+((t*97)%11-5),sc,k)}
-    return `<g class="hg" filter="url(#${p}${u}sh)"><path d="M${P[0]}C${P[1]} ${P[2]} ${P[3]}" stroke="${o.stem}" stroke-width="${o.sw}" fill="none" stroke-linecap="round"/>${lf}</g>`}).join('');
-  const mound=`<g filter="url(#${p}${u}sh)">${o.mound.map(([x,y,r,sc],i)=>leaf(x,y,r,sc,i%3)).join('')}</g>`;
-  return {defs,vines,mound}}
+/* ---------- plantes : chaque feuille est dessinée une fois (ombre portée sur ce qui est dessous, deux moitiés éclairées
+   différemment de part et d'autre de la nervure, nervures en relief, reflet), puis posée le long des tiges avec un léger
+   raccourci quand elle est vue de biais ---------- */
+const rng=s=>{let a=(s*2654435761>>>0)||7;return()=>{a^=a<<13;a>>>=0;a^=a>>>17;a^=a<<5;a>>>=0;return a/4294967296}};
+const f1=n=>(+n).toFixed(1);
+const gradH=(id,st,y=0)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${y?0:1}" y2="${y?1:0}">${st.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+function leafDef(id,L,c){
+  const extra=L.extra?L.extra(c,id):'';
+  return gradH(id+'a',[[0,c[0]],[1,c[1]]])+gradH(id+'b',[[0,c[2]],[1,c[0]]])+gradH(id+'s',[[0,c[3],.6],[.42,c[3],0],[.86,'#fff',0],[1,'#fff',.1]],1)
+   +`<g id="${id}">${L.pet?`<path d="M0 0V${L.pet+.8}" stroke="${L.petC}" stroke-width="${L.petW||.9}" stroke-linecap="round"/>`:''}<g transform="translate(0 ${L.pet||0})">`
+   +`<path d="${L.full}" transform="translate(.9 1.8)" fill="rgb(6 14 2/.34)"/><path d="${L.l}" fill="url(#${id}a)"/><path d="${L.r}" fill="url(#${id}b)"/>${extra}<path d="${L.full}" fill="url(#${id}s)"/>`
+   +(L.lat?`<path d="${L.lat}" stroke="rgb(8 22 4/.42)" stroke-width=".42" fill="none" stroke-linecap="round"/><path d="${L.lat}" transform="translate(.22 .32)" stroke="${c[4]}" stroke-opacity=".3" stroke-width=".3" fill="none"/>`:'')
+   +`<path d="${L.mid}" stroke="${c[4]}" stroke-opacity="${L.midO||.75}" stroke-width="${L.midW||.6}" fill="none" stroke-linecap="round"/>`
+   +`<ellipse cx="${L.gl[0]}" cy="${L.gl[1]}" rx="${L.gl[2]}" ry="${L.gl[3]}" transform="rotate(${L.gl[4]} ${L.gl[0]} ${L.gl[1]})" fill="url(#${L.glId})" opacity="${c[5]}"/>`
+   +`<path d="${L.full}" fill="none" stroke="${L.edge||'rgb(10 24 4/.5)'}" stroke-width="${L.edgeW||.4}"/></g></g>`}
+/* une tige : elle passe par-dessus le bord du pot, puis retombe en ondulant ; curl = le bout remonte (misère) */
+function vinePts(o){const P=[],A=o.arc;
+  for(let i=0;i<=10;i++){const a=i/10*Math.PI/2;P.push([o.sx+o.dir*A*Math.sin(a),o.sy-A*.32*Math.sin(2*a)+A*.95*(1-Math.cos(a))])}
+  const [xa,ya]=P[10],n=Math.max(3,Math.round(o.len/2));
+  for(let i=1;i<=n;i++){const t=i/n;P.push([xa+o.dir*o.drift*(1-(1-t)*(1-t))+o.sway*Math.sin(t*Math.PI*(o.waves||1.6)+o.ph)*Math.min(1,t*4),ya+t*o.len])}
+  if(o.curl){let [x,y]=P[P.length-1];for(let i=1;i<=8;i++){const a=i/8*1.7;x+=o.dir*1.8*Math.sin(a);y+=2*Math.cos(a);P.push([x,y])}}
+  return P}
+const ptsD=P=>'M'+P.map(p=>f1(p[0])+' '+f1(p[1])).join('L');
+function leavesAlong(P,o,R){let tot=0;for(let i=1;i<P.length;i++)tot+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);
+  let d=0,next=o.first??4,side=R()<.5?1:-1,out='';const nodes=[];
+  for(let i=1;i<P.length;i++){const dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1];d+=Math.hypot(dx,dy);
+    while(d>=next&&next<tot-1){const t=next/tot,s=o.s0+(o.s1-o.s0)*t,ta=Math.atan2(dy,dx)*180/Math.PI,rot=ta-90+side*o.ang*(.65+.7*R()),sx=s*(.62+.38*R())*(R()<.18?-1:1);
+      out+=`<use href="#${o.id}${o.k(t,R)}" transform="translate(${f1(P[i][0])} ${f1(P[i][1])}) rotate(${f1(rot)}) scale(${sx.toFixed(2)} ${s.toFixed(2)})"/>`;nodes.push([P[i][0],P[i][1],side]);
+      side=-side;next+=o.sp*(.8+.4*R())*Math.max(.6,s)}}
+  return {html:out,nodes}}
+function vines(list,o,R,back){return list.map(v=>{const P=vinePts(v),lv=leavesAlong(P,{...o,k:back?o.kb:o.k},R);
+  const roots=o.root?lv.nodes.filter((_,i)=>i%3===1).map(([x,y,s])=>`<path d="M${f1(x)} ${f1(y)}q${f1(-s*1.6)} 2.4 ${f1(-s*.8)} ${f1(4+R()*3)}" stroke="${o.root}" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".85"/>`).join(''):'';
+  return `<path d="${ptsD(P)}" stroke="${o.stem}" stroke-width="${o.stemW||1.1}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${ptsD(P)}" transform="translate(-.3 -.2)" stroke="#fff" stroke-opacity=".14" stroke-width=".35" fill="none"/>${roots}${lv.html}`}).join('')}
+/* touffe sur le pot : feuilles du fond dressées et plus sombres, côtés étalés, devant retombant par-dessus le bord */
+function tuft(o,R){const L=[];
+  for(let i=0;i<o.n;i++){const layer=i/(o.n-1),side=R()<.5?-1:1,sp=R();let rot,ax,ay;
+    if(layer<.45){rot=180+side*(8+sp*62);ax=o.cx+side*R()*o.rx*.55;ay=o.cy-5-R()*9*(1-layer)}
+    else if(layer<.8){rot=180+side*(64+sp*44);ax=o.cx+side*(o.rx*.3+R()*o.rx*.6);ay=o.cy-2-R()*4}
+    else{rot=-side*(28+sp*48);ax=o.cx+side*(o.rx*.15+R()*o.rx*.75);ay=o.cy-.5}
+    const s=o.s*(layer<.45?1.06:layer<.8?1:.9)*(.85+.3*R());
+    L.push({ax,ay,rot,s,sx:s*(.68+.32*R())*(R()<.25?-1:1),k:layer<.4?(R()<.6?0:1):layer<.8?(R()<.5?1:2):(R()<.6?2:1)})}
+  return L.map(l=>`<path d="M${f1(o.cx+(l.ax-o.cx)*.3)} ${f1(o.cy+1.5)}Q${f1((l.ax+o.cx)/2)} ${f1(l.ay-2)} ${f1(l.ax)} ${f1(l.ay)}" stroke="${o.stem}" stroke-width=".9" fill="none"/>`).join('')
+    +L.map(l=>`<use href="#${o.id}${o.k?o.k(l.k,R):l.k}" transform="translate(${f1(l.ax)} ${f1(l.ay)}) rotate(${f1(l.rot)}) scale(${l.sx.toFixed(2)} ${l.s.toFixed(2)})"/>`).join('')}
+const shadowF=(id,o=1)=>`<filter id="${id}" x="-25%" y="-10%" width="150%" height="130%"><feDropShadow dx="${1.2*o}" dy="${2.4*o}" stdDeviation="${1.3*o}" flood-color="#0a1404" flood-opacity=".42"/><feDropShadow dx="${3*o}" dy="${7*o}" stdDeviation="${4*o}" flood-color="#140a02" flood-opacity=".2"/></filter>`;
+const glossG=id=>`<radialGradient id="${id}"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+const soilT=(p,cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#2b1d12"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" filter="url(#${p}sn)"/><ellipse cx="${cx}" cy="${cy-ry*.35}" rx="${rx*.9}" ry="${ry*.5}" fill="rgb(0 0 0/.35)"/>`;
+/* formes des feuilles (la feuille pend vers le bas, le pétiole part de 0,0) */
+const LEAF={
+  pothos:{pet:5,petC:'#5b8a35',full:'M0 0C-3.6-1.5-9.7-.3-11.4 5.4C-12.8 10.4-9.2 16.3-4.7 21.3C-2.7 23.5-1.1 25.7 0 28.8C1.1 25.7 2.7 23.5 4.7 21.3C9.2 16.3 12.8 10.4 11.4 5.4C9.7-.3 3.6-1.5 0 0Z',
+    l:'M0 0C-3.6-1.5-9.7-.3-11.4 5.4C-12.8 10.4-9.2 16.3-4.7 21.3C-2.7 23.5-1.1 25.7 0 28.8Z',r:'M0 0C3.6-1.5 9.7-.3 11.4 5.4C12.8 10.4 9.2 16.3 4.7 21.3C2.7 23.5 1.1 25.7 0 28.8Z',mid:'M0 .6Q.5 14 0 28.2',
+    lat:'M0 5.5C-3 5.2-6.4 5.6-9.2 7.6M.1 10.5C-3 11-6.6 12.6-8.8 15M.2 15.5C-2.4 16.6-4.8 18-6.2 20.2M.2 20.5C-1.6 21.5-2.8 22.8-3.5 24.2M0 5.5C3 5.2 6.4 5.6 9.2 7.6M.1 10.5C3 11 6.6 12.6 8.8 15M.2 15.5C2.4 16.6 4.8 18 6.2 20.2M.2 20.5C1.6 21.5 2.8 22.8 3.5 24.2',gl:[-4.6,10,2.6,7.4,14],
+    extra:c=>{const v='M-1 3.5C-3.2 7-4.6 10.4-5.8 14.6M1.3 6.5C3.4 9.6 5.2 12.2 7 15.6M-.8 13.4C-2.2 16.4-3.2 18.8-3.6 21.6M1.1 17C2.2 19 2.8 21 3 23.4M-3 6.4C-5 8-6.8 9.2-8.4 10.4M4 4.6C5.6 5.6 7 6.6 8.4 8';
+      return `<g clip-path="url(#${c[7]})"><path d="${v}" stroke="${c[6]}" stroke-width="3.4" stroke-linecap="round" fill="none" opacity="${c[8]*.25}"/><path d="${v}" stroke="${c[6]}" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="${c[8]}"/></g>`}},
+  ivy:{pet:6,petC:'#5d4a2c',petW:.8,full:'M0 0C-2-1.6-5-2-7.4-1.2C-9.2-.6-10.4.4-10.2 1.6C-9.6 3.2-7.6 4.2-6.8 5.2C-9 6-12.4 8-13.2 10.6C-13.4 11.8-12 12.4-10.2 12.2C-8.4 12-6.4 11.4-5.2 11.6C-4.6 15-3 19.6 0 24.4C3 19.6 4.6 15 5.2 11.6C6.4 11.4 8.4 12 10.2 12.2C12 12.4 13.4 11.8 13.2 10.6C12.4 8 9 6 6.8 5.2C7.6 4.2 9.6 3.2 10.2 1.6C10.4.4 9.2-.6 7.4-1.2C5-2 2-1.6 0 0Z',
+    l:'M0 0C-2-1.6-5-2-7.4-1.2C-9.2-.6-10.4.4-10.2 1.6C-9.6 3.2-7.6 4.2-6.8 5.2C-9 6-12.4 8-13.2 10.6C-13.4 11.8-12 12.4-10.2 12.2C-8.4 12-6.4 11.4-5.2 11.6C-4.6 15-3 19.6 0 24.4Z',r:'M0 0C2-1.6 5-2 7.4-1.2C9.2-.6 10.4.4 10.2 1.6C9.6 3.2 7.6 4.2 6.8 5.2C9 6 12.4 8 13.2 10.6C13.4 11.8 12 12.4 10.2 12.2C8.4 12 6.4 11.4 5.2 11.6C4.6 15 3 19.6 0 24.4Z',
+    mid:'M0 .4V23.2M0 1C-4 3.4-8.4 7-12.3 10.7M0 1C4 3.4 8.4 7 12.3 10.7M0 .6C-3.4.4-7 .6-9.5 1.4M0 .6C3.4.4 7 .6 9.5 1.4',midW:.55,midO:.8,
+    lat:'M0 8C-1.6 9-2.6 10.4-3.2 12M0 8C1.6 9 2.6 10.4 3.2 12M-6 5.6C-6.4 7-6.2 8.4-5.6 9.6M6 5.6C6.4 7 6.2 8.4 5.6 9.6M0 15C-1 16-1.4 17.4-1.6 18.6M0 15C1 16 1.4 17.4 1.6 18.6',gl:[-5,5.5,3.4,5,32]},
+  zebrina:{full:'M0 0C-2.6.6-6.8 4.4-7.8 10.4C-8.6 15.4-6 21-2.4 26.4C-1.2 28.2-.4 29.4 0 31C.4 29.4 1.2 28.2 2.4 26.4C6 21 8.6 15.4 7.8 10.4C6.8 4.4 2.6.6 0 0Z',
+    l:'M0 0C-2.6.6-6.8 4.4-7.8 10.4C-8.6 15.4-6 21-2.4 26.4C-1.2 28.2-.4 29.4 0 31Z',r:'M0 0C2.6.6 6.8 4.4 7.8 10.4C8.6 15.4 6 21 2.4 26.4C1.2 28.2.4 29.4 0 31Z',mid:'M0 .8Q.3 15 0 30',midW:.7,gl:[-3,11,2.2,8,8],edgeW:.75,
+    extra:(c,id)=>c[6]?`<path d="M-1.5 2.6C-3.6 5-5 9.2-5.2 13.6C-5.4 18.2-4 22.2-1.7 26.4C-2.5 21.8-2.9 17.9-2.8 13.7C-2.7 9.5-2.1 5.7-1.5 2.6ZM1.5 2.6C3.6 5 5 9.2 5.2 13.6C5.4 18.2 4 22.2 1.7 26.4C2.5 21.8 2.9 17.9 2.8 13.7C2.7 9.5 2.1 5.7 1.5 2.6Z" fill="url(#${id}v)"/><path d="M-4.2 9C-4.5 13-4 18-2.6 22.4M4.2 9C4.5 13 4 18 2.6 22.4" stroke="#fff" stroke-opacity=".25" stroke-width=".35" fill="none"/>`:''}
+};
+/* pots */
+function potCeramic(p,{x0,x1,y0,y1,b0,b1,lip,grad,band}){const cx=(x0+x1)/2,body=`M${x0} ${y0}H${x1}L${b1} ${y1-1.6}Q${cx} ${y1+2.6} ${b0} ${y1-1.6}Z`;
+  return `<path d="${body}" fill="url(#${p}pot)"/><path d="${body}" filter="url(#${p}pn)"/><g clip-path="url(#${p}pc)"><rect x="${x0-4}" y="${y0}" width="${x1-x0+8}" height="${y1-y0+4}" fill="url(#${p}ao)"/>
+    <path d="M${x0+(x1-x0)*.17} ${y0+4}C${x0+(x1-x0)*.155} ${y0+(y1-y0)*.4} ${x0+(x1-x0)*.165} ${y0+(y1-y0)*.75} ${b0+(b1-b0)*.12} ${y1-3}" stroke="#fff" stroke-opacity=".18" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M${x0+(x1-x0)*.17} ${y0+4}C${x0+(x1-x0)*.155} ${y0+(y1-y0)*.4} ${x0+(x1-x0)*.165} ${y0+(y1-y0)*.75} ${b0+(b1-b0)*.12} ${y1-3}" stroke="#fff" stroke-opacity=".7" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M${x1-3} ${y0+5}C${x1-3.6} ${y0+(y1-y0)*.5} ${b1-2.4} ${y1-8} ${b1-2} ${y1-3}" stroke="#ffe8c8" stroke-opacity=".28" stroke-width="2" fill="none"/>${band||''}</g>
+    <rect x="${x0-lip}" y="${y0-7}" width="${x1-x0+2*lip}" height="8" rx="3.2" fill="url(#${p}pot)"/><rect x="${x0-lip}" y="${y0-7}" width="${x1-x0+2*lip}" height="8" rx="3.2" filter="url(#${p}pn)"/>
+    <rect x="${x0-lip+1}" y="${y0-6.4}" width="${x1-x0+2*lip-2}" height="1.6" rx=".8" fill="#fff" opacity=".45"/><path d="M${x0-lip+1} ${y0+.6}H${x1+lip-1}" stroke="rgb(30 15 0/.35)" stroke-width="1.2"/>
+    <ellipse cx="${cx}" cy="${y0-6.6}" rx="${(x1-x0)/2+lip}" ry="3.6" fill="url(#${p}pot)"/><ellipse cx="${cx}" cy="${y0-6.6}" rx="${(x1-x0)/2+lip}" ry="3.6" fill="#fff" opacity=".22"/>
+    <ellipse cx="${cx}" cy="${y0-6.3}" rx="${(x1-x0)/2+lip-2.8}" ry="2.7" fill="#24180f"/>${soilT(p,cx,y0-5.9,(x1-x0)/2+lip-3.4,2.3)}`}
+const potDefs=(p,body,grad,ao='#3a2a18',noise=['.2 .17 .12',.18,1.6])=>gradH(p+'pot',grad)+gradH(p+'ao',[[0,ao,.55],[.22,ao,0],[.86,ao,0],[1,ao,.35]],1)+nF(p+'pn',noise[0],noise[1],noise[2])+nF(p+'sn','.42 .3 .18',.75,1.9)+`<clipPath id="${p}pc"><path d="${body}"/></clipPath>`+shadowF(p+'sh')+glossG(p+'gl');
+const bodyOf=({x0,x1,y0,y1,b0,b1})=>`M${x0} ${y0}H${x1}L${b1} ${y1-1.6}Q${(x0+x1)/2} ${y1+2.6} ${b0} ${y1-1.6}Z`;
+function leafSet(p,shape,cols){return cols.map((c,k)=>leafDef(`${p}L${k}`,{...LEAF[shape],glId:p+'gl'},c)).join('')}
+
 const DECOR={
   plante:{name:'Philodendron',h:1.1,vb:[140,200.5],base:[.26,.74],svg:u=>{
     const L='M0 0C-17-9-21-40 0-62C21-40 17-9 0 0Z',H='M0-4C-8-14-11-34 0-56C-3-36-3-16 0-4Z';
@@ -537,43 +612,65 @@ const DECOR={
     return `<defs>${lg(`fo${u}b`,[[0,'#6e4c22'],[.45,'#caa46c'],[1,'#6a4a22']])}${lg(`fo${u}r`,[[0,'#e9cd98'],[1,'#a98250']],0,1)}${lg(`fo${u}ao`,[[0,'#2a1600',.6],[.3,'#2a1600',0],[.7,'#2a1600',0],[1,'#2a1600',.45]],1,0)}${nF(`fo${u}n`,'.2 .12 .03',.35,1.4)}${dsF(`fo${u}sh`,1,2,1.4,.4)}<clipPath id="fo${u}c"><path d="${bas}"/></clipPath></defs>
     ${fr}<path d="${bas}" fill="url(#fo${u}b)"/><g clip-path="url(#fo${u}c)">${wv}<rect x="60" y="120" width="80" height="50" fill="url(#fo${u}ao)"/><rect x="60" y="120" width="80" height="7" fill="rgb(40 20 0/.4)"/></g><path d="${bas}" filter="url(#fo${u}n)"/>
     <rect x="57" y="113" width="86" height="9" rx="4" fill="url(#fo${u}b)"/><rect x="57" y="113" width="86" height="9" rx="4" filter="url(#fo${u}n)"/><rect x="57" y="113" width="86" height="2.5" rx="1.2" fill="rgb(255 240 210/.4)"/>`}},
-  pothos:{name:'Pothos retombant',h:.62,vb:[150,212],gy:101,base:[.36,.64],svg:u=>{
-    const vb=[[52,60,34,58,24,100,28,168],[98,60,116,58,126,100,121,186],[60,57,44,56,38,92,43,148],[90,57,108,56,113,94,108,160]],vf=[[64,58,57,68,53,104,58,204],[86,58,95,70,99,104,94,174]];
-    const t=trail(u,'po',{leaf:'M0 0C-7 1-10 8-8 13-6 18-1 20 0 23 1 20 6 18 8 13 10 8 7 1 0 0Z',over:'M0 3C-3 8-3 13 0 19 1 13 3 8 0 3Z',overC:'#f3e27c',overO:.42,vein:'rgb(230 245 190/.5)',stem:'#5f8a3a',sw:1.1,step:.1,s0:1.08,s1:.5,ang:46,mound:[[75,56,180,1.75],[62,56,146,1.55],[88,56,214,1.55],[52,58,116,1.3],[98,58,244,1.3],[69,53,165,1.35],[81,53,196,1.35],[46,60,96,1.1],[104,60,264,1.1]],
-      grads:[['#173f16','#3d7b2a','#22561d'],['#2b6522','#64a43a','#36752a'],['#447f29','#94c454','#559134']]});
-    const pot='M49 63H101L96 99Q75 102 54 99Z';
-    return `<defs>${t.defs}${lg(`po${u}p`,[[0,'#958a76'],[.22,'#dcd3c2'],[.42,'#fffcf4'],[.56,'#efe8da'],[.8,'#c6bba6'],[1,'#867b67']])}${lg(`po${u}ao`,[[0,'#3a2a18',.5],[.22,'#3a2a18',0],[.85,'#3a2a18',0],[1,'#3a2a18',.3]],0,1)}${nF(`po${u}n`,'.2 .17 .12',.18,1.6)}<clipPath id="po${u}c"><path d="${pot}"/></clipPath></defs>
-    ${t.vines(vb)}<path d="${pot}" fill="url(#po${u}p)"/><path d="${pot}" filter="url(#po${u}n)"/><g clip-path="url(#po${u}c)"><rect x="45" y="60" width="60" height="44" fill="url(#po${u}ao)"/>${[72,80,88].map(y=>`<path d="M45 ${y}H105" stroke="rgb(80 60 40/.16)" stroke-width="1.2"/><path d="M45 ${y+1.2}H105" stroke="rgb(255 255 255/.35)" stroke-width=".8"/>`).join('')}<path d="M59 66C58 78 59 88 61 97" stroke="#fff" stroke-opacity=".7" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
-    <rect x="47" y="55" width="56" height="9" rx="3" fill="url(#po${u}p)"/><rect x="47" y="55" width="56" height="2" rx="1" fill="#fff" opacity=".55"/><rect x="47" y="62" width="56" height="2" fill="rgb(60 40 20/.18)"/><ellipse cx="75" cy="56.5" rx="26" ry="2.6" fill="#3b2a1c"/>${t.mound}${t.vines(vf)}`}},
-  perles:{name:'Collier de perles',h:.5,vb:[110,214],gy:84,base:[.35,.65],svg:u=>{
-    const xs=[36,41,46,51,59,64,69,74],ends=[150,196,128,208,182,142,204,162],pot='M35 55H75L71 82Q55 85 39 82Z';
-    const strand=(x,i)=>{const sp=x-55,dir=Math.sign(sp)||1,P=[[x,52],[x+sp*.55,49],[x+sp*.75+dir*4,72],[x+sp*.55+((i*13)%7-3),ends[i]]];
-      let d=`M${P[0]}C${P[1]} ${P[2]} ${P[3]}`,pe='',acc=0,prev=P[0],len=0;const pts=[];for(let k=0;k<=240;k++){const q=cub(P,k/240);len+=Math.hypot(q[0]-prev[0],q[1]-prev[1]);prev=q;pts.push([q,len])}
-      for(const [q,l] of pts){const f=l/len,r=3.3-f*1.1;if(l-acc>=r*2+.7||acc===0&&l>4){acc=l;pe+=`<use href="#pe${u}b" transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(i*47+l*9)%360|0}) scale(${r.toFixed(2)})"/>`}}
-      return `<path d="${d}" stroke="#6d7f4a" stroke-width=".7" fill="none"/>${pe}`};
-    const back=xs.map((x,i)=>Math.abs(x-55)>10?strand(x,i):'').join(''),front=xs.map((x,i)=>Math.abs(x-55)<=10?`<g class="hg">${strand(x,i)}</g>`:'').join('');
-    let md='';for(let i=0;i<34;i++){const x=38+((i*11)%35),y=51-((i*7)%6)-(Math.abs(x-55)<10?3:0);md+=`<use href="#pe${u}b" transform="translate(${x} ${y}) rotate(${i*53%360}) scale(${(3.1+(i%3)*.25).toFixed(2)})"/>`}
-    return `<defs><radialGradient id="pe${u}g" cx=".34" cy=".32" r=".75"><stop offset="0" stop-color="#e4f5c0"/><stop offset=".45" stop-color="#8fbd5e"/><stop offset="1" stop-color="#3f6c2a"/></radialGradient>${lg(`pe${u}p`,[[0,'#5f5f5a'],[.3,'#a9a8a1'],[.48,'#d2d1ca'],[.62,'#a3a29b'],[1,'#55554f']])}${lg(`pe${u}ao`,[[0,'#151510',.55],[.25,'#151510',0],[.85,'#151510',0],[1,'#151510',.3]],0,1)}${nF(`pe${u}n`,'.12 .12 .1',.55,1.9)}${dsF(`pe${u}sh`,.6,1.2,.8,.35)}
-      <g id="pe${u}b"><circle r="1" fill="url(#pe${u}g)"/><circle cx="-.35" cy="-.38" r=".22" fill="#fff" opacity=".75"/><path d="M0-1L.12-1.35" stroke="#5c7a3a" stroke-width=".18"/><path d="M-.6 .2Q0 .55 .6 .2" stroke="#4f7a34" stroke-width=".09" fill="none" opacity=".6"/></g><clipPath id="pe${u}c"><path d="${pot}"/></clipPath></defs>
-    <g filter="url(#pe${u}sh)">${back}</g><path d="${pot}" fill="url(#pe${u}p)"/><path d="${pot}" filter="url(#pe${u}n)"/><g clip-path="url(#pe${u}c)"><rect x="33" y="52" width="44" height="34" fill="url(#pe${u}ao)"/><path d="M42 58C41 68 42 76 44 81" stroke="#fff" stroke-opacity=".3" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
-    <rect x="33" y="50" width="44" height="6.5" rx="2" fill="url(#pe${u}p)"/><rect x="33" y="50" width="44" height="6.5" rx="2" filter="url(#pe${u}n)"/><rect x="33" y="50" width="44" height="1.4" rx=".7" fill="#fff" opacity=".35"/><ellipse cx="55" cy="51.2" rx="20" ry="2" fill="#2b2119"/><g filter="url(#pe${u}sh)">${md}${front}</g>`}},
-  misere:{name:'Misère zébrée',h:.58,vb:[140,208],gy:96,base:[.36,.64],svg:u=>{
-    const vb=[[50,58,32,56,22,96,26,160],[90,58,108,56,118,96,113,184],[57,55,42,54,36,86,40,140]],vf=[[60,56,52,64,48,98,52,196],[90,56,104,62,112,96,108,150]];
-    const t=trail(u,'tr',{leaf:'M0 0C-7 3-9 11-6.5 19-4.5 24-1.5 27 0 29 1.5 27 4.5 24 6.5 19 9 11 7 3 0 0Z',over:'',vein:'rgb(30 50 35/.6)',stem:'#6e2f5e',sw:1.2,step:.08,s0:1.12,s1:.6,ang:36,mound:[[70,54,180,1.45],[59,55,146,1.35],[81,55,214,1.35],[50,57,116,1.2],[90,57,244,1.2],[65,52,166,1.3],[75,52,194,1.3],[44,59,96,1.05],[96,59,264,1.05]],
-      grads:[['#3a173d','#6a2c60',.3,'#9fb8ad',.38,'#a9c0b5',.44,'#355a3e',.56,'#355a3e',.62,'#a9c0b5',.7,'#9fb8ad','#6a2c60','#3a173d'],['#4a1d4c','#7b3670',.31,'#b3c9be',.38,'#9db6aa',.43,'#2f5238',.57,'#2f5238',.62,'#9db6aa',.69,'#b3c9be','#7b3670','#4a1d4c'],['#2f1233','#5a2554',.32,'#8faa9e',.39,'#97b0a4',.45,'#2b4a33',.55,'#2b4a33',.61,'#97b0a4',.68,'#8faa9e','#5a2554','#2f1233']]});
-    const pot='M46 60H94L90 94Q70 97 50 94Z';
-    return `<defs>${t.defs}${lg(`tr${u}p`,[[0,'#a39b8f'],[.25,'#e6e1d8'],[.45,'#f8f6f1'],[.6,'#ebe7df'],[1,'#958d80']])}${lg(`tr${u}r`,[[0,'#8a6a24'],[.45,'#f3d37e'],[.6,'#c99a45'],[1,'#7a5a1c']])}${lg(`tr${u}ao`,[[0,'#2a2418',.45],[.2,'#2a2418',0],[.85,'#2a2418',0],[1,'#2a2418',.3]],0,1)}${nF(`tr${u}n`,'.2 .18 .14',.2,1.7)}<clipPath id="tr${u}c"><path d="${pot}"/></clipPath></defs>
-    ${t.vines(vb)}<path d="${pot}" fill="url(#tr${u}p)"/><path d="${pot}" filter="url(#tr${u}n)"/><g clip-path="url(#tr${u}c)"><rect x="42" y="58" width="56" height="40" fill="url(#tr${u}ao)"/><path d="M54 64C53 76 54 85 56 92" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
-    <rect x="44" y="53" width="52" height="8" rx="2.5" fill="url(#tr${u}p)"/><rect x="44" y="59.4" width="52" height="1.6" fill="url(#tr${u}r)"/><rect x="44" y="53" width="52" height="1.8" rx=".9" fill="#fff" opacity=".6"/><ellipse cx="70" cy="54.3" rx="24" ry="2.4" fill="#33261b"/>${t.mound}${t.vines(vf)}`}},
-  sanse:{name:'Sansevieria',h:.92,vb:[100,179],base:[.26,.74],svg:u=>{
-    const L=[[36,16,60,6],[64,84,54,6],[42,30,28,6.5],[58,70,24,6.5],[46,41,44,5.5],[55,63,40,5.5],[50,50,6,7]];let lv='';
-    L.forEach(([bx,tx,ty,w],i)=>{const d=`M${bx-w} 132C${bx-w} 100 ${tx-w*.6} ${ty+40} ${tx} ${ty}C${tx+w*.6} ${ty+40} ${bx+w} 100 ${bx+w} 132Z`;let bd='';
-      for(let y=ty+9+(i%3)*2;y<132;y+=5.5+(i%2))bd+=`<path d="M0 ${y}q5 -2.2 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0" stroke="#183418" stroke-opacity=".55" stroke-width="${(1.3+(y%3)*.4).toFixed(1)}" fill="none"/>`;
-      lv+=`<clipPath id="sv${u}c${i}"><path d="${d}"/></clipPath><g filter="url(#sv${u}sh)"><path d="${d}" fill="url(#sv${u}g${i%2})"/><g clip-path="url(#sv${u}c${i})">${bd}<path d="M${bx} 132C${bx} 100 ${tx} ${ty+40} ${tx} ${ty}" stroke="#fff" stroke-opacity=".12" stroke-width="2" fill="none"/></g><path d="${d}" fill="none" stroke="#cbb84a" stroke-width="1"/></g>`});
-    const pot='M26 132H74V172Q50 178 26 172Z';
-    return `<defs>${lg(`sv${u}g0`,[[0,'#1f4a22'],[.45,'#4f8a46'],[1,'#22502a']])}${lg(`sv${u}g1`,[[0,'#2a5a2a'],[.5,'#62a052'],[1,'#2d5f2f']])}${lg(`sv${u}p`,[[0,'#1c2630'],[.25,'#3f5566'],[.42,'#6f8798'],[.56,'#4a6172'],[1,'#18212a']])}${lg(`sv${u}ao`,[[0,'#05080a',.5],[.2,'#05080a',0],[.85,'#05080a',0],[1,'#05080a',.35]],0,1)}${nF(`sv${u}n`,'.1 .12 .14',.3,1.7)}${dsF(`sv${u}sh`,.8,1.4,1,.35)}<clipPath id="sv${u}pc"><path d="${pot}"/></clipPath></defs>
-    ${lv}<path d="${pot}" fill="url(#sv${u}p)"/><path d="${pot}" filter="url(#sv${u}n)"/><g clip-path="url(#sv${u}pc)"><rect x="24" y="130" width="52" height="50" fill="url(#sv${u}ao)"/><path d="M33 138C32 152 33 162 35 170" stroke="#fff" stroke-opacity=".45" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
-    <ellipse cx="50" cy="132" rx="24" ry="3.6" fill="#6f8798"/><ellipse cx="50" cy="132.6" rx="21.5" ry="2.6" fill="#2a1f16"/><ellipse cx="50" cy="175" rx="24" ry="3" fill="#10161c" opacity=".7"/>`}},
+  pothos:{name:'Pothos retombant',h:.62,vb:[170,240],gy:108,base:[.36,.64],svg:u=>{
+    const p=`po${u}`,R=rng(11),G={x0:56,x1:114,y0:70,y1:106,b0:61,b1:109,lip:3},lc=p+'lc';
+    const cols=[['#1d4a1a','#2f6a26','#133612','#071a05','#9cc87a',.14,'#d9d27a',lc,.35],['#2d6a25','#4f9234','#1f5019','#0b2507','#b9df8e',.22,'#efe38a',lc,.5],['#3f8430','#6fb146','#2d6524','#0f2c08','#cfeaa0',.3,'#f6eaa0',lc,.55],['#6aa33c','#9cd064','#4f8a30','#1d3d0c','#e3f5bd',.3,'#f4f0b0',lc,.25]];
+    const o={id:p+'L',sp:11,s0:.95,s1:.5,ang:38,stem:'#5f8f3a',root:'#8a6a44',k:(t,R)=>t>.86?3:R()<.5?1:2,kb:(t,R)=>t>.86?3:R()<.7?0:1};
+    const back=[{sx:59,sy:64,dir:-1,arc:9,len:92,drift:5,sway:3,ph:.4},{sx:111,sy:64,dir:1,arc:9,len:118,drift:6,sway:4,ph:2,waves:1.4},{sx:64,sy:63,dir:-1,arc:7,len:58,drift:9,sway:2,ph:1}];
+    const front=[{sx:63,sy:65,dir:-1,arc:6,len:138,drift:3,sway:4,ph:.9,waves:1.8},{sx:107,sy:65,dir:1,arc:6,len:98,drift:4,sway:3,ph:2.6,waves:1.5}];
+    return `<defs>${potDefs(p,bodyOf(G),[[0,'#8f8473'],[.12,'#c9bfae'],[.3,'#efe8db'],[.4,'#fffdf6'],[.47,'#fbf6ec'],[.63,'#e5dccd'],[.86,'#b6ab98'],[1,'#7d7262']])}<clipPath id="${lc}"><path d="${LEAF.pothos.full}"/></clipPath>${leafSet(p,'pothos',cols)}</defs>
+    <g class="hg" filter="url(#${p}sh)">${vines(back,o,R,true)}</g>${potCeramic(p,{...G,band:[80,88,96].map(y=>`<path d="M54 ${y}Q85 ${y+2.6} 116 ${y}" stroke="rgb(80 60 40/.16)" stroke-width="1.1" fill="none"/><path d="M54 ${y+1.1}Q85 ${y+3.7} 116 ${y+1.1}" stroke="#fff" stroke-opacity=".4" stroke-width=".7" fill="none"/>`).join('')})}
+    <g filter="url(#${p}sh)">${tuft({id:p+'L',cx:85,cy:64,rx:26,n:16,s:1,stem:'#5b8a35'},R)}</g><g class="hg" filter="url(#${p}sh)">${vines(front,o,R)}</g>`}},
+  perles:{name:'Collier de perles',h:.5,vb:[130,236],gy:92,base:[.33,.67],svg:u=>{
+    const p=`pe${u}`,R=rng(5),G={x0:41,x1:89,y0:61,y1:90,b0:43.5,b1:86.5,lip:2.4};
+    let pores='';for(let i=0;i<34;i++)pores+=`<circle cx="${f1(43+R()*44)}" cy="${f1(62+R()*26)}" r="${(.25+R()*.45).toFixed(2)}" fill="#2a2a25" opacity="${(.25+R()*.3).toFixed(2)}"/>`;
+    const pearl=(k,a,b,c,d)=>`<radialGradient id="${p}g${k}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${a}"/><stop offset=".3" stop-color="${b}"/><stop offset=".72" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+      <g id="${p}P${k}"><circle cx=".2" cy=".34" r="1.04" fill="rgb(10 25 4/.34)"/><circle r="1" fill="url(#${p}g${k})"/><path d="M-.12-.95C.38-.4.48.35.12.95" stroke="#2f5a1e" stroke-opacity=".38" stroke-width=".15" fill="none"/><path d="M.06-.9C.5-.38.6.3.3.86" stroke="#eaf7d0" stroke-opacity=".3" stroke-width=".16" fill="none"/><ellipse cx="-.37" cy="-.4" rx=".25" ry=".16" transform="rotate(-32 -.37 -.4)" fill="#fff" opacity=".9"/><path d="M.58-.8L.98-1.24L.82-.6Z" fill="#4c7a30"/></g>`;
+    const strand=v=>{const P=vinePts(v);let tot=0,acc=0,side=1,pe='';const L=[];for(let i=1;i<P.length;i++){tot+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);L.push(tot)}
+      for(let i=1;i<P.length;i++){const t=L[i-1]/tot,r=(3.3-1.1*t)*(.9+R()*.2);if(L[i-1]-acc>=r*1.95||(!acc&&L[i-1]>3)){acc=L[i-1];const dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1],n=Math.hypot(dx,dy)||1,ox=-dy/n*side*r*.5,oy=dx/n*side*r*.5;side=-side;
+        pe+=`<path d="M${f1(P[i][0])} ${f1(P[i][1])}l${f1(ox)} ${f1(oy)}" stroke="#5d7a3a" stroke-width=".45"/><use href="#${p}P${v.back?0:1}" transform="translate(${f1(P[i][0]+ox)} ${f1(P[i][1]+oy)}) rotate(${(R()*360)|0}) scale(${r.toFixed(2)} ${(r*1.06).toFixed(2)})"/>`}}
+      return `<path d="${ptsD(P)}" stroke="#5d7a3a" stroke-width=".55" fill="none"/>${pe}`};
+    const S=[];for(let i=0;i<11;i++){const x=43+i*4.4+R()*1.5,sp=x-65,dir=Math.sign(sp)||1;S.push({sx:x,sy:56,dir,arc:2+Math.abs(sp)*.18,len:55+R()*95,drift:1.5+Math.abs(sp)*.06,sway:1.4,ph:R()*6,waves:1,back:Math.abs(sp)>13})}
+    let md=[];for(let i=0;i<64;i++){const dx=(R()*2-1),x=65+dx*22,y=55.5-(1-dx*dx)*(3+R()*8)-R()*1.5;md.push([x,y])}md.sort((a,b)=>a[1]-b[1]);
+    const mound=md.map(([x,y],i)=>`<use href="#${p}P${i<md.length*.45?0:1}" transform="translate(${f1(x)} ${f1(y)}) rotate(${(R()*360)|0}) scale(${(3+R()*.6).toFixed(2)})"/>`).join('');
+    return `<defs>${potDefs(p,bodyOf(G),[[0,'#4f4f49'],[.18,'#86857d'],[.38,'#bdbcb4'],[.48,'#cdccc5'],[.66,'#9a9991'],[1,'#4a4944']],'#151510',['.12 .12 .1',.6,1.4])}${pearl(0,'#c9e3a8','#8cba63','#4f7f33','#2a4a1a')}${pearl(1,'#f0fadb','#b5dc86','#6a9e45','#3a6526')}</defs>
+    <g class="hg" filter="url(#${p}sh)">${S.filter(s=>s.back).map(strand).join('')}</g>${potCeramic(p,{...G,band:pores})}<g filter="url(#${p}sh)">${mound}</g><g class="hg" filter="url(#${p}sh)">${S.filter(s=>!s.back).map(strand).join('')}</g>`}},
+  misere:{name:'Misère zébrée',h:.58,vb:[160,236],gy:102,base:[.35,.65],svg:u=>{
+    const p=`tr${u}`,R=rng(23),G={x0:52,x1:108,y0:64,y1:100,b0:56.5,b1:103.5,lip:2.6};
+    const cols=[['#3b2041','#4b3a4e','#2a1830','#120714','#1c2a20',.16,'#9fb4ae','#7f9690'],['#4a2650','#5d4a5c','#341d3a','#150818','#22332a',.24,'#c6d8d2','#a3bab4'],['#5a2e5c','#6f5a6c','#40243f','#180a1a','#2a3c30',.32,'#dfece7','#b9ccc6'],['#5e2358','#7e3373','#4a1a45','#1c0618','#3e1236',.24,null,null]];
+    const defs=cols.map((c,k)=>(c[6]?gradH(`${p}L${k}v`,[[0,c[7]],[.5,c[6]],[1,c[7]]]):'')+leafDef(`${p}L${k}`,{...LEAF.zebrina,glId:p+'gl',edge:'#8a3a80'},c)).join('');
+    const o={id:p+'L',sp:10,s0:.9,s1:.55,ang:55,stem:'#6b3a5e',stemW:1.6,k:(t,R)=>t>.85?(R()<.3?3:2):R()<.1?3:R()<.5?1:2,kb:(t,R)=>R()<.12?3:R()<.7?0:1};
+    const back=[{sx:56,sy:58,dir:-1,arc:8,len:96,drift:6,sway:3,ph:.4,curl:1},{sx:104,sy:58,dir:1,arc:8,len:122,drift:6,sway:4,ph:2,curl:1},{sx:62,sy:57,dir:-1,arc:7,len:70,drift:10,sway:2,ph:1,curl:1}];
+    const front=[{sx:58,sy:59,dir:-1,arc:6,len:132,drift:4,sway:4,ph:.8,curl:1,waves:1.8},{sx:103,sy:59,dir:1,arc:6,len:104,drift:4,sway:3,ph:2.4,curl:1},{sx:100,sy:59,dir:1,arc:8,len:62,drift:9,sway:2,ph:.2,curl:1}];
+    return `<defs>${potDefs(p,bodyOf(G),[[0,'#9d968c'],[.15,'#d8d3ca'],[.35,'#f6f3ee'],[.42,'#fff'],[.5,'#f2efe9'],[.75,'#c9c3b9'],[1,'#8e877c']])}${gradH(p+'au',[[0,'#7a5a1c'],[.45,'#f3d37e'],[.6,'#c99a45'],[1,'#6a4a14']])}${defs}</defs>
+    <g class="hg" filter="url(#${p}sh)">${vines(back,o,R,true)}</g>${potCeramic(p,{...G,band:`<rect x="50" y="${G.y0}" width="60" height="1.4" fill="url(#${p}au)"/>`})}
+    <g filter="url(#${p}sh)">${tuft({id:p+'L',cx:80,cy:58,rx:24,n:18,s:1,stem:'#6b3a5e',k:(k,R)=>R()<.06?3:k},R)}</g><g class="hg" filter="url(#${p}sh)">${vines(front,o,R)}</g>`}},
+  sanse:{name:'Sansevieria',h:.95,vb:[110,196],base:[.25,.75],svg:u=>{
+    const p=`sv${u}`,R=rng(31),y0=144;
+    const LV=[[44,22,40,6.2,-1],[66,90,46,6.2,1],[50,40,14,6.8,-.3],[60,72,20,6.6,.4],[40,28,66,5.6,-1],[70,84,70,5.4,1],[53,57,6,7.2,.1],[57,48,30,6,-.2]];
+    const leaf=([bx,tx,ty,w,bend],i)=>{const P=[[bx,y0],[bx+(tx-bx)*.1,y0-(y0-ty)*.45],[tx-(tx-bx)*.2+bend*3,ty+(y0-ty)*.25],[tx,ty]],N=26,C=[],Nn=[];
+      for(let j=0;j<=N;j++){const t=j/N,q=cub(P,t),q2=cub(P,Math.min(1,t+.01)),q1=cub(P,Math.max(0,t-.01)),dx=q2[0]-q1[0],dy=q2[1]-q1[1],n=Math.hypot(dx,dy)||1;C.push(q);Nn.push([-dy/n,dx/n])}
+      const hw=t=>w*(t<.3?.72+.28*t/.3:t<.82?1-.25*(t-.3)/.52:.75*Math.pow(Math.max(0,1-t)/.18,.85)),out=k=>{const Lf=[],Rt=[];C.forEach((q,j)=>{const h=Math.max(0,hw(j/N)-k);Lf.push([q[0]+Nn[j][0]*h,q[1]+Nn[j][1]*h]);Rt.push([q[0]-Nn[j][0]*h,q[1]-Nn[j][1]*h])});return 'M'+[...Lf,...Rt.reverse()].map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z'};
+      const o0=out(0),o1=out(1.15);let bands='';
+      for(let t=.05;t<.93;t+=.035+R()*.025){const j=Math.round(t*N),q=C[j],n=Nn[j],h=hw(t)+1,dark=R()<.68,amp=.6+R()*1.4;let d='';for(let s=-1;s<=1.001;s+=.25){const x=q[0]+n[0]*h*s,y=q[1]+n[1]*h*s+Math.sin(s*3.1+t*40)*amp;d+=(d?'L':'M')+f1(x)+' '+f1(y)}
+        bands+=`<path d="${d}" stroke="${dark?'#12291a':'#a9c294'}" stroke-opacity="${dark?.5:.35}" stroke-width="${(dark?1.1+R()*1.4:.7+R()*.6).toFixed(2)}" fill="none" stroke-linecap="round"/>`}
+      return `<clipPath id="${p}c${i}"><path d="${o1}"/></clipPath><g><path d="${o0}" transform="translate(1.2 1.6)" fill="rgb(6 14 2/.3)"/><path d="${o0}" fill="url(#${p}m)"/><path d="${o1}" fill="url(#${p}f)"/><g clip-path="url(#${p}c${i})">${bands}<path d="${ptsD(C)}" stroke="#d4e6b8" stroke-opacity=".16" stroke-width="1.6" fill="none"/><rect x="0" y="${y0-14}" width="110" height="16" fill="url(#${p}bs)"/></g><path d="M${f1(tx)} ${f1(ty)}l${f1(-Nn[N][1]*1.4)} ${f1(Nn[N][0]*1.4)}" stroke="#6b4a2a" stroke-width=".8" stroke-linecap="round"/></g>`};
+    let peb='';for(let i=0;i<9;i++)peb+=`<ellipse cx="${f1(36+R()*38)}" cy="${f1(142.2+R()*1.6)}" rx="${(.8+R()*1).toFixed(2)}" ry="${(.5+R()*.4).toFixed(2)}" fill="${['#cfc6b6','#a39a8a','#e6dfd2'][i%3]}"/>`;
+    const body='M28 142H82V187.5Q55 193.5 28 187.5Z';
+    return `<defs>${gradH(p+'m',[[0,'#b9a33a'],[.5,'#e4d062'],[1,'#a8922e']])}${gradH(p+'f',[[0,'#163a1c'],[.28,'#2f5e2c'],[.52,'#4f8547'],[.78,'#2c5a2a'],[1,'#13301a']])}${gradH(p+'bs',[[0,'#c7d6a8',0],[1,'#c7d6a8',.5]],1)}
+      ${gradH(p+'pot',[[0,'#0c1820'],[.12,'#1b3039'],[.28,'#3a5f6d'],[.38,'#6f95a4'],[.43,'#b6d2dc'],[.48,'#5f8594'],[.7,'#24434f'],[1,'#0b161c']])}${gradH(p+'ao',[[0,'#05080a',.6],[.2,'#05080a',0],[.82,'#05080a',0],[.9,'#05080a',.25]],1)}${nF(p+'pn','.1 .12 .14',.28,1.7)}${nF(p+'sn','.42 .3 .18',.75,1.9)}<clipPath id="${p}pc"><path d="${body}"/></clipPath></defs>
+      ${LV.map(leaf).join('')}<path d="${body}" fill="url(#${p}pot)"/><path d="${body}" filter="url(#${p}pn)"/><g clip-path="url(#${p}pc)"><rect x="26" y="140" width="58" height="56" fill="url(#${p}ao)"/><rect x="26" y="185.5" width="58" height="9" fill="#a3866a"/><rect x="26" y="185.5" width="58" height="9" filter="url(#${p}pn)"/><path d="M26 185.6Q55 190.6 84 185.6" stroke="#0b161c" stroke-width="1.2" fill="none"/><path d="M36 147C35.4 160 35.6 172 36.6 183" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="39.5" cy="151" r=".9" fill="#fff" opacity=".8"/><path d="M76 148C76.4 160 76.2 172 75.6 182" stroke="#cfe6ee" stroke-opacity=".2" stroke-width="2" fill="none"/></g>
+      <ellipse cx="55" cy="142" rx="27" ry="4" fill="#5f8594"/><ellipse cx="55" cy="141.6" rx="27" ry="3.4" fill="#8fb3bf" opacity=".6"/><ellipse cx="55" cy="142.2" rx="24.6" ry="3.1" fill="#0d1a20"/>${soilT(p,55,142.7,24,2.6)}${peb}`}},
+  lierre:{name:'Lierre géant',h:.56,vb:[180,0],gy:104,long:true,base:[.36,.64],svg:(u,L=170)=>{
+    const p=`iv${u}`,R=rng(41),G={x0:62,x1:118,y0:69,y1:102,b0:66.5,b1:113.5,lip:3};
+    const cols=[['#16351a','#24502a','#0d2511','#040f05','#b8cfa4',.18],['#1f4824','#356b38','#163a1b','#061407','#cfe0bb',.26],['#2b5d2f','#4a8648','#1f4a24','#08190a','#dcebc8',.34],['#4f7f36','#7aab52','#3d6a2a','#13280a','#e8f2d4',.3]];
+    let dim='';for(let i=0;i<46;i++)dim+=`<ellipse cx="${f1(60+R()*60)}" cy="${f1(66+R()*36)}" rx="${(2+R()*1.4).toFixed(1)}" ry="${(1.6+R()*1.1).toFixed(1)}" fill="url(#${p}dm)"/>`;
+    for(let i=0;i<10;i++)dim+=`<circle cx="${f1(64+R()*52)}" cy="${f1(70+R()*6)}" r="${(.4+R()*.7).toFixed(2)}" fill="#6fa58f" opacity="${(.25+R()*.3).toFixed(2)}"/>`;
+    const o={id:p+'L',sp:12,s0:.95,s1:.55,ang:42,stem:'#5a4a2e',stemW:1.1,k:(t,R)=>t>.9?3:R()<.5?1:2,kb:(t,R)=>R()<.65?0:1};
+    const back=[{sx:66,sy:63,dir:-1,arc:10,len:L*.72,drift:6,sway:7,ph:.3,waves:2.4},{sx:114,sy:63,dir:1,arc:10,len:L*.9,drift:7,sway:8,ph:1.9,waves:2.1},{sx:72,sy:63,dir:-1,arc:7,len:L*.45,drift:11,sway:5,ph:2.4,waves:1.6}];
+    const front=[{sx:69,sy:64,dir:-1,arc:6,len:L-8,drift:3,sway:9,ph:1.1,waves:2.6},{sx:113,sy:64,dir:1,arc:6,len:L*.82,drift:4,sway:8,ph:2.8,waves:2.2},{sx:110,sy:64,dir:1,arc:8,len:L*.58,drift:9,sway:6,ph:.6,waves:1.8}];
+    return `<defs>${potDefs(p,bodyOf(G),[[0,'#3d1a0a'],[.14,'#7a3a1a'],[.3,'#c06a3a'],[.4,'#f2b084'],[.46,'#ffd2ac'],[.54,'#d98a55'],[.75,'#8e4421'],[1,'#3a1708']],'#2a0d00',['.25 .1 .02',.3,1.5])}<radialGradient id="${p}dm" cx=".36" cy=".34"><stop offset="0" stop-color="#ffe6cc" stop-opacity=".45"/><stop offset=".5" stop-color="#ffe6cc" stop-opacity="0"/><stop offset=".8" stop-color="#2a0d00" stop-opacity=".05"/><stop offset="1" stop-color="#2a0d00" stop-opacity=".3"/></radialGradient>${leafSet(p,'ivy',cols)}</defs>
+    <g class="hg" filter="url(#${p}sh)">${vines(back,o,R,true)}</g>${potCeramic(p,{...G,band:dim})}<g filter="url(#${p}sh)">${tuft({id:p+'L',cx:90,cy:63,rx:28,n:14,s:.95,stem:'#4f6a32'},R)}</g><g class="hg" filter="url(#${p}sh)">${vines(front,o,R)}</g>`}},
   bougie:{name:'Bougie',h:.42,vb:[70,98.6],base:[.17,.83],glow:true,svg:u=>`<defs><radialGradient id="bo${u}g"><stop offset="0" stop-color="#ffd890" stop-opacity=".7"/><stop offset="1" stop-color="#ffb860" stop-opacity="0"/></radialGradient><radialGradient id="bo${u}f" cx=".5" cy=".72" r=".62"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff0b8"/><stop offset=".7" stop-color="#ff9a33"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>${lg(`bo${u}w`,[[0,'#cdb894'],[.35,'#fbefd8'],[.5,'#fff8ea'],[1,'#c3ad86']])}<radialGradient id="bo${u}p" cy=".2"><stop offset="0" stop-color="#ffe7b0"/><stop offset="1" stop-color="#f3dfbd"/></radialGradient>${lg(`bo${u}gl`,[[0,'#fff',.35],[.12,'#fff',.05],[.85,'#fff',.03],[1,'#fff',.25]])}</defs>
     <circle cx="35" cy="42" r="34" fill="url(#bo${u}g)"/><rect x="14" y="57" width="42" height="39" rx="4" fill="url(#bo${u}w)"/><ellipse cx="35" cy="58" rx="20" ry="3.4" fill="url(#bo${u}p)"/><ellipse cx="35" cy="58" rx="8" ry="1.5" fill="#ffd98a" opacity=".9"/>
     <rect x="12" y="44" width="46" height="54" rx="6" fill="url(#bo${u}gl)"/><path d="M14 50Q14 46 18 46H52Q56 46 56 50" stroke="#4a3a2a" stroke-opacity=".35" stroke-width="2" fill="none"/><rect x="12" y="44" width="46" height="54" rx="6" fill="none" stroke="rgb(255 255 255/.55)" stroke-width="1.3"/>
@@ -614,29 +711,31 @@ const DECOR={
     <circle cx="68" cy="68" r="9" fill="#ffe2a6"/><circle cx="68" cy="68" r="14" fill="#ffe2a6" opacity=".25"/><path d="M26 92L44 70 56 84 70 64 94 92V126H26Z" fill="#4d3b5f"/><path d="M26 104L40 94 56 102 74 90 94 102V126H26Z" fill="#2f2943"/><rect x="26" y="112" width="68" height="14" fill="#6d7fa0" opacity=".7"/><path d="M40 116H60M52 120H80" stroke="#ffe2a6" stroke-opacity=".5" stroke-width=".8"/>
     <rect x="18" y="16" width="84" height="118" fill="url(#cd${u}g)"/><rect x="18" y="16" width="84" height="118" fill="none" stroke="rgb(0 0 0/.3)"/></g>`}
 };
-function decorSVG(t,h){const D=DECOR[t];if(!D)return '';const u=++decUid,[vw,vh]=D.vb;return `<svg viewBox="0 0 ${vw} ${vh}" width="${(h*vw/vh).toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true">${D.svg(u)}</svg>`}
+const vhOf=(D,L)=>D.long?Math.round(D.gy+L+24):D.vb[1];
+function decorSVG(t,h,L){const D=DECOR[t];if(!D)return '';const u=++decUid;if(D.long&&L==null)L=170;const vw=D.vb[0],vh=vhOf(D,L);return `<svg viewBox="0 0 ${vw} ${vh}" width="${(h*vw/vh).toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true">${D.svg(u,L)}</svg>`}
 const getDecor=()=>{try{return (JSON.parse(ls.get('decor','[]'))||[]).map((d,i)=>({row:0,x:Math.min(.9,.12+i*.17%.8),...d}))}catch(e){return []}};
 const setDecor=a=>ls.set('decor',JSON.stringify(a));
 /* objet posé librement : étagère (row, -1 = dessus du meuble) et position horizontale (x de 0 à 1) */
-function decorHTML(d,bw){const D=DECOR[d.t];if(!D)return '';const h=bw*1.5*D.h,H=D.gy?h*D.vb[1]/D.gy:h,w=H*D.vb[0]/D.vb[1];
-  let sv=decorSVG(d.t,H);if(H>h)sv=sv.replace('<svg ',`<svg style="margin-bottom:${(h-H).toFixed(1)}px" `);
+/* below : hauteur (px) entre le pied du pot et le socle du meuble, pour le lierre qui descend presque jusqu'en bas */
+function decorHTML(d,bw,below=0){const D=DECOR[d.t];if(!D)return '';const h=bw*1.5*D.h,L=D.long?Math.max(80,below*.97*D.gy/h):null,vh=vhOf(D,L),H=D.gy?h*vh/D.gy:h,w=H*D.vb[0]/vh;
+  let sv=decorSVG(d.t,H,L);if(H>h)sv=sv.replace('<svg ',`<svg style="margin-bottom:${(h-H).toFixed(1)}px" `);
   return `<button class="slot dslot" data-deco="${esc(d.id)}" style="left:calc(${(d.x*100).toFixed(2)}% - ${(w/2).toFixed(1)}px);width:${w.toFixed(1)}px" aria-label="${esc(D.name)}">${D.glow?`<span class="cglow" style="--gh:${h.toFixed(0)}px"></span>`:''}<span class="dv" style="--b0:${(D.base||[.2,.8])[0]};--b1:${(D.base||[.2,.8])[1]}">${sv}<span class="dx" data-undeco="${esc(d.id)}" role="button" aria-label="Retirer ${esc(D.name)}">×</span></span></button>`}
 /* lumière et ombres : chaque objet est éclairé par le spot le plus proche.
    Ombre portée sur le fond (silhouette floue, coupée au niveau de la planche) + ombre au sol vers l'arrière + contact. */
 function light(scope){
   for(const row of scope.querySelectorAll('.row,.topz')){const rr=row.getBoundingClientRect();if(!rr.width)continue;const bw=parseFloat(getComputedStyle(row).getPropertyValue('--bw'))||120;
     const top=row.classList.contains('topz'),shw=row.querySelector(':scope>.shw'),shf=row.querySelector(':scope>.shf');if(!shw)continue;
-    const wr=shw.getBoundingClientRect();let wall='',floor='';
+    const wr=shw.getBoundingClientRect(),z=row.closest('#zw')?vz:1;let wall='',floor='';
     for(const el of row.querySelectorAll('.pv,.dv')){
       let r;if(el.classList.contains('pv')){const a=el.querySelector('.fr').getBoundingClientRect(),b=el.querySelector('.pg').getBoundingClientRect();r={left:Math.min(a.left,b.left),right:Math.max(a.right,b.right),top:Math.min(a.top,b.top),bottom:Math.max(a.bottom,b.bottom)}}
       else{const s=el.querySelector('svg').getBoundingClientRect();r={left:s.left,right:s.right,top:s.top,bottom:s.bottom}}
       const c=((r.left+r.right)/2-rr.left)/rr.width,spot=c<.5?.25:.75,dx=top?.25:c-spot,dist=top?.25:Math.abs(dx);
       const sx=Math.max(-1,Math.min(1,dx*4))*bw*(top?.05:.16),sy=bw*(top?.03:.06+dist*.1),sb=bw*(top?.07:.03+dist*.1),so=top?.28:.72-dist*.55;
       el.style.setProperty('--lit',(top?.75:Math.max(.15,1-dist*3)).toFixed(2));el.style.setProperty('--sx',(sx*.3).toFixed(1)+'px');el.style.setProperty('--fsk',(top?0:-Math.max(-1,Math.min(1,dx*4))*34).toFixed(1)+'deg');el.style.setProperty('--fso',(.55+so*.5).toFixed(2));
-      const x=r.left-wr.left,y=r.top-wr.top,w=r.right-r.left,h=r.bottom-r.top;
+      const x=(r.left-wr.left)/z,y=(r.top-wr.top)/z,w=(r.right-r.left)/z,h=(r.bottom-r.top)/z;
       if(el.classList.contains('pv'))wall+=`<i style="left:${(x+sx*1.5-w*.03).toFixed(1)}px;top:${(y+sy*1.3).toFixed(1)}px;width:${(w*1.06).toFixed(1)}px;height:${h.toFixed(1)}px;filter:blur(${(sb*2.6).toFixed(1)}px);opacity:${(so*.42).toFixed(2)}"></i><i style="left:${(x+sx-w*.01).toFixed(1)}px;top:${(y+sy).toFixed(1)}px;width:${(w*1.02).toFixed(1)}px;height:${h.toFixed(1)}px;filter:blur(${sb.toFixed(1)}px);opacity:${so.toFixed(2)}"></i>`;
-      else{const sv=el.querySelector('svg').cloneNode(true);sv.querySelector('defs')?.remove();sv.setAttribute('style',`position:absolute;left:${(x+sx).toFixed(1)}px;top:${(y+sy).toFixed(1)}px;filter:brightness(0) blur(${sb.toFixed(1)}px);opacity:${(so*.9).toFixed(2)}`);wall+=sv.outerHTML}
-      if(shf&&el.classList.contains('dv')){const fr=shf.getBoundingClientRect(),bs=DECOR[el.closest('[data-deco]')&&getDecor().find(o=>o.id===el.closest('[data-deco]').dataset.deco)?.t]?.base||[.2,.8],fx=r.left-fr.left,off=w*bs[0],fw=w*(bs[1]-bs[0]);
+      else{const sv=el.querySelector('svg').cloneNode(true);sv.querySelector('defs')?.remove();sv.querySelectorAll('[filter]').forEach(n=>n.removeAttribute('filter'));sv.setAttribute('style',`position:absolute;left:${(x+sx).toFixed(1)}px;top:${(y+sy).toFixed(1)}px;filter:brightness(0) blur(${sb.toFixed(1)}px);opacity:${(so*.9).toFixed(2)}`);wall+=sv.outerHTML}
+      if(shf&&el.classList.contains('dv')){const fr=shf.getBoundingClientRect(),bs=DECOR[el.closest('[data-deco]')&&getDecor().find(o=>o.id===el.closest('[data-deco]').dataset.deco)?.t]?.base||[.2,.8],fx=(r.left-fr.left)/z,off=w*bs[0],fw=w*(bs[1]-bs[0]);
         floor+=`<b style="left:${(fx+off).toFixed(1)}px;width:${fw.toFixed(1)}px;transform:skewX(${(-Math.max(-1,Math.min(1,dx*4))*38).toFixed(1)}deg);opacity:${(.5+so*.5).toFixed(2)}"></b>`}}
     shw.innerHTML=wall;if(shf)shf.innerHTML=floor}}
 
@@ -649,16 +748,43 @@ const ESP={rep:[.24,'space-evenly'],serre:[.1,'flex-start'],colle:[.025,'flex-st
 let bsz=Math.min(1.15,Math.max(.55,+ls.get('bsz',1)||1)),esp=ESP[ls.get('esp','rep')]?ls.get('esp','rep'):'rep',tom=TOM[ls.get('tom','ecart')]?ls.get('tom','ecart'):'ecart';
 const getBrk=()=>{try{return new Set(JSON.parse(ls.get('brk','[]'))||[])}catch(e){return new Set()}};
 const setBrk=st=>ls.set('brk',JSON.stringify([...st]));
+/* placement libre : pour chaque livre ou saga, son étagère et sa position (en largeurs de livre depuis le bord gauche) */
+const getPlace=()=>{try{return JSON.parse(ls.get('place','null'))}catch(e){return null}};
+const setPlace=o=>ls.set('place',JSON.stringify(o));
+let nRows=Math.max(1,+ls.get('nrows',1)||1),vz=Math.min(1,Math.max(.35,+ls.get('vz',1)||1)),cur={bw:120,RW:8,lay:new Map()};
+const rowFullW=W=>W-2*Math.max(window.innerWidth*.04,12)-2*Math.min(34,Math.max(20,window.innerWidth*.028));
+/* rangement automatique (premier lancement, ou « Tout réaligner ») */
+function flowPlace(seq,RW,mode,brk){const g=ESP[mode][0],P={};let r=0,row=[],used=0;
+  const flush=()=>{if(!row.length)return;if(mode==='rep'){const sum=row.reduce((a,v)=>a+v.w,0),sp=Math.max(g,(RW-sum)/(row.length+1));let x=sp;for(const v of row){P[v.key]=[r,+x.toFixed(3)];x+=v.w+sp}}
+    else{let x=0;for(const v of row){P[v.key]=[r,+x.toFixed(3)];x+=v.w+g}}r++;row=[];used=0};
+  for(const v of seq){if(row.length&&used+g+v.w>RW)flush();row.push(v);used+=(row.length>1?g:0)+v.w;if(brk&&brk.has(v.key))flush()}
+  flush();return {P,rows:Math.max(1,r)}}
+function layoutFree(items,bw,RW){let P=getPlace(),ch=false;const seq=items.map(it=>({key:it.key,w:it.w/bw}));
+  if(!P){const f=flowPlace(seq,RW,esp,getBrk());P=f.P;nRows=Math.max(nRows,f.rows);ls.set('nrows',nRows);ch=true}
+  const right=[];for(const v of seq){const p=P[v.key];if(p)right[p[0]]=Math.max(right[p[0]]||0,p[1]+v.w)}
+  for(const v of seq)if(!P[v.key]){let r=0;for(let i=right.length-1;i>=0;i--)if(right[i]!=null){r=i;break}
+    let x=right[r]!=null?right[r]+.12:0;if(x+v.w>RW){r++;x=0}P[v.key]=[r,+x.toFixed(3)];right[r]=x+v.w;ch=true}
+  const keys=new Set(seq.map(v=>v.key));for(const k in P)if(!keys.has(k)){delete P[k];ch=true}
+  if(ch)setPlace(P);
+  let maxR=0;for(const k in P)maxR=Math.max(maxR,P[k][0]);const nr=Math.max(nRows,maxR+1,1);
+  /* à l'affichage seulement : rien ne se chevauche et rien ne dépasse de l'étagère */
+  const lay=new Map(),byRow=[];
+  items.forEach(it=>{const p=P[it.key],v={key:it.key,it,r:p[0],x:Math.max(0,p[1]),w:it.w/bw};(byRow[v.r]||(byRow[v.r]=[])).push(v)});
+  for(const row of byRow){if(!row)continue;row.sort((a,b)=>a.x-b.x);
+    for(let i=1;i<row.length;i++)row[i].x=Math.max(row[i].x,row[i-1].x+row[i-1].w);
+    const sum=row.reduce((a,v)=>a+v.w,0);
+    if(sum>RW){let x=0;for(const v of row){v.x=x;x+=v.w*RW/sum}}else{let lim=RW;for(let i=row.length-1;i>=0;i--){row[i].x=Math.min(row[i].x,lim-row[i].w);lim=row[i].x}}
+    for(const v of row)lay.set(v.key,v)}
+  return {lay,nr}}
+function applyZoom(){const zw=$('#zw');if(!zw)return;zw.style.transform=vz<.999?`scale(${vz})`:'';zw.style.marginBottom=vz<.999?`${(-zw.offsetHeight*(1-vz)).toFixed(0)}px`:''}
 const innerW=(W,bw)=>(W-2*Math.max(window.innerWidth*.04,12)-2*Math.min(34,Math.max(20,window.innerWidth*.028)))*.94-bw*.25;
 function shelves(items,W,bw,opt={}){
-  const [gf,jc]=ESP[esp],gap=bw*gf,inner=innerW(W,bw),brk=getBrk();const rows=[];let cur=[],used=0;
-  for(const it of items){const w=it.w;if(cur.length&&used+gap+w>inner){rows.push(cur);cur=[];used=0}cur.push(it);used+=(cur.length>1?gap:0)+w;
-    if(it.key&&brk.has(it.key)){rows.push(cur);cur=[];used=0}}
-  if(cur.length)rows.push(cur);
-  const dec=opt.decor||[],last=rows.length-1,mine=r=>dec.filter(d=>(d.row<0?-1:Math.min(d.row,last))===r),onRow=r=>mine(r).map(d=>decorHTML(d,bw)).join(''),hang=r=>mine(r).some(d=>DECOR[d.t]?.gy);
-  const brkB=r=>{const k=r[r.length-1]?.key;if(!arrange||!k||!opt.decor)return '';const on=brk.has(k);return `<button type="button" class="brk" data-brk="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Fin d’étagère fixée : toucher pour la libérer':'Fixer la fin de cette étagère'}">${on?'⤶':'↵'}</button>`};
-  const topz=opt.decor&&(arrange||dec.some(d=>d.row<0))?`<div class="topz" data-r="-1" style="--bw:${bw}px"><div class="shw"></div>${arrange?'<span class="tzh">Dessus du meuble</span>':''}${onRow(-1)}</div>`:'';
-  return `${topz}<div class="case" style="--bw:${bw}px;--gap:${gap.toFixed(1)}px;--jc:${jc}"><div class="corn"><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i></div><span class="pil l"><i></i><i></i></span><span class="pil r"><i></i><i></i></span>${rows.map((r,ri)=>`<div class="shelf"><span class="ceil"></span><span class="wall l"></span><span class="wall r"></span><div class="row${hang(ri)?' hang':''}" data-r="${ri}"><div class="shw"></div><div class="shf"></div>${brkB(r)}${onRow(ri)}${r.map(it=>it.key?it.html.replace('<button class="slot"',`<button class="slot" data-key="${esc(it.key)}"`):it.html).join('')}</div><div class="plank"><div class="tags">${r.map(it=>`<span style="width:${it.w}px">${it.tag||''}</span>`).join('')}</div></div></div>`).join('')}<div class="base"><i class="b0"></i><i class="b1"></i><i class="b2"></i><i class="bf l"></i><i class="bf r"></i></div></div>`;
+  const {lay,nr}=opt.lay||{lay:new Map(),nr:1},dec=opt.decor||[],last=nr-1,shH=bw*1.62+90,below=r=>r<0?68+nr*shH:40+(last-r)*shH;
+  const mine=r=>dec.filter(d=>(d.row<0?-1:Math.min(d.row,last))===r),onRow=r=>mine(r).map(d=>decorHTML(d,bw,below(r))).join(''),hang=r=>mine(r).some(d=>DECOR[d.t]?.gy);
+  const X=x=>`calc(3% + ${(x*bw).toFixed(1)}px)`,its=r=>[...lay.values()].filter(v=>v.r===r).sort((a,b)=>a.x-b.x);
+  const topz=opt.decor&&(arrange||dec.some(d=>d.row<0))?`<div class="topz${hang(-1)?' hang':''}" data-r="-1" style="--bw:${bw}px"><div class="shw"></div>${arrange?'<span class="tzh">Dessus du meuble</span>':''}${onRow(-1)}</div>`:'';
+  return `${topz}<div class="case" style="--bw:${bw}px"><div class="corn"><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i></div><span class="pil l"><i></i><i></i></span><span class="pil r"><i></i><i></i></span>${Array.from({length:nr},(_,ri)=>{const r=its(ri);
+    return `<div class="shelf"><span class="ceil"></span><span class="wall l"></span><span class="wall r"></span><div class="row free${hang(ri)?' hang':''}" data-r="${ri}"${hang(ri)?` style="z-index:${5+nr-ri}"`:''}><div class="shw"></div><div class="shf"></div>${onRow(ri)}${r.map(v=>v.it.html.replace('<button class="slot"',`<button class="slot" data-key="${esc(v.key)}"`).replace('style="',`style="left:${X(v.x)};`)).join('')}</div><div class="plank"><div class="tags free">${r.map(v=>`<span style="left:${X(v.x)};width:${(v.w*bw).toFixed(1)}px">${v.it.tag||''}</span>`).join('')}</div></div></div>`}).join('')}<div class="base"><i class="b0"></i><i class="b1"></i><i class="b2"></i><i class="bf l"></i><i class="bf r"></i></div></div>`;
 }
 function soloItem(b,i,bw,opt={}){
   const back=i%2===1;
@@ -678,12 +804,13 @@ function render(){
     hero.querySelector('.pv').style.position='relative'}
   else hero.hidden=true;
   const sh=$('#shelf'),bw=Math.round(bwFor(W)*bsz);
-  if(!books.length){sh.innerHTML=shelves([{w:bw,html:''}],W,bw)+'';sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
+  if(!books.length){sh.innerHTML=shelves([],W,bw);sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
   const S=sagas(),solo=books.filter(b=>!b.series);
   const ord=getOrder(),pos=k=>{const i=ord.indexOf(k);return i<0?1e9:i};
   const list=[...[...S].map(([k,v])=>({k:v.name,key:'s:'+k,saga:[k,v]})),...solo.map(b=>({k:b.title,key:'b:'+b.id,b}))].sort((a,b)=>pos(a.key)-pos(b.key)||a.k.localeCompare(b.k,'fr'));
   const items=list.map((x,i)=>({key:x.key,...(x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,bw,innerW(W,bw)):soloItem(x.b,i,bw))}));
-  sh.classList.toggle('arr',arrange);sh.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre, une saga ou une décoration pour la déplacer (même dans le vide au bout d’une étagère), ou pose un livre sur une saga pour l’y ranger ; touche un livre pour le modifier ; ↵ fixe la fin d’une étagère : ce qui suit passe à l’étagère du dessous ; × retire un objet':''}</p>`+shelves(items,W,bw,{decor:getDecor().filter(d=>DECOR[d.t])});light(sh);
+  const RW=rowFullW(W)*.94/bw,LY=layoutFree(items,bw,RW);cur={bw,RW,lay:LY.lay};
+  sh.classList.toggle('arr',arrange);sh.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre ou une saga où tu veux, sur n’importe quelle étagère : il se pose à l’endroit exact (et se colle à son voisin s’il en est tout près) ; pose un livre au milieu d’une saga pour l’y ranger ; touche un livre pour le modifier ; pince l’écran pour zoomer ; × retire un objet':''}</p><div id="zw">`+shelves(items,W,bw,{decor:getDecor().filter(d=>DECOR[d.t]),lay:LY})+'</div>';applyZoom();light(sh);
 }
 function openSaga(k){
   const g=sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
@@ -719,12 +846,31 @@ function addDecor(t){const id=Date.now().toString(36)+Math.random().toString(36)
   if(!arrange){arrange=true;$('#arr').setAttribute('aria-pressed','true');paintLay()}render();say(`${DECOR[t].name} posé sur le meuble : fais-le glisser où tu veux, puis touche « Ranger » pour terminer.`);
   setTimeout(()=>document.querySelector(`[data-deco="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),80)}
 $('#decoB').addEventListener('click',()=>{$('#decoBox').innerHTML=`<h3 id="decoT">Ajouter une décoration</h3><p>L’objet se pose sur le dessus du meuble : fais-le ensuite glisser où tu veux, sur n’importe quelle étagère. Le × le retire.</p><p class="rs-l" style="margin:4px 0 8px;font-weight:700">Marque-page</p><div class="bmgrid">${Object.entries(BM).map(([k,n])=>`<button type="button" data-bm="${k}" aria-pressed="${k===bmStyle}"><span class="bmp">${bmReaderSVG(k)}</span><span>${n}</span></button>`).join('')}</div><p class="rs-l" style="margin:16px 0 8px;font-weight:700">Objets</p><div class="dgrid">${Object.entries(DECOR).map(([k,D])=>`<button type="button" data-adddeco="${k}">${decorSVG(k,Math.min(100,96*Math.min(1,D.h/.8)+20))}<span>${esc(D.name)}</span></button>`).join('')}</div><div class="row" style="margin-top:14px;display:flex;justify-content:flex-end"><button type="button" data-close="#decoV">Fermer</button></div>`;$('#decoV').hidden=false});
-function paintLay(){$('#layb').hidden=!arrange;$('#szr').value=Math.round(bsz*100);$('#szv').textContent=Math.round(bsz*100)+' %';
-  document.querySelectorAll('#layb .sg').forEach(g=>{const v=g.dataset.set==='esp'?esp:tom;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))})}
+function paintLay(){$('#layb').hidden=!arrange;$('#szr').value=Math.round(bsz*100);$('#szv').textContent=Math.round(bsz*100)+' %';$('#zr').value=Math.round(vz*100);$('#zv').textContent=Math.round(vz*100)+' %';
+  document.querySelectorAll('#layb [data-set=tom] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tom))}
 $('#arr').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttribute('aria-pressed',arrange);paintLay();render()});
 let szT=0;$('#szr').addEventListener('input',e=>{bsz=+e.target.value/100;ls.set('bsz',bsz);$('#szv').textContent=e.target.value+' %';clearTimeout(szT);szT=setTimeout(render,70)});
-$('#layb').addEventListener('click',e=>{const b=e.target.closest('.sg button');if(!b)return;const k=b.closest('.sg').dataset.set;if(k==='esp'){esp=b.dataset.v;ls.set('esp',esp)}else{tom=b.dataset.v;ls.set('tom',tom)}paintLay();render()});
-let rT=0;new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,120)}).observe(document.body);
+$('#zr').addEventListener('input',e=>{vz=+e.target.value/100;ls.set('vz',vz);$('#zv').textContent=e.target.value+' %';applyZoom()});
+function realign(mode){const seq=[...cur.lay.values()].sort((a,b)=>a.r-b.r||a.x-b.x).map(v=>({key:v.key,w:v.w})),f=flowPlace(seq,cur.RW,mode);
+  setPlace(f.P);esp=mode;ls.set('esp',mode);render();say('Tout est réaligné, étagère après étagère. Tu peux de nouveau déplacer chaque livre où tu veux.')}
+let reArm=null,reT=0;const reReset=()=>{reArm=null;document.querySelectorAll('#layb [data-set=re] button').forEach(x=>{x.textContent=x.dataset.l;x.removeAttribute('aria-pressed')})};
+$('#layb').addEventListener('click',e=>{const b=e.target.closest('.sg button');if(!b)return;const k=b.closest('.sg').dataset.set;
+  if(k==='tom'){tom=b.dataset.v;ls.set('tom',tom);paintLay();render();return}
+  if(k==='rows'){let used=-1;for(const v of cur.lay.values())used=Math.max(used,v.r);for(const d of getDecor())used=Math.max(used,d.row);const nr=Math.max(nRows,used+1,1);
+    if(b.dataset.v==='1'){nRows=nr+1;say('Étagère ajoutée en bas du meuble.')}else{if(nr<=1||nr-1<=used){say('La dernière étagère n’est pas vide : déplace d’abord ce qu’elle contient.');return}nRows=nr-1;say('Dernière étagère retirée.')}
+    ls.set('nrows',nRows);render();return}
+  if(k==='re'){clearTimeout(reT);if(reArm!==b){reReset();reArm=b;b.textContent='Confirmer ?';b.setAttribute('aria-pressed','true');say('Touche encore pour tout réaligner : tes placements à la main seront remplacés.');reT=setTimeout(reReset,4000);return}
+    reReset();realign(b.dataset.v)}});
+/* zoom : pincer l'écran (ou curseur en mode Ranger) ; tout le meuble rapetisse comme une photo, rien ne bouge */
+let pz=null;const sh0=$('#shelf');
+const pinchStart=()=>{pz=vz;if(drag||dd){drag=null;dd=null;clearDrop();ghost();render()}},pinchMove=sc=>{if(pz==null)return;vz=Math.min(1,Math.max(.35,pz*sc));applyZoom()},
+  pinchEnd=()=>{if(pz==null)return;pz=null;vz=Math.round(vz*20)/20;ls.set('vz',vz);applyZoom();paintLay();noClick=true;setTimeout(()=>{noClick=false},350)};
+sh0.addEventListener('gesturestart',e=>{e.preventDefault();pinchStart()});sh0.addEventListener('gesturechange',e=>{e.preventDefault();pinchMove(e.scale)});sh0.addEventListener('gestureend',e=>{e.preventDefault();pinchEnd()});
+const tp=new Map();let d0=0;
+if(!('ongesturestart' in window)){sh0.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const [a,b]=[...tp.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pinchStart()}},true);
+  window.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2&&d0){const [a,b]=[...tp.values()];pinchMove(Math.hypot(a[0]-b[0],a[1]-b[1])/d0)}});
+  const up=e=>{if(!tp.delete(e.pointerId))return;if(tp.size<2&&d0){d0=0;pinchEnd()}};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+let rT=0,lastW=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===lastW)return;lastW=w;clearTimeout(rT);rT=setTimeout(render,120)}).observe(document.body);
 document.addEventListener('click',async e=>{
   if(noClick){noClick=false;e.preventDefault();return}
   const ud=e.target.closest('[data-undeco]');if(ud){if(arrange){const id=ud.dataset.undeco;setDecor(getDecor().filter(d=>d.id!==id));render()}return}
@@ -749,32 +895,41 @@ document.addEventListener('error',e=>{const im=e.target;if(im.localName!=='img'|
 let drag=null,noClick=false;
 const clearDrop=()=>document.querySelectorAll('.drop-b,.drop-a,.drop-in').forEach(n=>n.classList.remove('drop-b','drop-a','drop-in'));
 const oneBook=k=>k.startsWith('b:')||(sagas().get(k.slice(2))?.list.length===1);
-$('#shelf').addEventListener('pointerdown',e=>{if(!arrange||e.button>0)return;const sl=e.target.closest('.slot[data-key]');if(sl)drag={sl,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,target:null}});
+$('#shelf').addEventListener('pointerdown',e=>{if(!arrange||e.button>0||pz!=null||tp.size>1)return;const sl=e.target.closest('.slot[data-key]');if(sl)drag={sl,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,target:null}});
+function rowAt(py){let best=null;for(const el of document.querySelectorAll('#shelf .shelf')){const r=el.getBoundingClientRect(),d=py<r.top?r.top-py:py>r.bottom?py-r.bottom:0;if(!best||d<best.d)best={el,d}}return best&&best.el.querySelector('.row')}
+/* position libre ; si un voisin est tout près, on s'y colle ; s'il n'y a pas la place, les voisins se poussent
+   comme sur une vraie étagère ; si l'étagère est vraiment pleine, on refuse */
+function snapX(r,x,w,key){const {RW,lay}=cur,o=[...lay.values()].filter(v=>v.key!==key&&v.r===r).sort((a,b)=>a.x-b.x),g=.03;
+  const ok=c=>c>-.001&&c+w<RW+.001&&o.every(v=>c+w<=v.x+.001||c>=v.x+v.w-.001),cl=Math.max(0,Math.min(RW-w,x)),near=[];for(const v of o)near.push(v.x+v.w+g,v.x-w-g);
+  const val=[cl,0,RW-w,...near].filter(ok).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
+  if(val.length&&(val[0]===cl||Math.abs(val[0]-x)<.5)){let best=val[0];if(best===cl){const n=near.filter(ok).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x))[0];if(n!=null&&Math.abs(n-x)<.22)best=n}return {x:best}}
+  const c=cl+w/2,Lf=o.filter(v=>v.x+v.w/2<c).reverse(),Rt=o.filter(v=>v.x+v.w/2>=c);let me=cl,mv={};
+  const right=()=>{mv={};let p=me+w+g;for(const v of Rt){const nx=Math.max(v.x,p);mv[v.key]=nx;p=nx+v.w+g}return p-g};
+  let end=right();if(end>RW){me-=end-RW;end=right()}
+  let lim=me-g;for(const v of Lf){const nx=Math.min(v.x,lim-v.w);mv[v.key]=nx;lim=nx-g}
+  if(lim+g<-.001||me<-.001)return {x:cl,full:true};
+  return {x:me,push:mv}}
+function ghost(row,x,w,full){document.querySelectorAll('#shelf .ghost').forEach(n=>n.remove());if(!row)return;const g=document.createElement('i');g.className='ghost';g.style.left=`calc(3% + ${(x*cur.bw).toFixed(1)}px)`;g.style.width=(w*cur.bw).toFixed(1)+'px';if(full)g.style.background='rgb(190 60 60/.6)';row.appendChild(g)}
 window.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
   if(!drag.on){if(Math.hypot(dx,dy)<10)return;drag.on=true;drag.sl.classList.add('dragging');drag.sl.closest('.row').style.zIndex=60;drag.sl.style.pointerEvents='none'}
-  e.preventDefault();drag.sl.style.transform=`translate(${dx}px,${dy}px)`;
+  e.preventDefault();drag.sl.style.transform=`translate(${dx/vz}px,${dy/vz}px)`;
   clearDrop();drag.target=null;
-  const hit=document.elementFromPoint(e.clientX,e.clientY);let t=hit?.closest('#shelf .slot[data-key]');
-  if(!t||t===drag.sl){const rowEl=hit?.closest('#shelf .row')||hit?.closest('#shelf .shelf')?.querySelector('.row');
-    if(rowEl){let best=null;for(const n of rowEl.querySelectorAll('.slot[data-key]')){if(n===drag.sl)continue;const r=n.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(!best||d<best.d)best={n,d,r}}
-      if(best){const m=e.clientX<best.r.left+best.r.width/2?'b':'a';drag.target={t:best.n,mode:m};best.n.classList.add('drop-'+m);return}}}
-  if(t&&t!==drag.sl){const r=t.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;
-    const mode=oneBook(drag.sl.dataset.key)&&t.dataset.key.startsWith('s:')&&f>.2&&f<.8?'in':f<.5?'b':'a';
-    drag.target={t,mode};t.classList.add('drop-'+mode)}
+  const key=drag.sl.dataset.key,t=document.elementFromPoint(e.clientX,e.clientY)?.closest('#shelf .slot[data-key]');
+  if(t&&t!==drag.sl&&oneBook(key)&&t.dataset.key.startsWith('s:')){const r=t.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;if(f>.2&&f<.8){drag.target={t,mode:'in'};t.classList.add('drop-in');ghost();return}}
+  const row=rowAt(e.clientY);if(!row){ghost();return}
+  const rr=row.getBoundingClientRect(),sr=drag.sl.getBoundingClientRect(),bv=cur.bw*vz,w=sr.width/bv,x=(sr.left-rr.left-rr.width*.03)/bv,r=+row.dataset.r,s=snapX(r,x,w,key);
+  drag.target={mode:'free',r,x:s.x,push:s.push,full:s.full};row.classList.add('drop-in');ghost(row,s.x,w,s.full)
 },{passive:false});
 async function endDrag(e){
-  if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;clearDrop();if(!d.on)return;
+  if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;clearDrop();ghost();if(!d.on)return;
   noClick=true;setTimeout(()=>{noClick=false},400);
-  if(e&&e.type==='pointerup'&&d.target){const from=d.sl.dataset.key,to=d.target.t.dataset.key;
-    if(d.target.mode==='in'){const g=sagas().get(to.slice(2));
+  if(e&&e.type==='pointerup'&&d.target){const from=d.sl.dataset.key;
+    if(d.target.mode==='in'){const to=d.target.t.dataset.key,g=sagas().get(to.slice(2));
       const moved=from.startsWith('b:')?[books.find(b=>b.id===from.slice(2))]:sagas().get(from.slice(2)).list;
       for(const b of moved){b.series=g.name;await putBook(b)}say(`« ${moved[0].title} » rangé dans ${g.name}.`)}
-    else{const all=[...document.querySelectorAll('#shelf .slot[data-key]')].map(n=>n.dataset.key),keys=all.filter(k=>k!==from),st=getBrk();
-      /* une fin d'étagère fixée reste à sa place : elle passe au voisin quand on retire ou ajoute un livre au bout */
-      if(st.has(from)){st.delete(from);const p=all[all.indexOf(from)-1];if(p&&p!==to)st.add(p)}
-      if(d.target.mode==='a'&&st.has(to)){st.delete(to);st.add(from)}setBrk(st);
-      let i=keys.indexOf(to);if(d.target.mode==='a')i++;keys.splice(i,0,from);setOrder(keys)}}
+    else if(d.target.full)say('Plus de place sur cette étagère : réduis la taille des livres, ajoute une étagère, ou pose-le ailleurs.');
+    else{const P=getPlace()||{};P[from]=[d.target.r,+d.target.x.toFixed(3)];for(const k in d.target.push||{})P[k]=[d.target.r,+d.target.push[k].toFixed(3)];setPlace(P)}}
   render()}
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 /* objets : glisser librement, ils se posent sur l'étagère (ou le dessus du meuble) la plus proche du doigt */
@@ -783,7 +938,7 @@ $('#shelf').addEventListener('pointerdown',e=>{if(!arrange||e.button>0||e.target
   const r=el.getBoundingClientRect();dd={el,id:el.dataset.deco,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,dc:r.left+r.width/2-e.clientX};e.stopPropagation()},true);
 window.addEventListener('pointermove',e=>{if(!dd||e.pointerId!==dd.pid)return;const dx=e.clientX-dd.x0,dy=e.clientY-dd.y0;
   if(!dd.on){if(Math.hypot(dx,dy)<8)return;dd.on=true;dd.el.classList.add('dragging');dd.el.style.animation='none';dd.el.closest('.row,.topz').style.zIndex=70}
-  e.preventDefault();dd.el.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`;
+  e.preventDefault();dd.el.style.transform=`translate(${dx/vz}px,${dy/vz}px) scale(1.04)`;
   document.querySelectorAll('.droprow').forEach(n=>n.classList.remove('droprow'));const t=decorTarget(e.clientX,e.clientY);if(t)t.el.classList.add('droprow')},{passive:false});
 function decorTarget(px,py){let best=null;for(const el of document.querySelectorAll('#shelf .topz,#shelf .shelf')){const r=el.getBoundingClientRect(),d=py<r.top?r.top-py:py>r.bottom?py-r.bottom:0;if(!best||d<best.d)best={el,d,r}}return best}
 function decorDrop(e){if(!dd||e.pointerId!==dd.pid)return;const d=dd;dd=null;document.querySelectorAll('.droprow').forEach(n=>n.classList.remove('droprow'));if(!d.on)return;
@@ -1158,7 +1313,7 @@ async function exportAll(){
       if(f){m.file=`livres/${j}.epub`;z.file(m.file,f)}
       if(b.customCover&&b.cover instanceof Blob){m.coverFile=`couvertures/${j}`;m.coverType=b.cover.type;z.file(m.coverFile,await b.cover.arrayBuffer())}
       meta.push(m)}
-    z.file('bibliotheque.json',JSON.stringify({v:1,date:Date.now(),books:meta,order:getOrder(),settings:{fs,font:fontId,fx:fxMode,theme,lh:lhId,mg:mgId,cps,decor:getDecor(),bm:bmStyle,bsz,esp,tom,brk:[...getBrk()]}}));
+    z.file('bibliotheque.json',JSON.stringify({v:1,date:Date.now(),books:meta,order:getOrder(),settings:{fs,font:fontId,fx:fxMode,theme,lh:lhId,mg:mgId,cps,decor:getDecor(),bm:bmStyle,bsz,esp,tom,brk:[...getBrk()],place:getPlace(),nrows:nRows,vz}}));
     const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>bakSay(`Création du fichier… ${Math.round(m.percent)} %`));
     const d=new Date(),name=`Bibliotheque ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.zip`;
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000);
@@ -1172,7 +1327,7 @@ async function importBak(file){
       if(m.file&&z.file(m.file))await putFile(b.id,new Blob([await z.file(m.file).async('arraybuffer')],{type:'application/epub+zip'}));
       books=books.filter(x=>x.id!==b.id).concat(b);await putBook(b)}
     if(Array.isArray(data.order))setOrder(data.order);
-    const st=data.settings||{};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);if(Array.isArray(st.brk))setBrk(new Set(st.brk));if(st.bsz)bsz=Math.min(1.15,Math.max(.55,+st.bsz||1));ls.set('bsz',bsz);if(ESP[st.esp]){esp=st.esp;ls.set('esp',esp)}if(TOM[st.tom]){tom=st.tom;ls.set('tom',tom)}if(st.bm&&BM[st.bm]){bmStyle=st.bm;ls.set('bm',bmStyle);applyBM()}
+    const st=data.settings||{};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);if(Array.isArray(st.brk))setBrk(new Set(st.brk));if(st.place&&typeof st.place==='object')setPlace(st.place);if(st.nrows){nRows=Math.max(1,+st.nrows||1);ls.set('nrows',nRows)}if(st.vz){vz=Math.min(1,Math.max(.35,+st.vz||1));ls.set('vz',vz)}if(st.bsz)bsz=Math.min(1.15,Math.max(.55,+st.bsz||1));ls.set('bsz',bsz);if(ESP[st.esp]){esp=st.esp;ls.set('esp',esp)}if(TOM[st.tom]){tom=st.tom;ls.set('tom',tom)}if(st.bm&&BM[st.bm]){bmStyle=st.bm;ls.set('bm',bmStyle);applyBM()}
     fs=+ls.get('fs',19);fontId=ls.get('font','orig');fxMode=ls.get('fx','curl');theme=ls.get('theme','day');lhId=ls.get('lh','n');mgId=ls.get('mg','n');cps=+ls.get('cps',0)||0;applyTheme();
     render();bakSay(`${n} livre${n>1?'s':''} restauré${n>1?'s':''}.`,true);await repairCovers();
   }catch(e){bakSay('Restauration impossible : '+(e.message||e))}}
