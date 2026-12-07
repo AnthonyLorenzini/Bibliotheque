@@ -98,10 +98,19 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .slot.drop-in{outline:3px dashed var(--acc);outline-offset:8px;border-radius:6px}
 /* chaque livre a sa propre perspective : plus de livres qui se traversent, l'ordre d'empilement décide */
 .pv{display:block;position:relative;width:var(--bw);height:calc(var(--bw)*1.5);perspective:calc(var(--bw)*7);perspective-origin:50% 30%;transform-origin:50% 100%}
-.slot .pv,.dv{filter:drop-shadow(var(--sx,6px) var(--sy,10px) var(--sb,8px) rgb(20 9 1/var(--so,.6))) drop-shadow(calc(var(--sx,6px)*1.8) calc(var(--sy,10px)*.6) calc(var(--sb,8px)*3.2) rgb(20 9 1/.32)) drop-shadow(0 1px 1.2px rgb(12 5 0/.55))}
+/* l'ombre principale est dessinée sur le fond par light() ; ici seulement l'ombre d'un livre sur son voisin */
+.slot .pv{filter:drop-shadow(var(--sx,2px) 1px 3px rgb(14 6 0/.38))}#hero .pv{filter:drop-shadow(12px 16px 16px rgb(30 15 0/.32))}
 .slot .pv::after,.dv::after{content:"";position:absolute;left:-3%;right:-12%;bottom:-6px;height:12px;background:radial-gradient(closest-side,rgb(8 3 0/.75),rgb(8 3 0/.3) 55%,transparent);pointer-events:none;z-index:-1}
 .slot .pv{position:absolute;bottom:14px}
-.slot[data-deco]{height:calc(var(--bw)*1.5)}
+.dslot{position:absolute!important;bottom:0;height:calc(var(--bw)*1.5);z-index:20}
+.topz{position:relative;height:calc(var(--bw)*1.72);margin:0 -14px;padding:0;z-index:5}
+.topz .dv{bottom:2px}#shelf.arr .topz{outline:2px dashed rgb(120 80 40/.35);outline-offset:-2px;border-radius:10px 10px 0 0}
+.tzh{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:14px;font-weight:600;color:rgb(90 60 30/.55);pointer-events:none}
+.shw{position:absolute;left:0;right:0;top:-38px;bottom:30px;overflow:hidden;pointer-events:none}.topz>.shw{top:-40px;bottom:0;overflow:visible}
+.shw>i{position:absolute;background:rgb(16 7 0);border-radius:2px 3px 3px 2px}.shw>svg{overflow:visible}
+.shf{position:absolute;left:0;right:0;bottom:0;height:30px;overflow:hidden;pointer-events:none}
+.shf>b{position:absolute;bottom:14px;height:15px;transform-origin:50% 100%;background:linear-gradient(0deg,rgb(14 6 0/.6),rgb(14 6 0/.22) 55%,transparent);filter:blur(2.5px)}
+#shelf.arr .dslot{touch-action:none;cursor:grab}.dslot.dragging{z-index:80;filter:drop-shadow(0 16px 18px rgb(0 0 0/.35))}.droprow{outline:3px dashed var(--acc)!important;outline-offset:-3px}
 .dv{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:block;line-height:0}.dv svg{display:block;overflow:visible}
 .cglow{position:absolute;left:50%;bottom:calc(14px + var(--gh)*.45);width:calc(var(--gh)*3.4);aspect-ratio:1;transform:translate(-50%,50%);background:radial-gradient(closest-side,rgb(255 200 115/.55),rgb(255 180 90/.2) 50%,transparent);pointer-events:none;animation:flick 3.2s ease-in-out infinite}
 @keyframes flick{30%{opacity:.86}55%{opacity:1}75%{opacity:.92}}
@@ -120,7 +129,13 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .sp{top:0;height:100%;width:calc(var(--bw)*var(--d));left:calc(var(--bw)*var(--d)/-2);transform:rotateY(-90deg);background:linear-gradient(90deg,rgb(0 0 0/.45),rgb(255 255 255/.1) 30%,rgb(0 0 0/.15) 70%,rgb(0 0 0/.5)),var(--tint,#555)}
 .pg{top:1.2%;height:97.6%;width:calc(var(--bw)*var(--d)*.96);left:calc(100% - var(--bw)*var(--d)*.48);transform:rotateY(90deg);background:linear-gradient(90deg,rgb(0 0 0/.25),transparent 25%,transparent 80%,rgb(0 0 0/.18)),repeating-linear-gradient(90deg,#f6f0e4 0 1.1px,#cfc3b0 1.1px 1.9px)}
 /* marque-page glissé à la profondeur réelle de la lecture : on voit où on en est, sur le dessus et sur la tranche */
-.rib{top:calc(var(--bw)*-.12);right:22%;width:calc(var(--bw)*.07);height:calc(var(--bw)*.3);transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr))));background:linear-gradient(90deg,#7d1734,var(--acc) 45%,#7d1734);clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%);-webkit-clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%)}
+.rib{top:calc(var(--bw)*-.12);right:22%;width:calc(var(--bw)*.07);height:calc(var(--bw)*.3);transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr))));background:repeating-linear-gradient(90deg,rgb(255 255 255/.08) 0 .6px,transparent .6px 1.4px),linear-gradient(90deg,#5a0e25,#b02c52 28%,#f08aa5 45%,#c83f66 56%,#5e1028);clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%);-webkit-clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%)}
+.bm-cuir .rib{top:calc(var(--bw)*-.17);width:calc(var(--bw)*.1);height:calc(var(--bw)*.36);clip-path:none!important;-webkit-clip-path:none!important;border-radius:calc(var(--bw)*.05) calc(var(--bw)*.05) 1px 1px;background:linear-gradient(90deg,#331a09,#7d4f2b 30%,#a87444 50%,#6f4220 72%,#2e1707)}
+.bm-cuir .rib::after{content:"";position:absolute;inset:7% 14% 0;border:1px dashed rgb(240 207 150/.75);border-bottom:0;border-radius:inherit}
+.bm-pompon .rib{top:calc(var(--bw)*-.14);width:calc(var(--bw)*.13);height:calc(var(--bw)*.34);clip-path:none!important;-webkit-clip-path:none!important;border-radius:1px;background:radial-gradient(circle at 50% 12%,#6a5034 0 calc(var(--bw)*.011),transparent calc(var(--bw)*.013)),linear-gradient(180deg,#fbf5e6,#e6d6b4);box-shadow:inset 0 0 0 1px #b8955a,inset 0 0 0 3px #fbf5e6,inset 0 0 0 3.6px #c9a560}
+.tas{top:calc(var(--bw)*-.11);right:calc(22% + var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
+.swing{transform-origin:12px 0;animation:swing 5s ease-in-out infinite}@keyframes swing{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
+@media (prefers-reduced-motion:reduce){.swing{animation:none}}
 .done{position:absolute;right:5%;bottom:3.5%;width:calc(var(--bw)*.12);height:calc(var(--bw)*.12);border-radius:50%;background:rgb(15 10 8/.42);color:rgb(255 255 255/.9);font:600 calc(var(--bw)*.075)/calc(var(--bw)*.12) Figtree,sans-serif;font-style:normal;text-align:center;z-index:2}
 .rd .pg::after{content:"";position:absolute;top:-1%;height:24%;left:calc(var(--pr)*100%);width:max(1.5px,calc(var(--bw)*.014));background:linear-gradient(#7d1734,var(--acc) 70%,transparent)}
 .tp{display:none;left:.8%;width:98%;height:calc(var(--bw)*var(--d)*.96);top:calc(var(--bw)*var(--d)*-.48 + 1.2%);transform:rotateX(90deg);background:linear-gradient(0deg,rgb(0 0 0/.12),transparent 40%),repeating-linear-gradient(0deg,#f7f1e6 0 1.2px,#ddd3c2 1.2px 2.1px)}
@@ -168,6 +183,9 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .ar input.n{min-height:36px;padding:0 8px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 #decoBox h3{font-size:24px;margin:2px 0 6px}#decoBox>p{margin:0 0 14px;color:var(--mute);line-height:1.45}
+.bmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bmgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 6px 10px;min-height:0;height:auto;background:#fbf8f2;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;overflow:hidden}
+.bmgrid [aria-pressed=true]{border:2px solid var(--acc)}.bmp{display:block;height:104px;overflow:hidden;line-height:0;filter:drop-shadow(1px 3px 2px rgb(0 0 0/.3))}.bmp svg{transform-origin:top center;transform:scale(.8)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .dgrid button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-height:150px;padding:12px 6px 10px;background:radial-gradient(80% 60% at 50% 30%,#a57a4e,#7a5434);color:#fff6e6;border:0;border-radius:12px;font-size:14px;font-weight:600;box-shadow:inset 0 -14px 0 #b88a58,inset 0 -16px 0 rgb(0 0 0/.25)}
 .dgrid button span{padding-bottom:4px;text-shadow:0 1px 2px rgb(0 0 0/.5)}.dgrid svg{max-width:100%;filter:drop-shadow(3px 6px 5px rgb(20 8 0/.5))}
@@ -222,7 +240,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 #rscrub input{width:100%;min-height:36px;margin:0;accent-color:var(--acc)}
 #reader.calm .rch{opacity:0;pointer-events:none}#reader.calm #rbar{transform:translateY(-10px)}#reader.calm #rscrub{transform:translateY(10px)}
 #rfoot{position:absolute;left:0;right:0;bottom:0;z-index:7;text-align:center;font-size:13px;padding:6px 12px 14px;opacity:.62;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-#rmark{position:absolute;top:0;right:max(26px,7vw);z-index:5;width:24px;height:96px;background:linear-gradient(90deg,#7d1734,var(--acc) 45%,#7d1734);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);-webkit-clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);filter:drop-shadow(0 2px 2px rgb(0 0 0/.3));pointer-events:none;animation:drop .3s cubic-bezier(.3,.7,.3,1.3)}
+#rmark{position:absolute;top:0;right:max(26px,7vw);z-index:5;line-height:0;filter:drop-shadow(1px 3px 2.5px rgb(0 0 0/.35));pointer-events:none;animation:drop .35s cubic-bezier(.3,.7,.3,1.3)}#rmark svg{display:block;overflow:visible}
 #rmark[hidden]{display:none}@keyframes drop{from{transform:translateY(-60px)}}
 #rset{position:absolute;top:62px;right:10px;z-index:8;width:min(370px,calc(100% - 20px));max-height:calc(100% - 80px);overflow:auto;background:var(--paper);color:var(--rink);border:1px solid var(--rline);border-radius:16px;box-shadow:0 20px 44px -14px rgb(0 0 0/.45);padding:14px 14px 16px;animation:up .18s}
 #rset[hidden]{display:none}
@@ -375,7 +393,7 @@ const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const pr=Math.min(.94,Math.max(.06,b.progress||0));
-  return `<span class="pv${o.back?' back':''}" style="${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3${o.rib?' rd':''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="shd"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?'<span class="f rib"></span>':''}<span class="f fr">${coverHTML(b)}${o.done?'<i class="done" aria-label="Lu">✓</i>':''}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}" style="${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="shd"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?`<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}${o.done?'<i class="done" aria-label="Lu">✓</i>':''}</span></span></span>`;
 }
 const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
 const pct=b=>Math.round((b.progress||0)*100);
@@ -389,84 +407,114 @@ const sKey=b=>{const k=key(b.series),m=k.match(/^(.+?)\s+(?:(?:tome|t|vol|volume
 function sagas(){const m=new Map();for(const b of books)if(b.series){const k=sKey(b);if(!m.has(k))m.set(k,{name:b.series.trim(),list:[]});const g=m.get(k);if(b.series.trim().length<g.name.length)g.name=b.series.trim();g.list.push(b)}for(const v of m.values())v.list.sort(byIdx);return m}
 const current=list=>list.find(b=>b.progress>0&&b.progress<.995)||list.find(b=>!(b.progress>=.995))||list[0];
 
-/* ---------- décorations : dessins originaux en SVG, posés sur l'étagère comme les livres ---------- */
+/* ---------- décorations : dessins originaux en SVG (matières, ombres internes), posées librement ---------- */
 let decUid=0;
+/* grain de matière (terre cuite, bois, vannerie…) : bruit limité à la forme */
+const nF=(id,c='0 0 0',o=.5,f=1.1)=>{const [r,g,b]=c.split(' ');return `<filter id="${id}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 -1.5 ${o}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`};
+const dsF=(id,dx=1.2,dy=2.2,sd=1.6,op=.45,col='#0b1a06')=>`<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="${dx}" dy="${dy}" stdDeviation="${sd}" flood-color="${col}" flood-opacity="${op}"/></filter>`;
+const lg=(id,stops,x2=1,y2=0)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
 const DECOR={
   plante:{name:'Philodendron',h:1.1,vb:[140,200],svg:u=>{
-    const L=['M0 0C-17-9-21-40 0-62C21-40 17-9 0 0Z'];
-    const lv=[[70,64,-4,1.05,1],[47,80,-36,.95,0],[94,78,34,.95,1],[32,104,-68,.85,0],[108,100,66,.85,1],[57,54,-17,.88,1],[85,56,19,.9,0],[40,62,-30,.75,1],[100,60,28,.72,0],[70,98,3,.7,1],[58,104,-24,.62,0],[84,104,26,.62,1]];
-    const st=lv.map(([x,y])=>`<path d="M70 128Q${(70+x)/2} ${(128+y)/2+8} ${x} ${y}" stroke="#3c6a2b" stroke-width="1.8" fill="none"/>`).join('');
-    const leaves=lv.map(([x,y,r,sc,k])=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})"><path d="${L[0]}" fill="url(#pl${u}${k})"/><path d="M0-2Q1-30 0-58" stroke="rgb(215 240 180/.55)" stroke-width="1" fill="none"/><path d="M0-14q-8-4-11-12M0-26q-8-4-11-12M0-14q8-4 11-12M0-26q8-4 11-12M0-38q-6-3-8-9M0-38q6-3 8-9" stroke="rgb(20 50 15/.25)" stroke-width=".7" fill="none"/></g>`).join('');
-    return `<defs><linearGradient id="pl${u}0" x1="0" x2="1"><stop offset="0" stop-color="#1f4a22"/><stop offset=".5" stop-color="#3f7a33"/><stop offset="1" stop-color="#2b5c28"/></linearGradient><linearGradient id="pl${u}1" x1="0" x2="1"><stop offset="0" stop-color="#2f6a2c"/><stop offset=".5" stop-color="#63a24a"/><stop offset="1" stop-color="#3c7a32"/></linearGradient>
-    <linearGradient id="pl${u}p" x1="0" x2="1"><stop offset="0" stop-color="#7e3519"/><stop offset=".3" stop-color="#bd6440"/><stop offset=".48" stop-color="#e29a70"/><stop offset=".7" stop-color="#b2552f"/><stop offset="1" stop-color="#6e2d14"/></linearGradient></defs>
-    ${st}${leaves}<path d="M38 140L102 140 94 197Q70 201 46 197Z" fill="url(#pl${u}p)"/><path d="M38 140L102 140 101 150 39 150Z" fill="rgb(40 10 0/.35)"/>
-    <rect x="33" y="127" width="74" height="15" rx="2.5" fill="url(#pl${u}p)"/><rect x="33" y="127" width="74" height="3" rx="1.5" fill="rgb(255 220 190/.35)"/><ellipse cx="70" cy="129" rx="34" ry="3.2" fill="#3a271b"/>`}},
+    const L='M0 0C-17-9-21-40 0-62C21-40 17-9 0 0Z',H='M0-4C-8-14-11-34 0-56C-3-36-3-16 0-4Z';
+    const lv=[[70,64,-4,1.05,1],[47,80,-36,.95,0],[94,78,34,.95,2],[32,104,-68,.85,0],[108,100,66,.85,1],[57,54,-17,.88,2],[85,56,19,.9,0],[40,62,-30,.75,1],[100,60,28,.72,2],[70,98,3,.7,1],[58,104,-24,.62,0],[84,104,26,.62,2]];
+    const st=lv.map(([x,y])=>`<path d="M70 128Q${(70+x)/2} ${(128+y)/2+8} ${x} ${y}" stroke="url(#pl${u}st)" stroke-width="1.9" fill="none"/>`).join('');
+    const leaves=lv.map(([x,y,r,sc,k])=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})" filter="url(#pl${u}sh)"><path d="${L}" fill="url(#pl${u}${k})"/><path d="${H}" fill="#fff" opacity=".13"/><path d="M0-2Q1-30 0-58" stroke="rgb(220 245 185/.6)" stroke-width="1.1" fill="none"/><path d="M0-12q-9-4-12-13M0-24q-9-4-12-13M0-36q-7-3-9-10M0-12q9-4 12-13M0-24q9-4 12-13M0-36q7-3 9-10" stroke="rgb(15 45 10/.3)" stroke-width=".7" fill="none"/></g>`).join('');
+    const pot='M38 140L102 140 94 195Q70 199 46 195Z';
+    return `<defs>${lg(`pl${u}0`,[[0,'#163d1a'],[.5,'#33702c'],[1,'#21501f']])}${lg(`pl${u}1`,[[0,'#2a6527'],[.5,'#5fa247'],[1,'#357530']])}${lg(`pl${u}2`,[[0,'#3b7a2c'],[.5,'#7dbb55'],[1,'#468636']])}${lg(`pl${u}st`,[[0,'#5d8a3a'],[1,'#2f5a22']],0,1)}
+    ${lg(`pl${u}p`,[[0,'#6e2d14'],[.22,'#b2552f'],[.45,'#e5a079'],[.58,'#d07f57'],[.8,'#a34a26'],[1,'#5e240f']])}${lg(`pl${u}ao`,[[0,'#2a0e00',.55],[.25,'#2a0e00',0],[.8,'#2a0e00',0],[1,'#2a0e00',.4]],0,1)}
+    ${nF(`pl${u}n`,'.25 .08 0',.55,1.3)}${dsF(`pl${u}sh`)}<clipPath id="pl${u}c"><path d="${pot}"/></clipPath></defs>
+    <ellipse cx="70" cy="197" rx="33" ry="3.5" fill="#5b2a12"/><path d="M36 192H104L101 198Q70 202 39 198Z" fill="url(#pl${u}p)"/>
+    ${st}${leaves}<path d="${pot}" fill="url(#pl${u}p)"/><path d="${pot}" filter="url(#pl${u}n)"/><g clip-path="url(#pl${u}c)"><rect x="30" y="138" width="80" height="60" fill="url(#pl${u}ao)"/><path d="M50 142C49 160 50 178 53 194" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none"/></g>
+    <rect x="33" y="127" width="74" height="15" rx="2.5" fill="url(#pl${u}p)"/><rect x="33" y="127" width="74" height="15" rx="2.5" filter="url(#pl${u}n)"/><rect x="33" y="127" width="74" height="2.5" rx="1.2" fill="rgb(255 225 195/.4)"/><rect x="33" y="139" width="74" height="3" fill="rgb(40 10 0/.3)"/>
+    <ellipse cx="70" cy="129" rx="34" ry="3.2" fill="#2f1f15"/><ellipse cx="70" cy="129" rx="34" ry="3.2" filter="url(#pl${u}n)" opacity=".8"/>`}},
   cactus:{name:'Cactus',h:.78,vb:[90,160],svg:u=>{
-    let sp='';for(const x of [38,45,52])for(let y=40;y<112;y+=7)sp+=`<circle cx="${x+(y%14?1:-1)}" cy="${y}" r=".8" fill="#f3ecd2"/>`;
-    return `<defs><linearGradient id="ca${u}g" x1="0" x2="1"><stop offset="0" stop-color="#21502c"/><stop offset=".45" stop-color="#5d9d56"/><stop offset="1" stop-color="#244f2b"/></linearGradient><linearGradient id="ca${u}p" x1="0" x2="1"><stop offset="0" stop-color="#b8ad9c"/><stop offset=".4" stop-color="#f6f1e8"/><stop offset=".6" stop-color="#ece5d8"/><stop offset="1" stop-color="#a89d8b"/></linearGradient></defs>
-    <path d="M36 86C25 86 21 77 21 64 21 56 29 56 29 64 29 72 31 77 37 77Z" fill="url(#ca${u}g)"/><path d="M54 74C64 74 68 66 68 54 68 46 60 46 60 54 60 62 58 66 53 66Z" fill="url(#ca${u}g)"/>
-    <path d="M34 116C32 80 33 40 45 30 57 40 58 80 56 116Z" fill="url(#ca${u}g)"/><path d="M40 112C39 80 40 50 45 34M50 112C51 80 50 50 45 34" stroke="rgb(0 30 0/.3)" stroke-width="1" fill="none"/>${sp}
-    <g fill="#e46a8c"><circle cx="41" cy="30" r="3.4"/><circle cx="49" cy="30" r="3.4"/><circle cx="45" cy="26" r="3.4"/><circle cx="45" cy="33" r="3"/></g><circle cx="45" cy="30" r="2" fill="#f7d36b"/>
-    <path d="M17 114H73L70 156Q45 160 20 156Z" fill="url(#ca${u}p)"/><ellipse cx="45" cy="114" rx="28" ry="4" fill="url(#ca${u}p)"/><ellipse cx="45" cy="114.5" rx="25" ry="2.6" fill="#4a3626"/><g fill="#e9e3d6"><circle cx="30" cy="114" r="1.3"/><circle cx="58" cy="115" r="1.2"/><circle cx="62" cy="114" r="1"/></g>`}},
+    let sp='';for(const x of [37.5,45,52.5])for(let y=40;y<112;y+=6.5){const xx=x+(Math.round(y)%13?1:-1);sp+=`<path d="M${xx-1.4} ${y}h2.8M${xx} ${y-1.4}v2.8" stroke="#f6f0d8" stroke-width=".5"/>`}
+    const pot='M17 114H73L70 156Q45 160 20 156Z';
+    return `<defs>${lg(`ca${u}g`,[[0,'#173f22'],[.3,'#3f7f45'],[.48,'#78b56a'],[.62,'#4a8a4c'],[1,'#1a4325']])}${lg(`ca${u}p`,[[0,'#9d917f'],[.3,'#e9e2d5'],[.42,'#fffdf8'],[.55,'#f0eadf'],[1,'#8f8370']])}${lg(`ca${u}ao`,[[0,'#3a2a18',.35],[.2,'#3a2a18',0],[.85,'#3a2a18',0],[1,'#3a2a18',.3]],0,1)}
+    ${nF(`ca${u}n`,'.2 .17 .12',.22,1.6)}${dsF(`ca${u}sh`,1,1.5,1.2,.35)}<clipPath id="ca${u}c"><path d="${pot}"/></clipPath></defs>
+    <g filter="url(#ca${u}sh)"><path d="M36 86C25 86 21 77 21 64 21 56 29 56 29 64 29 72 31 77 37 77Z" fill="url(#ca${u}g)"/><path d="M54 74C64 74 68 66 68 54 68 46 60 46 60 54 60 62 58 66 53 66Z" fill="url(#ca${u}g)"/>
+    <path d="M34 116C32 80 33 40 45 30 57 40 58 80 56 116Z" fill="url(#ca${u}g)"/></g><path d="M40.5 114C39 80 40 50 45 33M49.5 114C51 80 50 50 45 33" stroke="rgb(0 25 0/.35)" stroke-width="1.1" fill="none"/><path d="M43 112C42 80 43 52 45 36" stroke="#d8f0c0" stroke-opacity=".3" stroke-width="1.2" fill="none"/>${sp}
+    <g fill="#e46a8c"><ellipse cx="41" cy="30" rx="3.6" ry="3"/><ellipse cx="49" cy="30" rx="3.6" ry="3"/><ellipse cx="45" cy="25.5" rx="3" ry="3.6"/><ellipse cx="45" cy="33" rx="3.2" ry="2.6"/></g><g fill="#f59ab3"><circle cx="40" cy="29" r="1.4"/><circle cx="48" cy="29" r="1.4"/><circle cx="44" cy="25" r="1.3"/></g><circle cx="45" cy="30" r="2" fill="#f7d36b"/>
+    <path d="${pot}" fill="url(#ca${u}p)"/><path d="${pot}" filter="url(#ca${u}n)"/><g clip-path="url(#ca${u}c)"><rect x="15" y="112" width="60" height="48" fill="url(#ca${u}ao)"/><path d="M28 118C27 132 28 146 30 156" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+    <ellipse cx="45" cy="114" rx="28" ry="4" fill="#f3ede2"/><ellipse cx="45" cy="114.5" rx="25" ry="2.6" fill="#4a3626"/><g fill="#ece6d9"><circle cx="30" cy="114" r="1.3"/><circle cx="58" cy="115" r="1.2"/><circle cx="62" cy="114" r="1"/><circle cx="36" cy="115.3" r=".9"/></g>`}},
   fougere:{name:'Fougère',h:.86,vb:[200,170],svg:u=>{
     let fr='';const P0=[100,116];
-    for(let k=0;k<13;k++){const a=(-168+k*13)*Math.PI/180,len=70+((k*37)%20),dir=[Math.cos(a),Math.sin(a)];
-      const P2=[P0[0]+dir[0]*len,P0[1]+dir[1]*len*.75+len*.32],P1=[P0[0]+dir[0]*len*.55,P0[1]+dir[1]*len*.9-12];
+    for(let k=0;k<15;k++){const a=(-170+k*11.4)*Math.PI/180,len=66+((k*37)%24),dir=[Math.cos(a),Math.sin(a)];
+      const P2=[P0[0]+dir[0]*len,P0[1]+dir[1]*len*.72+len*.34],P1=[P0[0]+dir[0]*len*.55,P0[1]+dir[1]*len*.9-12];
       const B=t=>[(1-t)*(1-t)*P0[0]+2*(1-t)*t*P1[0]+t*t*P2[0],(1-t)*(1-t)*P0[1]+2*(1-t)*t*P1[1]+t*t*P2[1]];
-      const col=k%3?'#4e8a3a':'#3a7230';let lf='';
-      for(let t=.12;t<.99;t+=.055){const p=B(t),q=B(Math.min(1,t+.01)),ang=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI,r=(1-t)*7+2;
-        lf+=`<ellipse cx="${(p[0]).toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${r.toFixed(1)}" ry="1.7" transform="rotate(${(ang-62).toFixed(0)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}) translate(${(r*.8).toFixed(1)} 0)" fill="${col}"/><ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${r.toFixed(1)}" ry="1.7" transform="rotate(${(ang+62).toFixed(0)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}) translate(${(r*.8).toFixed(1)} 0)" fill="${col}"/>`}
-      fr+=`<path d="M${P0}Q${P1} ${P2}" stroke="#2f5a24" stroke-width="1.2" fill="none"/>${lf}`}
-    let wv='';for(let y=123;y<166;y+=6)for(let x=60+(y%12?4:0);x<140;x+=8)wv+=`<rect x="${x}" y="${y}" width="7" height="4.4" rx="2" fill="rgb(255 240 210/.22)" stroke="rgb(70 45 15/.35)" stroke-width=".6"/>`;
-    return `<defs><linearGradient id="fo${u}b" x1="0" x2="1"><stop offset="0" stop-color="#8b6535"/><stop offset=".45" stop-color="#d4b07a"/><stop offset="1" stop-color="#7d5a2e"/></linearGradient><clipPath id="fo${u}c"><path d="M62 120L138 120 130 168 70 168Z"/></clipPath></defs>
-    ${fr}<path d="M62 120L138 120 130 168 70 168Z" fill="url(#fo${u}b)"/><g clip-path="url(#fo${u}c)">${wv}<rect x="60" y="120" width="80" height="8" fill="rgb(40 20 0/.35)"/></g><rect x="57" y="113" width="86" height="9" rx="4" fill="url(#fo${u}b)"/><rect x="57" y="113" width="86" height="2.5" rx="1.2" fill="rgb(255 240 210/.35)"/>`}},
-  bougie:{name:'Bougie',h:.42,vb:[70,100],glow:true,svg:u=>`<defs><radialGradient id="bo${u}g"><stop offset="0" stop-color="#ffd890" stop-opacity=".65"/><stop offset="1" stop-color="#ffb860" stop-opacity="0"/></radialGradient><radialGradient id="bo${u}f" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".75" stop-color="#ff9a33"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient><linearGradient id="bo${u}w" x1="0" x2="1"><stop offset="0" stop-color="#d9c7a4"/><stop offset=".5" stop-color="#fff6e3"/><stop offset="1" stop-color="#cfbb95"/></linearGradient></defs>
-    <circle cx="35" cy="40" r="34" fill="url(#bo${u}g)"/><rect x="14" y="56" width="42" height="40" rx="4" fill="url(#bo${u}w)"/><ellipse cx="35" cy="57" rx="20" ry="3.4" fill="#fff4dc"/><ellipse cx="35" cy="57" rx="9" ry="1.6" fill="#ffe2a8" opacity=".9"/>
-    <rect x="12" y="44" width="46" height="54" rx="6" fill="rgb(255 255 255/.1)" stroke="rgb(255 255 255/.45)" stroke-width="1.2"/><rect x="12" y="70" width="46" height="15" fill="#2e3c37"/><rect x="12" y="72" width="46" height="1" fill="#c9a560"/><rect x="12" y="82" width="46" height="1" fill="#c9a560"/>
-    <rect x="16" y="47" width="3.5" height="47" rx="1.7" fill="rgb(255 255 255/.4)"/><path d="M35 56V50" stroke="#2a1d14" stroke-width="1.2"/><path d="M35 28C30 38 31 47 35 51 39 47 40 38 35 28Z" fill="url(#bo${u}f)"/><ellipse cx="35" cy="46" rx="1.6" ry="3" fill="rgb(120 170 255/.55)"/>`},
+      const col=['#3a7230','#4e8a3a','#5f9c44'][k%3];let lf='';
+      for(let t=.1;t<.99;t+=.05){const p=B(t),q=B(Math.min(1,t+.01)),ang=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI,r=(1-t)*7.5+2,px=p[0].toFixed(1),py=p[1].toFixed(1);
+        for(const sg of [-1,1])lf+=`<ellipse cx="${px}" cy="${py}" rx="${r.toFixed(1)}" ry="1.8" transform="rotate(${(ang+sg*62).toFixed(0)} ${px} ${py}) translate(${(r*.8).toFixed(1)} 0)" fill="${col}"/>`}
+      fr+=`<g filter="url(#fo${u}sh)"><path d="M${P0}Q${P1} ${P2}" stroke="#2f5a24" stroke-width="1.2" fill="none"/>${lf}</g>`}
+    let wv='';for(let y=123;y<166;y+=6)for(let x=58+(y%12?4:0);x<142;x+=8)wv+=`<rect x="${x}" y="${y}" width="7.2" height="4.6" rx="2.2" fill="url(#fo${u}r)" stroke="rgb(60 38 12/.45)" stroke-width=".6"/>`;
+    const bas='M62 120L138 120 130 168 70 168Z';
+    return `<defs>${lg(`fo${u}b`,[[0,'#6e4c22'],[.45,'#caa46c'],[1,'#6a4a22']])}${lg(`fo${u}r`,[[0,'#e9cd98'],[1,'#a98250']],0,1)}${lg(`fo${u}ao`,[[0,'#2a1600',.6],[.3,'#2a1600',0],[.7,'#2a1600',0],[1,'#2a1600',.45]],1,0)}${nF(`fo${u}n`,'.2 .12 .03',.35,1.4)}${dsF(`fo${u}sh`,1,2,1.4,.4)}<clipPath id="fo${u}c"><path d="${bas}"/></clipPath></defs>
+    ${fr}<path d="${bas}" fill="url(#fo${u}b)"/><g clip-path="url(#fo${u}c)">${wv}<rect x="60" y="120" width="80" height="50" fill="url(#fo${u}ao)"/><rect x="60" y="120" width="80" height="7" fill="rgb(40 20 0/.4)"/></g><path d="${bas}" filter="url(#fo${u}n)"/>
+    <rect x="57" y="113" width="86" height="9" rx="4" fill="url(#fo${u}b)"/><rect x="57" y="113" width="86" height="9" rx="4" filter="url(#fo${u}n)"/><rect x="57" y="113" width="86" height="2.5" rx="1.2" fill="rgb(255 240 210/.4)"/>`}},
+  bougie:{name:'Bougie',h:.42,vb:[70,100],glow:true,svg:u=>`<defs><radialGradient id="bo${u}g"><stop offset="0" stop-color="#ffd890" stop-opacity=".7"/><stop offset="1" stop-color="#ffb860" stop-opacity="0"/></radialGradient><radialGradient id="bo${u}f" cx=".5" cy=".72" r=".62"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff0b8"/><stop offset=".7" stop-color="#ff9a33"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>${lg(`bo${u}w`,[[0,'#cdb894'],[.35,'#fbefd8'],[.5,'#fff8ea'],[1,'#c3ad86']])}<radialGradient id="bo${u}p" cy=".2"><stop offset="0" stop-color="#ffe7b0"/><stop offset="1" stop-color="#f3dfbd"/></radialGradient>${lg(`bo${u}gl`,[[0,'#fff',.35],[.12,'#fff',.05],[.85,'#fff',.03],[1,'#fff',.25]])}</defs>
+    <circle cx="35" cy="42" r="34" fill="url(#bo${u}g)"/><rect x="14" y="57" width="42" height="39" rx="4" fill="url(#bo${u}w)"/><ellipse cx="35" cy="58" rx="20" ry="3.4" fill="url(#bo${u}p)"/><ellipse cx="35" cy="58" rx="8" ry="1.5" fill="#ffd98a" opacity=".9"/>
+    <rect x="12" y="44" width="46" height="54" rx="6" fill="url(#bo${u}gl)"/><path d="M14 50Q14 46 18 46H52Q56 46 56 50" stroke="#4a3a2a" stroke-opacity=".35" stroke-width="2" fill="none"/><rect x="12" y="44" width="46" height="54" rx="6" fill="none" stroke="rgb(255 255 255/.55)" stroke-width="1.3"/>
+    <rect x="12" y="70" width="46" height="15" fill="#26332e"/><rect x="12" y="70" width="46" height="15" fill="url(#bo${u}gl)"/><rect x="12" y="72" width="46" height=".9" fill="#d3b067"/><rect x="12" y="82" width="46" height=".9" fill="#d3b067"/><circle cx="35" cy="77.5" r="2.2" fill="none" stroke="#d3b067" stroke-width=".7"/>
+    <rect x="15.5" y="47" width="3" height="47" rx="1.5" fill="#fff" opacity=".5"/><ellipse cx="45" cy="60" rx="3" ry="6" fill="#ffd27a" opacity=".35"/><path d="M35 57V50" stroke="#1d140e" stroke-width="1.2"/><path d="M35 27C29.5 38 31 47 35 51 39 47 40.5 38 35 27Z" fill="url(#bo${u}f)"/><ellipse cx="35" cy="47" rx="1.5" ry="3" fill="rgb(110 160 255/.6)"/>`},
   vase:{name:'Fleurs séchées',h:1.1,vb:[120,220],svg:u=>{
-    let pl='';const stems=[[60,130,36,22],[60,130,64,10],[60,130,88,30]];
+    let pl='';const stems=[[60,130,36,22],[60,130,64,10],[60,130,88,30],[60,130,50,40]];
     for(const [x0,y0,x1,y1] of stems){const cx=(x0+x1)/2+(x1-x0)*.15,cy=(y0+y1)/2;pl+=`<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" stroke="#a89470" stroke-width="1.3" fill="none"/>`;
-      for(let k=0;k<46;k++){const t=.55+k/46*.45,bx=(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,by=(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1,sd=k%2?1:-1,len=(4+9*Math.sin(Math.PI*(t-.55)/.45))*(.7+((k*7)%5)/10);
-        const tx=x1-x0,ty=y1-y0,n=Math.hypot(tx,ty),nx=-ty/n*sd,ny=tx/n*sd;pl+=`<path d="M${bx.toFixed(1)} ${by.toFixed(1)}l${(nx*len-tx/n*len*.5).toFixed(1)} ${(ny*len-ty/n*len*.5).toFixed(1)}" stroke="${k%3?'#efe3c8':'#dcc8a2'}" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>`}}
+      for(let k=0;k<60;k++){const t=.52+k/60*.48,bx=(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1,by=(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1,sd=k%2?1:-1,len=(4+10*Math.sin(Math.PI*(t-.52)/.48))*(.7+((k*7)%5)/10);
+        const tx=x1-x0,ty=y1-y0,n=Math.hypot(tx,ty),nx=-ty/n*sd,ny=tx/n*sd;pl+=`<path d="M${bx.toFixed(1)} ${by.toFixed(1)}q${(nx*len*.4).toFixed(1)} ${(ny*len*.4-2).toFixed(1)} ${(nx*len-tx/n*len*.5).toFixed(1)} ${(ny*len-ty/n*len*.5).toFixed(1)}" stroke="${['#f3e8cf','#e2cfa8','#d4bd92'][k%3]}" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".75"/>`}}
     let eu='<path d="M62 132Q86 110 98 70" stroke="#6f7f6c" stroke-width="1.3" fill="none"/>';
-    for(let k=0;k<9;k++){const t=.15+k*.1,x=(1-t)*(1-t)*62+2*(1-t)*t*86+t*t*98,y=(1-t)*(1-t)*132+2*(1-t)*t*110+t*t*70,sd=k%2?7:-7;eu+=`<circle cx="${(x+sd*.7).toFixed(1)}" cy="${(y-1).toFixed(1)}" r="${(6.5-k*.35).toFixed(1)}" fill="url(#va${u}e)"/>`}
-    return `<defs><linearGradient id="va${u}v" x1="0" x2="1"><stop offset="0" stop-color="#5d6b59"/><stop offset=".42" stop-color="#b3c0ac"/><stop offset=".6" stop-color="#9aa894"/><stop offset="1" stop-color="#55634f"/></linearGradient><radialGradient id="va${u}e" cx=".35" cy=".35"><stop offset="0" stop-color="#a9c0b2"/><stop offset="1" stop-color="#5f7d6e"/></radialGradient></defs>
-    ${pl}${eu}<path d="M48 128L72 128 76 140C90 150 92 175 86 195 82 210 38 210 34 195 28 175 30 150 44 140Z" fill="url(#va${u}v)"/><ellipse cx="60" cy="128" rx="13" ry="3" fill="#4b5848"/><path d="M42 150C38 165 38 185 42 198" stroke="rgb(255 255 255/.25)" stroke-width="3" fill="none" stroke-linecap="round"/>`}},
-  globe:{name:'Globe',h:.8,vb:[110,160],svg:u=>`<defs><radialGradient id="gl${u}o" cx=".35" cy=".3"><stop offset="0" stop-color="#8db9d4"/><stop offset=".6" stop-color="#3f6f91"/><stop offset="1" stop-color="#1d3a52"/></radialGradient><linearGradient id="gl${u}b" x1="0" x2="1"><stop offset="0" stop-color="#7a5326"/><stop offset=".45" stop-color="#e2bb6a"/><stop offset="1" stop-color="#7a5326"/></linearGradient><linearGradient id="gl${u}w" x1="0" x2="1"><stop offset="0" stop-color="#4b2e17"/><stop offset=".5" stop-color="#8d5f37"/><stop offset="1" stop-color="#43281300"/></linearGradient><clipPath id="gl${u}c"><circle cx="55" cy="62" r="40"/></clipPath><radialGradient id="gl${u}s" cx=".3" cy=".25"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>
-    <ellipse cx="55" cy="151" rx="30" ry="6.5" fill="url(#gl${u}w)"/><rect x="25" y="144" width="60" height="7" fill="url(#gl${u}w)"/><ellipse cx="55" cy="144" rx="30" ry="6" fill="#9a6b40"/><rect x="51.5" y="104" width="7" height="40" fill="url(#gl${u}b)"/>
-    <circle cx="55" cy="62" r="40" fill="url(#gl${u}o)"/><g clip-path="url(#gl${u}c)" fill="#d8c48e" opacity=".92" transform="rotate(-18 55 62)"><path d="M22 40C30 30 44 32 48 40 52 48 44 56 38 62 34 70 28 74 24 66 20 58 16 48 22 40Z"/><path d="M52 66C58 62 66 66 66 76 66 88 60 98 54 96 50 90 48 78 52 66Z"/><path d="M62 30C72 24 86 28 92 38 96 46 88 52 80 50 74 54 66 48 62 42 58 36 58 32 62 30Z"/><path d="M80 70C86 68 92 72 90 80 86 84 80 82 78 76Z"/></g>
-    <circle cx="55" cy="62" r="40" fill="url(#gl${u}s)"/><ellipse cx="40" cy="44" rx="12" ry="7" fill="#fff" opacity=".22" transform="rotate(-30 40 44)"/>
-    <path d="M55 16A46 46 0 0 0 55 108" stroke="url(#gl${u}b)" stroke-width="4.5" fill="none"/><circle cx="55" cy="16" r="2.6" fill="#e2bb6a"/><circle cx="55" cy="108" r="2.6" fill="#b8893a"/>`},
-  sablier:{name:'Sablier',h:.5,vb:[60,110],svg:u=>`<defs><linearGradient id="sa${u}w" x1="0" x2="1"><stop offset="0" stop-color="#4e2f17"/><stop offset=".5" stop-color="#a06c3d"/><stop offset="1" stop-color="#4a2c15"/></linearGradient><linearGradient id="sa${u}s" x1="0" x2="1"><stop offset="0" stop-color="#b98d45"/><stop offset=".5" stop-color="#ecc985"/><stop offset="1" stop-color="#b38643"/></linearGradient></defs>
-    <path d="M16 12C16 34 27 44 28 55 27 66 16 76 16 98H44C44 76 33 66 32 55 33 44 44 34 44 12Z" fill="rgb(235 245 255/.16)"/><path d="M21 31C23 40 28 47 30 54 32 47 37 40 39 31Q30 34 21 31Z" fill="url(#sa${u}s)"/><path d="M30 54V90" stroke="#e2bd78" stroke-width=".8"/><path d="M17 97Q30 76 43 97Z" fill="url(#sa${u}s)"/>
-    <path d="M16 12C16 34 27 44 28 55 27 66 16 76 16 98H44C44 76 33 66 32 55 33 44 44 34 44 12Z" fill="none" stroke="rgb(255 255 255/.55)" stroke-width="1"/><path d="M19 16C19 30 24 38 26 46M19 94C19 82 23 74 26 68" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-    <rect x="9" y="12" width="4" height="86" fill="url(#sa${u}w)"/><rect x="47" y="12" width="4" height="86" fill="url(#sa${u}w)"/><rect x="5" y="4" width="50" height="9" rx="3" fill="url(#sa${u}w)"/><rect x="5" y="97" width="50" height="9" rx="3" fill="url(#sa${u}w)"/><rect x="5" y="4" width="50" height="2" rx="1" fill="rgb(255 220 180/.3)"/>`},
-  chat:{name:'Chat en céramique',h:.56,vb:[90,130],svg:u=>`<defs><linearGradient id="ch${u}b" x1="0" x2="1"><stop offset="0" stop-color="#121216"/><stop offset=".55" stop-color="#3b3b46"/><stop offset="1" stop-color="#101014"/></linearGradient></defs>
-    <path d="M60 124C80 125 87 111 80 99" stroke="url(#ch${u}b)" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+    for(let k=0;k<9;k++){const t=.15+k*.1,x=(1-t)*(1-t)*62+2*(1-t)*t*86+t*t*98,y=(1-t)*(1-t)*132+2*(1-t)*t*110+t*t*70,sd=k%2?7:-7;eu+=`<circle cx="${(x+sd*.7).toFixed(1)}" cy="${(y-1).toFixed(1)}" r="${(6.5-k*.35).toFixed(1)}" fill="url(#va${u}e)" filter="url(#va${u}sh)"/>`}
+    const v='M48 128L72 128 76 140C90 150 92 175 86 195 82 210 38 210 34 195 28 175 30 150 44 140Z';
+    return `<defs>${lg(`va${u}v`,[[0,'#4c5a48'],[.3,'#93a28c'],[.45,'#c3cfbc'],[.62,'#9aa894'],[1,'#45523f']])}<radialGradient id="va${u}e" cx=".35" cy=".35"><stop offset="0" stop-color="#b7cdbf"/><stop offset="1" stop-color="#58776a"/></radialGradient>${lg(`va${u}ao`,[[0,'#1d2418',0],[.75,'#1d2418',0],[1,'#1d2418',.45]],0,1)}${nF(`va${u}n`,'.15 .18 .13',.3,1.5)}${dsF(`va${u}sh`,.8,1.4,1,.35)}<clipPath id="va${u}c"><path d="${v}"/></clipPath></defs>
+    ${pl}${eu}<path d="${v}" fill="url(#va${u}v)"/><path d="${v}" filter="url(#va${u}n)"/><g clip-path="url(#va${u}c)"><rect x="28" y="128" width="64" height="84" fill="url(#va${u}ao)"/><path d="M42 150C38 165 38 185 42 198" stroke="#fff" stroke-opacity=".28" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M46 132Q60 138 74 132" stroke="rgb(0 0 0/.25)" stroke-width="3" fill="none"/></g><ellipse cx="60" cy="128" rx="13" ry="3" fill="#3e4a3a"/><ellipse cx="60" cy="127.4" rx="13" ry="2.4" fill="none" stroke="#c9d3c2" stroke-width=".8" opacity=".7"/>`}},
+  globe:{name:'Globe',h:.8,vb:[110,160],svg:u=>{let gr='';for(const y of [42,62,82])gr+=`<ellipse cx="55" cy="${y}" rx="${Math.sqrt(1600-(y-62)**2).toFixed(1)}" ry="${(3+Math.abs(y-62)*.06).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".6"/>`;for(const rx of [14,28])gr+=`<ellipse cx="55" cy="62" rx="${rx}" ry="40" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width=".6"/>`;
+    return `<defs><radialGradient id="gl${u}o" cx=".35" cy=".3"><stop offset="0" stop-color="#9cc6de"/><stop offset=".55" stop-color="#3f6f91"/><stop offset="1" stop-color="#16314a"/></radialGradient>${lg(`gl${u}b`,[[0,'#6a4518'],[.4,'#f1cf82'],[.55,'#c99a45'],[1,'#6a4518']])}${lg(`gl${u}w`,[[0,'#3b220e'],[.5,'#8d5f37'],[1,'#3b220e']])}<clipPath id="gl${u}c"><circle cx="55" cy="62" r="40"/></clipPath><radialGradient id="gl${u}s" cx=".32" cy=".26"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>${nF(`gl${u}n`,'.2 .1 .02',.3,1.5)}<radialGradient id="gl${u}h" cx=".5" cy=".5"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="55" cy="151" rx="30" ry="6.5" fill="url(#gl${u}w)"/><rect x="25" y="144" width="60" height="7" fill="url(#gl${u}w)"/><rect x="25" y="144" width="60" height="7" filter="url(#gl${u}n)"/><ellipse cx="55" cy="144" rx="30" ry="6" fill="#a2734a"/><ellipse cx="55" cy="144" rx="30" ry="6" filter="url(#gl${u}n)"/><rect x="51.5" y="104" width="7" height="40" fill="url(#gl${u}b)"/>
+    <circle cx="55" cy="62" r="40" fill="url(#gl${u}o)"/><g clip-path="url(#gl${u}c)"><g fill="#d9c58f" transform="rotate(-18 55 62)"><path d="M22 40C30 30 44 32 48 40 52 48 44 56 38 62 34 70 28 74 24 66 20 58 16 48 22 40Z"/><path d="M52 66C58 62 66 66 66 76 66 88 60 98 54 96 50 90 48 78 52 66Z"/><path d="M62 30C72 24 86 28 92 38 96 46 88 52 80 50 74 54 66 48 62 42 58 36 58 32 62 30Z"/><path d="M80 70C86 68 92 72 90 80 86 84 80 82 78 76Z"/><path d="M30 82C34 80 38 84 36 88 32 90 29 86 30 82Z"/></g>${gr}</g>
+    <circle cx="55" cy="62" r="40" fill="url(#gl${u}s)"/><ellipse cx="39" cy="43" rx="13" ry="7.5" fill="url(#gl${u}h)" transform="rotate(-32 39 43)"/><circle cx="35" cy="40" r="2.2" fill="#fff" opacity=".7"/>
+    <path d="M55 16A46 46 0 0 0 55 108" stroke="url(#gl${u}b)" stroke-width="4.6" fill="none"/><path d="M53.6 17A44.6 44.6 0 0 0 53.6 107" stroke="#fff6d8" stroke-opacity=".35" stroke-width=".8" fill="none"/><circle cx="55" cy="16" r="2.8" fill="#f1cf82"/><circle cx="55" cy="108" r="2.8" fill="#b8893a"/>`}},
+  sablier:{name:'Sablier',h:.5,vb:[60,110],svg:u=>`<defs>${lg(`sa${u}w`,[[0,'#3e230f'],[.45,'#a8744a'],[.6,'#8b5a32'],[1,'#3a200d']])}${lg(`sa${u}s`,[[0,'#b38643'],[.5,'#f0d08f'],[1,'#a97c3b']])}${nF(`sa${u}n`,'.2 .1 .02',.4,1.6)}${nF(`sa${u}g`,'.35 .25 .1',.25,2.2)}</defs>
+    <path d="M16 12C16 34 27 44 28 55 27 66 16 76 16 98H44C44 76 33 66 32 55 33 44 44 34 44 12Z" fill="rgb(235 245 255/.18)"/><path d="M21 31C23 40 28 47 30 54 32 47 37 40 39 31Q30 34 21 31Z" fill="url(#sa${u}s)"/><path d="M21 31C23 40 28 47 30 54 32 47 37 40 39 31Q30 34 21 31Z" filter="url(#sa${u}g)"/><path d="M30 54V90" stroke="#e2bd78" stroke-width=".8"/><path d="M17 97Q30 75 43 97Z" fill="url(#sa${u}s)"/><path d="M17 97Q30 75 43 97Z" filter="url(#sa${u}g)"/>
+    <path d="M16 12C16 34 27 44 28 55 27 66 16 76 16 98H44C44 76 33 66 32 55 33 44 44 34 44 12Z" fill="none" stroke="rgb(255 255 255/.6)" stroke-width="1"/><path d="M19 16C19 30 24 38 26 46M19 94C19 82 23 74 26 68" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M41 18C41 28 37 36 34 42" stroke="#fff" stroke-opacity=".3" stroke-width="1" fill="none"/>
+    ${[[9,12,4,86],[47,12,4,86],[5,4,50,9],[5,97,50,9]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w>10?3:1.5}" fill="url(#sa${u}w)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w>10?3:1.5}" filter="url(#sa${u}n)"/>`).join('')}<rect x="5" y="4" width="50" height="2" rx="1" fill="rgb(255 225 185/.35)"/><rect x="5" y="97" width="50" height="1.6" rx=".8" fill="rgb(255 225 185/.3)"/>`},
+  chat:{name:'Chat en céramique',h:.56,vb:[90,130],svg:u=>`<defs>${lg(`ch${u}b`,[[0,'#0c0c10'],[.4,'#2c2c36'],[.62,'#40404c'],[1,'#0a0a0d']])}<radialGradient id="ch${u}r" cx=".3" cy=".3"><stop offset="0" stop-color="#ffe2b0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient></defs>
+    <path d="M60 124C80 125 87 111 80 99" stroke="url(#ch${u}b)" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M66 121C77 120 82 112 80 104" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" fill="none" stroke-linecap="round"/>
     <path d="M30 128C18 128 16 112 22 98 26 88 26 76 28 66 30 58 26 52 26 44L22 22 35 35C41 32 49 32 55 35L68 22 64 44C64 52 60 58 62 66 66 80 70 92 70 106 70 120 64 128 54 128Z" fill="url(#ch${u}b)"/>
-    <path d="M33 78C31 92 30 104 33 116" stroke="#fff" stroke-opacity=".32" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="37" cy="40" rx="5" ry="2.2" fill="#fff" opacity=".35" transform="rotate(-25 37 40)"/><path d="M27 31L30 38M66 30L62 38" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
-    <g fill="#e5b84a"><path d="M33 47Q37 43 41 47Q37 50 33 47Z"/><path d="M49 47Q53 43 57 47Q53 50 49 47Z"/></g><g fill="#111"><ellipse cx="37" cy="47" rx=".9" ry="2"/><ellipse cx="53" cy="47" rx=".9" ry="2"/></g><path d="M43.5 53L45 54.5 46.5 53Z" fill="#c98a8a"/><path d="M30 66Q45 72 60 66" stroke="#c9a14a" stroke-width="2" fill="none"/><circle cx="45" cy="70" r="2.4" fill="#e5c35a"/>`},
-  pile:{name:'Livres couchés',h:.42,vb:[150,90],svg:u=>{const bk=(y,x,w,h,c1,c2,r)=>`<g transform="rotate(${r} ${x+w/2} ${y+h/2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#pi${u}${c1})"/><rect x="${x}" y="${y}" width="${w}" height="2" rx="1" fill="rgb(255 255 255/.25)"/><rect x="${x+10}" y="${y}" width="1.6" height="${h}" fill="#d6b464"/><rect x="${x+w-12}" y="${y}" width="1.6" height="${h}" fill="#d6b464"/><rect x="${x+w*.38}" y="${y+h*.3}" width="${w*.24}" height="${h*.4}" rx="1" fill="${c2}"/></g>`;
-    const g=(id,a,b)=>`<linearGradient id="pi${u}${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset=".45" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-    return `<defs>${g('a','#2f6150','#173528')}${g('b','#8e2f3c','#4f1620')}${g('c','#2c3f6e','#151f3c')}</defs>${bk(62,6,138,25,'a','#d6b464',0)}${bk(40,15,118,22,'b','rgb(240 225 190/.85)',-1.6)}${bk(21,24,102,19,'c','#d6b464',1.2)}`}},
-  cadre:{name:'Cadre',h:.7,vb:[120,150],svg:u=>`<defs><linearGradient id="ca${u}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c49a62"/><stop offset=".5" stop-color="#7d5430"/><stop offset="1" stop-color="#a9804f"/></linearGradient><linearGradient id="ca${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c58b"/><stop offset=".55" stop-color="#e0876a"/><stop offset="1" stop-color="#6f527e"/></linearGradient></defs>
-    <g transform="rotate(-3 60 150)"><rect x="8" y="6" width="104" height="138" rx="2" fill="url(#ca${u}f)"/><rect x="18" y="16" width="84" height="118" fill="#f1e9da"/><rect x="26" y="24" width="68" height="102" fill="url(#ca${u}k)"/>
-    <circle cx="68" cy="68" r="9" fill="#ffe2a6"/><path d="M26 92L44 70 56 84 70 64 94 92V126H26Z" fill="#4d3b5f"/><path d="M26 104L40 94 56 102 74 90 94 102V126H26Z" fill="#2f2943"/><rect x="26" y="112" width="68" height="14" fill="#6d7fa0" opacity=".7"/>
-    <path d="M18 16H102L30 134H18Z" fill="#fff" opacity=".1"/><rect x="18" y="16" width="84" height="118" fill="none" stroke="rgb(0 0 0/.25)"/></g>`}
+    <ellipse cx="34" cy="96" rx="10" ry="22" fill="url(#ch${u}r)"/><path d="M33 76C30 92 30 106 33 118" stroke="#fff" stroke-opacity=".55" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M36 80C35 86 35 90 35.5 94" stroke="#fff" stroke-opacity=".85" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="37" cy="40" rx="5.5" ry="2.2" fill="#fff" opacity=".5" transform="rotate(-25 37 40)"/><circle cx="34.5" cy="39.5" r="1" fill="#fff" opacity=".9"/><path d="M27 31L30 38M66 30L62 38" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><path d="M60 70C64 82 66 96 66 108" stroke="#ffd9a0" stroke-opacity=".18" stroke-width="2" fill="none"/>
+    <g fill="#e5b84a"><path d="M33 47Q37 43 41 47Q37 50 33 47Z"/><path d="M49 47Q53 43 57 47Q53 50 49 47Z"/></g><g fill="#111"><ellipse cx="37" cy="47" rx=".9" ry="2"/><ellipse cx="53" cy="47" rx=".9" ry="2"/></g><circle cx="36.2" cy="46" r=".5" fill="#fff"/><circle cx="52.2" cy="46" r=".5" fill="#fff"/><path d="M43.5 53L45 54.5 46.5 53Z" fill="#c98a8a"/><path d="M30 66Q45 72 60 66" stroke="#c9a14a" stroke-width="2" fill="none"/><circle cx="45" cy="70" r="2.4" fill="#e5c35a"/><circle cx="44.3" cy="69.3" r=".8" fill="#fff8d8"/>`},
+  pile:{name:'Livres couchés',h:.42,vb:[150,90],svg:u=>{const bk=(y,x,w,h,c1,c2,r)=>`<g transform="rotate(${r} ${x+w/2} ${y+h/2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="url(#pi${u}${c1})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" filter="url(#pi${u}n)"/><rect x="${x}" y="${y}" width="${w}" height="1.6" rx=".8" fill="rgb(255 255 255/.28)"/><rect x="${x}" y="${y+h-2}" width="${w}" height="2" fill="rgb(0 0 0/.3)"/><rect x="${x+9}" y="${y}" width="1.5" height="${h}" fill="#d9b867"/><rect x="${x+12}" y="${y}" width=".8" height="${h}" fill="#d9b867"/><rect x="${x+w-13}" y="${y}" width=".8" height="${h}" fill="#d9b867"/><rect x="${x+w-11}" y="${y}" width="1.5" height="${h}" fill="#d9b867"/><rect x="${x+w*.36}" y="${y+h*.28}" width="${w*.28}" height="${h*.44}" rx="1" fill="${c2}"/><rect x="${x+w*.36}" y="${y+h*.28}" width="${w*.28}" height="${h*.44}" rx="1" fill="none" stroke="rgb(0 0 0/.25)" stroke-width=".5"/></g>`;
+    const g=(id,a,b)=>lg(`pi${u}${id}`,[[0,b],[.45,a],[.6,a],[1,b]],0,1);
+    return `<defs>${g('a','#2f6150','#112a20')}${g('b','#8e2f3c','#45121b')}${g('c','#2c3f6e','#111935')}${nF(`pi${u}n`,'0 0 0',.35,2.4)}${dsF(`pi${u}sh`,.5,1.8,1.4,.45,'#0a0400')}</defs><g filter="url(#pi${u}sh)">${bk(62,6,138,25,'a','#d9b867',0)}</g><g filter="url(#pi${u}sh)">${bk(40,15,118,22,'b','rgb(240 225 190/.9)',-1.6)}</g><g filter="url(#pi${u}sh)">${bk(21,24,102,19,'c','#d9b867',1.2)}</g>`}},
+  cadre:{name:'Cadre',h:.7,vb:[120,150],svg:u=>`<defs>${lg(`cd${u}f`,[[0,'#d0a66c'],[.5,'#7d5430'],[1,'#b38a57']],1,1)}${lg(`cd${u}k`,[[0,'#f3c58b'],[.55,'#e0876a'],[1,'#6f527e']],0,1)}${nF(`cd${u}n`,'.18 .09 .02',.4,1.5)}${lg(`cd${u}g`,[[0,'#fff',0],[.45,'#fff',.18],[.55,'#fff',.04],[1,'#fff',0]],1,1)}</defs>
+    <g transform="rotate(-3 60 150)"><rect x="8" y="6" width="104" height="138" rx="2" fill="url(#cd${u}f)"/><rect x="8" y="6" width="104" height="138" rx="2" filter="url(#cd${u}n)"/><path d="M8 6H112L102 16H18Z" fill="#fff" opacity=".18"/><path d="M8 144H112L102 134H18Z" fill="#000" opacity=".25"/><path d="M112 6V144L102 134V16Z" fill="#000" opacity=".12"/>
+    <rect x="18" y="16" width="84" height="118" fill="#f1e9da"/><rect x="18" y="16" width="84" height="5" fill="rgb(0 0 0/.12)"/><rect x="26" y="24" width="68" height="102" fill="url(#cd${u}k)"/>
+    <circle cx="68" cy="68" r="9" fill="#ffe2a6"/><circle cx="68" cy="68" r="14" fill="#ffe2a6" opacity=".25"/><path d="M26 92L44 70 56 84 70 64 94 92V126H26Z" fill="#4d3b5f"/><path d="M26 104L40 94 56 102 74 90 94 102V126H26Z" fill="#2f2943"/><rect x="26" y="112" width="68" height="14" fill="#6d7fa0" opacity=".7"/><path d="M40 116H60M52 120H80" stroke="#ffe2a6" stroke-opacity=".5" stroke-width=".8"/>
+    <rect x="18" y="16" width="84" height="118" fill="url(#cd${u}g)"/><rect x="18" y="16" width="84" height="118" fill="none" stroke="rgb(0 0 0/.3)"/></g>`}
 };
 function decorSVG(t,h){const D=DECOR[t];if(!D)return '';const u=++decUid,[vw,vh]=D.vb;return `<svg viewBox="0 0 ${vw} ${vh}" width="${(h*vw/vh).toFixed(1)}" height="${h.toFixed(1)}" aria-hidden="true">${D.svg(u)}</svg>`}
-const getDecor=()=>{try{return JSON.parse(ls.get('decor','[]'))||[]}catch(e){return []}};
+const getDecor=()=>{try{return (JSON.parse(ls.get('decor','[]'))||[]).map((d,i)=>({row:0,x:Math.min(.9,.12+i*.17%.8),...d}))}catch(e){return []}};
 const setDecor=a=>ls.set('decor',JSON.stringify(a));
-function decorItem(d,bw){const D=DECOR[d.t];if(!D)return null;const h=bw*1.5*D.h,w=Math.round(h*D.vb[0]/D.vb[1]);
-  return {w:w+Math.round(bw*.06),html:`<button class="slot" data-deco="${esc(d.id)}" style="width:${w+Math.round(bw*.06)}px" aria-label="${esc(D.name)}">${D.glow?`<span class="cglow" style="--gh:${h.toFixed(0)}px"></span>`:''}<span class="dv">${decorSVG(d.t,h)}<span class="dx" data-undeco="${esc(d.id)}" role="button" aria-label="Retirer ${esc(D.name)}">×</span></span></button>`,tag:''}}
-/* lumière : chaque objet reçoit l'éclairage du spot le plus proche ; l'ombre part à l'opposé, plus floue en s'éloignant */
+/* objet posé librement : étagère (row, -1 = dessus du meuble) et position horizontale (x de 0 à 1) */
+function decorHTML(d,bw){const D=DECOR[d.t];if(!D)return '';const h=bw*1.5*D.h,w=h*D.vb[0]/D.vb[1];
+  return `<button class="slot dslot" data-deco="${esc(d.id)}" style="left:calc(${(d.x*100).toFixed(2)}% - ${(w/2).toFixed(1)}px);width:${w.toFixed(1)}px" aria-label="${esc(D.name)}">${D.glow?`<span class="cglow" style="--gh:${h.toFixed(0)}px"></span>`:''}<span class="dv">${decorSVG(d.t,h)}<span class="dx" data-undeco="${esc(d.id)}" role="button" aria-label="Retirer ${esc(D.name)}">×</span></span></button>`}
+/* lumière et ombres : chaque objet est éclairé par le spot le plus proche.
+   Ombre portée sur le fond (silhouette floue, coupée au niveau de la planche) + ombre au sol vers l'arrière + contact. */
 function light(scope){
-  for(const row of scope.querySelectorAll('.row')){const rr=row.getBoundingClientRect();if(!rr.width)continue;const bw=parseFloat(getComputedStyle(row).getPropertyValue('--bw'))||120;
-    for(const el of row.querySelectorAll('.pv,.dv')){const r=el.getBoundingClientRect(),c=(r.left+r.width/2-rr.left)/rr.width,spot=c<.5?.25:.75,dx=c-spot,dist=Math.abs(dx);
-      el.style.setProperty('--sx',(Math.max(-1,Math.min(1,dx*4))*bw*.13).toFixed(1)+'px');el.style.setProperty('--sy',(bw*(.07+dist*.08)).toFixed(1)+'px');
-      el.style.setProperty('--sb',(bw*(.045+dist*.12)).toFixed(1)+'px');el.style.setProperty('--so',(.78-dist*.5).toFixed(2));
-      el.style.setProperty('--lit',Math.max(.15,1-dist*3).toFixed(2))}}}
+  for(const row of scope.querySelectorAll('.row,.topz')){const rr=row.getBoundingClientRect();if(!rr.width)continue;const bw=parseFloat(getComputedStyle(row).getPropertyValue('--bw'))||120;
+    const top=row.classList.contains('topz'),shw=row.querySelector(':scope>.shw'),shf=row.querySelector(':scope>.shf');if(!shw)continue;
+    const wr=shw.getBoundingClientRect();let wall='',floor='';
+    for(const el of row.querySelectorAll('.pv,.dv')){
+      let r;if(el.classList.contains('pv')){const a=el.querySelector('.fr').getBoundingClientRect(),b=el.querySelector('.pg').getBoundingClientRect();r={left:Math.min(a.left,b.left),right:Math.max(a.right,b.right),top:Math.min(a.top,b.top),bottom:Math.max(a.bottom,b.bottom)}}
+      else{const s=el.querySelector('svg').getBoundingClientRect();r={left:s.left,right:s.right,top:s.top,bottom:s.bottom}}
+      const c=((r.left+r.right)/2-rr.left)/rr.width,spot=c<.5?.25:.75,dx=top?.25:c-spot,dist=top?.25:Math.abs(dx);
+      const sx=Math.max(-1,Math.min(1,dx*4))*bw*(top?.05:.16),sy=bw*(top?.03:.06+dist*.1),sb=bw*(top?.07:.03+dist*.1),so=top?.28:.72-dist*.55;
+      el.style.setProperty('--lit',(top?.75:Math.max(.15,1-dist*3)).toFixed(2));el.style.setProperty('--sx',(sx*.3).toFixed(1)+'px');
+      const x=r.left-wr.left,y=r.top-wr.top,w=r.right-r.left,h=r.bottom-r.top;
+      if(el.classList.contains('pv'))wall+=`<i style="left:${(x+sx*1.5-w*.03).toFixed(1)}px;top:${(y+sy*1.3).toFixed(1)}px;width:${(w*1.06).toFixed(1)}px;height:${h.toFixed(1)}px;filter:blur(${(sb*2.6).toFixed(1)}px);opacity:${(so*.42).toFixed(2)}"></i><i style="left:${(x+sx-w*.01).toFixed(1)}px;top:${(y+sy).toFixed(1)}px;width:${(w*1.02).toFixed(1)}px;height:${h.toFixed(1)}px;filter:blur(${sb.toFixed(1)}px);opacity:${so.toFixed(2)}"></i>`;
+      else{const sv=el.querySelector('svg').cloneNode(true);sv.querySelector('defs')?.remove();sv.setAttribute('style',`position:absolute;left:${(x+sx).toFixed(1)}px;top:${(y+sy).toFixed(1)}px;filter:brightness(0) blur(${sb.toFixed(1)}px);opacity:${(so*.9).toFixed(2)}`);wall+=sv.outerHTML}
+      if(shf){const fr=shf.getBoundingClientRect(),fx=r.left-fr.left,fw=w*(el.classList.contains('pv')?.92:.7),off=el.classList.contains('pv')?0:w*.15;
+        floor+=`<b style="left:${(fx+off).toFixed(1)}px;width:${fw.toFixed(1)}px;transform:skewX(${(-Math.max(-1,Math.min(1,dx*4))*38).toFixed(1)}deg);opacity:${(.5+so*.5).toFixed(2)}"></b>`}}
+    shw.innerHTML=wall;if(shf)shf.innerHTML=floor}}
 
 let arrange=false;
 const getOrder=()=>{try{return JSON.parse(ls.get('order','[]'))||[]}catch(e){return []}};
@@ -477,7 +525,9 @@ function shelves(items,W,bw,opt={}){
   const gap=bw*.24,inner=innerW(W,bw);const rows=[];let cur=[],used=0;
   for(const it of items){const w=it.w;if(cur.length&&used+gap+w>inner){rows.push(cur);cur=[];used=0}cur.push(it);used+=(cur.length>1?gap:0)+w}
   if(cur.length)rows.push(cur);
-  return `<div class="case" style="--bw:${bw}px"><div class="cap"></div>${rows.map(r=>`<div class="shelf"><div class="row">${r.map(it=>it.key?it.html.replace('<button class="slot"',`<button class="slot" data-key="${esc(it.key)}"`):it.html).join('')}</div><div class="plank"><div class="tags">${r.map(it=>`<span style="width:${it.w}px">${it.tag||''}</span>`).join('')}</div></div></div>`).join('')}<div class="base"></div></div>`;
+  const dec=opt.decor||[],last=rows.length-1,onRow=r=>dec.filter(d=>(d.row<0?-1:Math.min(d.row,last))===r).map(d=>decorHTML(d,bw)).join('');
+  const topz=opt.decor&&(arrange||dec.some(d=>d.row<0))?`<div class="topz" data-r="-1" style="--bw:${bw}px"><div class="shw"></div>${arrange?'<span class="tzh">Dessus du meuble</span>':''}${onRow(-1)}</div>`:'';
+  return `${topz}<div class="case" style="--bw:${bw}px"><div class="cap"></div>${rows.map((r,ri)=>`<div class="shelf"><div class="row" data-r="${ri}"><div class="shw"></div><div class="shf"></div>${onRow(ri)}${r.map(it=>it.key?it.html.replace('<button class="slot"',`<button class="slot" data-key="${esc(it.key)}"`):it.html).join('')}</div><div class="plank"><div class="tags">${r.map(it=>`<span style="width:${it.w}px">${it.tag||''}</span>`).join('')}</div></div></div>`).join('')}<div class="base"></div></div>`;
 }
 function soloItem(b,i,bw,opt={}){
   const back=i%2===1;
@@ -500,9 +550,9 @@ function render(){
   if(!books.length){sh.innerHTML=shelves([{w:bw,html:''}],W,bw)+'';sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
   const S=sagas(),solo=books.filter(b=>!b.series);
   const ord=getOrder(),pos=k=>{const i=ord.indexOf(k);return i<0?1e9:i};
-  const list=[...[...S].map(([k,v])=>({k:v.name,key:'s:'+k,saga:[k,v]})),...solo.map(b=>({k:b.title,key:'b:'+b.id,b})),...getDecor().filter(d=>DECOR[d.t]).map(d=>({k:'~',key:'d:'+d.id,d}))].sort((a,b)=>pos(a.key)-pos(b.key)||a.k.localeCompare(b.k,'fr'));
-  const items=list.map((x,i)=>({key:x.key,...(x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,bw,innerW(W,bw)):x.d?decorItem(x.d,bw):soloItem(x.b,i,bw))}));
-  sh.classList.toggle('arr',arrange);sh.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre, une saga ou une décoration pour la déplacer, ou pose un livre sur une saga pour l’y ranger ; touche un livre pour le modifier, × pour retirer une décoration':''}</p>`+shelves(items,W,bw);light(sh);
+  const list=[...[...S].map(([k,v])=>({k:v.name,key:'s:'+k,saga:[k,v]})),...solo.map(b=>({k:b.title,key:'b:'+b.id,b}))].sort((a,b)=>pos(a.key)-pos(b.key)||a.k.localeCompare(b.k,'fr'));
+  const items=list.map((x,i)=>({key:x.key,...(x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,bw,innerW(W,bw)):soloItem(x.b,i,bw))}));
+  sh.classList.toggle('arr',arrange);sh.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre, une saga ou une décoration pour la déplacer, ou pose un livre sur une saga pour l’y ranger ; touche un livre pour le modifier ; les objets se posent où tu veux, même sur le dessus du meuble, × pour les retirer':''}</p>`+shelves(items,W,bw,{decor:getDecor().filter(d=>DECOR[d.t])});light(sh);
 }
 function openSaga(k){
   const g=sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
@@ -533,17 +583,18 @@ function closeV(s){$(s).hidden=true}
 function refresh(){render();if(!$('#sagaV').hidden){const s=books.find(b=>b.id===$('#edit').dataset.id)?.series;openSaga(s?sKey(books.find(b=>b.id===$('#edit').dataset.id)):$('#sagaV').dataset.name)}}
 
 let delArm=null;
-function addDecor(t){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const keys=[...document.querySelectorAll('#shelf .slot[data-key]')].map(n=>n.dataset.key);setOrder([...keys,'d:'+id]);
-  setDecor([...getDecor(),{id,t}]);closeV('#decoV');render();say(`${DECOR[t].name} posé au bout de l’étagère. Touche « Ranger » pour le déplacer ou le retirer.`);
+function addDecor(t){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=getDecor().length;
+  setDecor([...getDecor(),{id,t,row:-1,x:Math.min(.88,.14+(n%5)*.18)}]);closeV('#decoV');
+  if(!arrange){arrange=true;$('#arr').setAttribute('aria-pressed','true')}render();say(`${DECOR[t].name} posé sur le meuble : fais-le glisser où tu veux, puis touche « Ranger » pour terminer.`);
   setTimeout(()=>document.querySelector(`[data-deco="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),80)}
-$('#decoB').addEventListener('click',()=>{$('#decoBox').innerHTML=`<h3 id="decoT">Ajouter une décoration</h3><p>Elle se pose au bout de l’étagère. Ensuite, touche « Ranger » pour la glisser où tu veux, ou la retirer avec ×.</p><div class="dgrid">${Object.entries(DECOR).map(([k,D])=>`<button type="button" data-adddeco="${k}">${decorSVG(k,Math.min(100,96*Math.min(1,D.h/.8)+20))}<span>${esc(D.name)}</span></button>`).join('')}</div><div class="row" style="margin-top:14px;display:flex;justify-content:flex-end"><button type="button" data-close="#decoV">Fermer</button></div>`;$('#decoV').hidden=false});
+$('#decoB').addEventListener('click',()=>{$('#decoBox').innerHTML=`<h3 id="decoT">Ajouter une décoration</h3><p>L’objet se pose sur le dessus du meuble : fais-le ensuite glisser où tu veux, sur n’importe quelle étagère. Le × le retire.</p><p class="rs-l" style="margin:4px 0 8px;font-weight:700">Marque-page</p><div class="bmgrid">${Object.entries(BM).map(([k,n])=>`<button type="button" data-bm="${k}" aria-pressed="${k===bmStyle}"><span class="bmp">${bmReaderSVG(k)}</span><span>${n}</span></button>`).join('')}</div><p class="rs-l" style="margin:16px 0 8px;font-weight:700">Objets</p><div class="dgrid">${Object.entries(DECOR).map(([k,D])=>`<button type="button" data-adddeco="${k}">${decorSVG(k,Math.min(100,96*Math.min(1,D.h/.8)+20))}<span>${esc(D.name)}</span></button>`).join('')}</div><div class="row" style="margin-top:14px;display:flex;justify-content:flex-end"><button type="button" data-close="#decoV">Fermer</button></div>`;$('#decoV').hidden=false});
 $('#arr').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttribute('aria-pressed',arrange);render()});
 let rT=0;new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,120)}).observe(document.body);
 document.addEventListener('click',async e=>{
   if(noClick){noClick=false;e.preventDefault();return}
-  const ud=e.target.closest('[data-undeco]');if(ud){if(arrange){const id=ud.dataset.undeco;setDecor(getDecor().filter(d=>d.id!==id));setOrder(getOrder().filter(k=>k!=='d:'+id));render()}return}
+  const ud=e.target.closest('[data-undeco]');if(ud){if(arrange){const id=ud.dataset.undeco;setDecor(getDecor().filter(d=>d.id!==id));render()}return}
   const ad=e.target.closest('[data-adddeco]');if(ad){addDecor(ad.dataset.adddeco);return}
+  const bmb=e.target.closest('[data-bm]');if(bmb){bmStyle=bmb.dataset.bm;ls.set('bm',bmStyle);applyBM();document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===bmStyle));render();return}
   const t=e.target.closest('[data-open],[data-saga],[data-edit],[data-close],[data-del]');
   if(!t){if(e.target.classList.contains('veil'))e.target.hidden=true;return}
   if(t.dataset.open){if(arrange&&t.closest('#shelf')){openEdit(t.dataset.open);return}openAnim(books.find(b=>b.id===t.dataset.open),t)}
@@ -583,6 +634,34 @@ async function endDrag(e){
       let i=keys.indexOf(to);if(d.target.mode==='a')i++;keys.splice(i,0,from);setOrder(keys)}}
   render()}
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+/* objets : glisser librement, ils se posent sur l'étagère (ou le dessus du meuble) la plus proche du doigt */
+let dd=null;
+$('#shelf').addEventListener('pointerdown',e=>{if(!arrange||e.button>0||e.target.closest('[data-undeco]'))return;const el=e.target.closest('.dslot');if(!el)return;
+  const r=el.getBoundingClientRect();dd={el,id:el.dataset.deco,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,dc:r.left+r.width/2-e.clientX};e.stopPropagation()},true);
+window.addEventListener('pointermove',e=>{if(!dd||e.pointerId!==dd.pid)return;const dx=e.clientX-dd.x0,dy=e.clientY-dd.y0;
+  if(!dd.on){if(Math.hypot(dx,dy)<8)return;dd.on=true;dd.el.classList.add('dragging');dd.el.style.animation='none';dd.el.closest('.row,.topz').style.zIndex=70}
+  e.preventDefault();dd.el.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`;
+  document.querySelectorAll('.droprow').forEach(n=>n.classList.remove('droprow'));const t=decorTarget(e.clientX,e.clientY);if(t)t.el.classList.add('droprow')},{passive:false});
+function decorTarget(px,py){let best=null;for(const el of document.querySelectorAll('#shelf .topz,#shelf .shelf')){const r=el.getBoundingClientRect(),d=py<r.top?r.top-py:py>r.bottom?py-r.bottom:0;if(!best||d<best.d)best={el,d,r}}return best}
+function decorDrop(e){if(!dd||e.pointerId!==dd.pid)return;const d=dd;dd=null;document.querySelectorAll('.droprow').forEach(n=>n.classList.remove('droprow'));if(!d.on)return;
+  noClick=true;setTimeout(()=>{noClick=false},400);
+  if(e.type==='pointerup'){const t=decorTarget(e.clientX,e.clientY);if(t){const row=t.el.classList.contains('topz')?-1:+t.el.querySelector('.row').dataset.r,rr=(t.el.classList.contains('topz')?t.el:t.el.querySelector('.row')).getBoundingClientRect();
+    const x=Math.max(.02,Math.min(.98,(e.clientX+d.dc-rr.left)/rr.width));setDecor(getDecor().map(o=>o.id===d.id?{...o,row,x}:o))}}
+  render()}
+window.addEventListener('pointerup',decorDrop);window.addEventListener('pointercancel',decorDrop);
+
+
+/* ---------- marque-pages : trois modèles au choix (étagère + lecteur) ---------- */
+const BM={satin:'Ruban de satin',pompon:'Carte à pompon',cuir:'Cuir cousu'};
+let bmStyle=ls.get('bm','satin');if(!BM[bmStyle])bmStyle='satin';
+const tasselSVG=(u,w,h)=>`<svg viewBox="0 0 24 96" width="${w}" height="${h}" aria-hidden="true"><defs>${lg(`ta${u}c`,[[0,'#4f0d1e'],[.5,'#a8304f'],[1,'#4f0d1e']])}${lg(`ta${u}g`,[[0,'#8c6a24'],[.5,'#f3d37e'],[1,'#8c6a24']])}</defs><g class="swing"><path d="M12 0C11 14 13 26 12 40" stroke="url(#ta${u}c)" stroke-width="1.6" fill="none"/><ellipse cx="12" cy="44" rx="4.2" ry="4.8" fill="url(#ta${u}c)"/><rect x="7.6" y="47.5" width="8.8" height="4" rx="1" fill="url(#ta${u}g)"/>${Array.from({length:13},(_,k)=>{const x=8.2+k*.63;return `<path d="M${x.toFixed(2)} 51Q${(x+(k-6)*.35).toFixed(2)} 72 ${(x+(k-6)*.6).toFixed(2)} 94" stroke="${k%3?'#8e2442':'#c2496a'}" stroke-width=".9" fill="none"/>`}).join('')}<path d="M12 52V92" stroke="#e48aa2" stroke-opacity=".35" stroke-width=".6"/></g></svg>`;
+function bmReaderSVG(st,u=++decUid){
+  if(st==='cuir')return `<svg viewBox="0 0 34 136" width="34" height="136" aria-hidden="true"><defs>${lg(`rc${u}l`,[[0,'#331a09'],[.3,'#7d4f2b'],[.5,'#a87444'],[.72,'#6f4220'],[1,'#2e1707']])}${nF(`rc${u}n`,'.12 .05 0',.55,1.3)}</defs><path d="M1 0H33V114Q33 135 17 135Q1 135 1 114Z" fill="url(#rc${u}l)"/><path d="M1 0H33V114Q33 135 17 135Q1 135 1 114Z" filter="url(#rc${u}n)"/><path d="M5 0V113Q5 130 17 130Q29 130 29 113V0" stroke="#f0cf96" stroke-opacity=".8" stroke-width="1" stroke-dasharray="3 2.4" fill="none"/>
+    <g transform="translate(17 108)"><path d="M0-8L2.2-2.6 8-2.4 3.4 1.2 5 7 0 3.6-5 7-3.4 1.2-8-2.4-2.2-2.6Z" fill="#000" opacity=".35" transform="translate(.6 .7)"/><path d="M0-8L2.2-2.6 8-2.4 3.4 1.2 5 7 0 3.6-5 7-3.4 1.2-8-2.4-2.2-2.6Z" fill="#9a6a3c"/><path d="M0-8L2.2-2.6 8-2.4" stroke="#e6bb84" stroke-opacity=".6" stroke-width=".6" fill="none"/></g><rect x="1" y="0" width="32" height="10" fill="rgb(0 0 0/.35)"/></svg>`;
+  if(st==='pompon')return `<svg viewBox="0 0 46 190" width="46" height="190" aria-hidden="true"><defs>${lg(`rp${u}c`,[[0,'#fbf5e6'],[1,'#e6d6b4']],0,1)}</defs><rect x="5" y="-2" width="36" height="74" rx="1.5" fill="url(#rp${u}c)"/><rect x="5" y="-2" width="36" height="74" rx="1.5" fill="none" stroke="#b8955a"/><rect x="8.5" y="0" width="29" height="68.5" fill="none" stroke="#c9a560" stroke-width=".7"/><path d="M23 20L25 25 30 25 26 28 27.5 33 23 30 18.5 33 20 28 16 25 21 25Z" fill="#c9a560" opacity=".8"/><path d="M14 42H32M16 46H30" stroke="#b8955a" stroke-width=".6" opacity=".7"/><circle cx="23" cy="60" r="2.3" fill="#7a6040"/><rect x="5" y="-2" width="36" height="10" fill="rgb(0 0 0/.18)"/><g transform="translate(11 60)">${tasselSVG(u,24,126).replace(/^<svg[^>]*>/,'<g>').replace(/<\/svg>$/,'</g>')}</g></svg>`;
+  return `<svg viewBox="0 0 28 124" width="28" height="124" aria-hidden="true"><defs>${lg(`rs${u}s`,[[0,'#5a0e25'],[.28,'#b02c52'],[.45,'#f08aa5'],[.56,'#c83f66'],[1,'#5e1028']])}<pattern id="rs${u}w" width="1.6" height="4" patternUnits="userSpaceOnUse"><rect width=".7" height="4" fill="#fff" opacity=".07"/></pattern>${lg(`rs${u}t`,[[0,'#000',.35],[1,'#000',0]],0,1)}</defs><path d="M0 0H28V124L14 110 0 124Z" fill="url(#rs${u}s)"/><path d="M0 0H28V124L14 110 0 124Z" fill="url(#rs${u}w)"/><rect width="28" height="16" fill="url(#rs${u}t)"/><path d="M3 0V118M25 0V118" stroke="#3a0716" stroke-opacity=".35" stroke-width=".8"/></svg>`;
+}
+function applyBM(){const m=$('#rmark');if(!m)return;m.className='bm-'+bmStyle;m.innerHTML=bmReaderSVG(bmStyle)}
 
 /* ---------- lecteur ---------- */
 /* Le texte est rendu en « feuillets » superposés (même chapitre, page différente).
@@ -595,7 +674,7 @@ const LH={s:1.42,n:1.62,l:1.88},MG={s:.5,n:1,l:1.65},PAPER={day:'#fbf8f2',sepia:
 const FONTS=[['orig','Du livre','Literata,Georgia,serif'],['literata','Literata','Literata,Georgia,serif'],['garamond','Garamond','"EB Garamond",Garamond,Georgia,serif'],['classique','Classique','"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif'],['lisible','Très lisible','"Atkinson Hyperlegible",Verdana,sans-serif'],['moderne','Moderne','Figtree,system-ui,sans-serif']];
 const fontFam=()=>(FONTS.find(f=>f[0]===fontId)||FONTS[0])[2];
 function applyTheme(){const r=$('#reader');r.classList.toggle('night',theme==='night');r.classList.toggle('sepia',theme==='sepia');page.classList.toggle('night',theme==='night')}
-applyTheme();
+applyTheme();applyBM();
 const RCSS=`:host{display:block;overflow:hidden}
 x-st,x-w,x-lay,x-tx,x-sh{display:block;position:absolute}
 x-st,x-w,x-lay,x-sh{inset:0}
@@ -936,7 +1015,7 @@ async function exportAll(){
       if(f){m.file=`livres/${j}.epub`;z.file(m.file,f)}
       if(b.customCover&&b.cover instanceof Blob){m.coverFile=`couvertures/${j}`;m.coverType=b.cover.type;z.file(m.coverFile,await b.cover.arrayBuffer())}
       meta.push(m)}
-    z.file('bibliotheque.json',JSON.stringify({v:1,date:Date.now(),books:meta,order:getOrder(),settings:{fs,font:fontId,fx:fxMode,theme,lh:lhId,mg:mgId,cps,decor:getDecor()}}));
+    z.file('bibliotheque.json',JSON.stringify({v:1,date:Date.now(),books:meta,order:getOrder(),settings:{fs,font:fontId,fx:fxMode,theme,lh:lhId,mg:mgId,cps,decor:getDecor(),bm:bmStyle}}));
     const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>bakSay(`Création du fichier… ${Math.round(m.percent)} %`));
     const d=new Date(),name=`Bibliotheque ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.zip`;
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000);
@@ -950,7 +1029,7 @@ async function importBak(file){
       if(m.file&&z.file(m.file))await putFile(b.id,new Blob([await z.file(m.file).async('arraybuffer')],{type:'application/epub+zip'}));
       books=books.filter(x=>x.id!==b.id).concat(b);await putBook(b)}
     if(Array.isArray(data.order))setOrder(data.order);
-    const st=data.settings||{};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);
+    const st=data.settings||{};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);if(st.bm&&BM[st.bm]){bmStyle=st.bm;ls.set('bm',bmStyle);applyBM()}
     fs=+ls.get('fs',19);fontId=ls.get('font','orig');fxMode=ls.get('fx','curl');theme=ls.get('theme','day');lhId=ls.get('lh','n');mgId=ls.get('mg','n');cps=+ls.get('cps',0)||0;applyTheme();
     render();bakSay(`${n} livre${n>1?'s':''} restauré${n>1?'s':''}.`,true);await repairCovers();
   }catch(e){bakSay('Restauration impossible : '+(e.message||e))}}
