@@ -67,12 +67,20 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .case::before{left:calc(-1*clamp(10px,1.6vw,18px))}.case::after{right:calc(-1*clamp(10px,1.6vw,18px));transform:scaleX(-1)}
 .cap{height:22px;margin:0 calc(-1*clamp(18px,2.6vw,30px));border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--wL),var(--w) 40%,var(--wD));box-shadow:0 6px 12px rgb(0 0 0/.35)}
 .shelf{position:relative;padding:34px 0 0}
-.row{position:relative;display:flex;align-items:flex-end;justify-content:space-evenly;gap:calc(var(--bw)*.3);padding:0 3%;height:calc(var(--bw)*1.62 + 26px);z-index:1}
+.row{position:relative;display:flex;align-items:flex-end;justify-content:space-evenly;gap:calc(var(--bw)*.24);padding:0 3%;height:calc(var(--bw)*1.62 + 26px);z-index:1}
 .shelf::before{content:"";position:absolute;left:0;right:0;bottom:26px;height:28px;background:linear-gradient(180deg,rgb(0 0 0/.55),rgb(0 0 0/.15) 40%,transparent),linear-gradient(180deg,var(--wD),var(--w))}
-.tags{position:absolute;inset:0 clamp(10px,1.6vw,18px);display:flex;justify-content:space-evenly;gap:calc(var(--bw)*.3);padding:0 3%;align-items:center}.tags>span{flex:none;display:flex;justify-content:center}
+.tags{position:absolute;inset:0 clamp(10px,1.6vw,18px);display:flex;justify-content:space-evenly;gap:calc(var(--bw)*.24);padding:0 3%;align-items:center}.tags>span{flex:none;display:flex;justify-content:center}
 .plank{position:relative;height:26px;background:repeating-linear-gradient(90deg,transparent 0 41px,rgb(0 0 0/.07) 41px 43px,transparent 43px 97px,rgb(255 255 255/.06) 97px 98px),linear-gradient(180deg,var(--wL),var(--w) 35%,var(--wD));box-shadow:0 16px 18px -10px rgb(0 0 0/.65);margin:0 calc(-1*clamp(10px,1.6vw,18px));z-index:2}
 .slot{all:unset;position:relative;display:block;flex:none;height:calc(var(--bw)*1.5);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .slot:focus-visible{outline:3px solid var(--acc);outline-offset:6px}
+.slot,.slot img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+#shelf.arr .slot{touch-action:none;cursor:grab}
+#shelf.arr .slot:not(.dragging){animation:wob 2.4s ease-in-out infinite}#shelf.arr .slot:nth-child(2n){animation-delay:-1.2s}
+@keyframes wob{50%{transform:translateY(-3px)}}
+.slot.dragging{z-index:50;opacity:.9;cursor:grabbing;filter:drop-shadow(0 18px 20px rgb(0 0 0/.35))}
+.slot.drop-b::before,.slot.drop-a::after{content:"";position:absolute;top:4%;bottom:14px;width:5px;border-radius:3px;background:var(--acc);z-index:9}
+.slot.drop-b::before{left:calc(var(--bw)*-.15)}.slot.drop-a::after{right:calc(var(--bw)*-.15)}
+.slot.drop-in{outline:3px dashed var(--acc);outline-offset:8px;border-radius:6px}
 /* chaque livre a sa propre perspective : plus de livres qui se traversent, l'ordre d'empilement décide */
 .pv{display:block;position:relative;width:var(--bw);height:calc(var(--bw)*1.5);perspective:calc(var(--bw)*7);perspective-origin:50% 30%;transform-origin:50% 100%}
 .slot .pv{position:absolute;bottom:14px}
@@ -173,7 +181,12 @@ const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set
 function openDB(){return new Promise(r=>{try{const q=indexedDB.open('biblio',1);q.onupgradeneeded=()=>{q.result.createObjectStore('books',{keyPath:'id'});q.result.createObjectStore('files')};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 function req(store,mode,fn){return new Promise(r=>{if(!db)return r(null);try{const q=fn(db.transaction(store,mode).objectStore(store));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 const mem=new Map();
-const putBook=b=>req('books','readwrite',s=>s.put(b));
+/* Safari peut rendre illisible une image (Blob) relue puis réenregistrée dans IndexedDB :
+   la couverture est donc stockée en données brutes, lues une seule fois par image. */
+const cbuf=new WeakMap();
+async function toRec(b){const r={...b};if(b.cover instanceof Blob){if(!cbuf.has(b.cover)){try{cbuf.set(b.cover,{buf:await b.cover.arrayBuffer(),type:b.cover.type||'image/jpeg'})}catch(e){cbuf.set(b.cover,null)}}r.cover=cbuf.get(b.cover)}return r}
+function fromRec(r){if(r.cover&&r.cover.buf){const c=new Blob([r.cover.buf],{type:r.cover.type});cbuf.set(c,r.cover);r.cover=c}return r}
+const putBook=async b=>{const r=await toRec(b);return req('books','readwrite',s=>s.put(r))};
 const putFile=(id,f)=>{mem.set(id,f);return req('files','readwrite',s=>s.put(f,id))};
 const getFile=async id=>mem.get(id)||await req('files','readonly',s=>s.get(id));
 const delBook=id=>{mem.delete(id);return Promise.all([req('books','readwrite',s=>s.delete(id)),req('files','readwrite',s=>s.delete(id))])};
@@ -200,14 +213,27 @@ async function parseEpub(file){
     if(!ty||ty.textContent.trim()==='series'){series=col.textContent.trim();const gp=ref('group-position');if(gp)idx=parseFloat(gp.textContent)}}
   if(!series){const cs=metas.find(m=>m.getAttribute('name')==='calibre:series');if(cs){series=cs.getAttribute('content').trim();const ci=metas.find(m=>m.getAttribute('name')==='calibre:series_index');if(ci)idx=parseFloat(ci.getAttribute('content'))}}
   if(!series){const m=title.match(TOME);if(m&&m[1].trim()){series=m[1].trim();idx=parseFloat(m[2].replace(',','.'))}}
+  const cover=await coverOf(zip,items,metas);
+  const pages=await countPages(zip,spine),tint=cover?await tintOf(cover):null;
+  return {pages,tint,id:file.name+'|'+file.size,title,author:dc('creator'),series,idx:Number.isFinite(idx)?idx:null,cover,spine,pos:null,progress:0,last:0,added:Date.now()};
+}
+async function coverOf(zip,items,metas){
   const vals=Object.values(items);
   let cv=vals.find(i=>i.props.split(' ').includes('cover-image'));
   if(!cv){const m=metas.find(m=>m.getAttribute('name')==='cover');if(m)cv=items[m.getAttribute('content')]}
   if(!cv)cv=vals.find(i=>i.type.startsWith('image/')&&/cover|couv/i.test(i.href));
-  let cover=null;if(cv&&zf(zip,cv.href))cover=new Blob([await zf(zip,cv.href).async('arraybuffer')],{type:cv.type||'image/jpeg'});
-  const pages=await countPages(zip,spine),tint=cover?await tintOf(cover):null;
-  return {pages,tint,id:file.name+'|'+file.size,title,author:dc('creator'),series,idx:Number.isFinite(idx)?idx:null,cover,spine,pos:null,progress:0,last:0,added:Date.now()};
+  return cv&&zf(zip,cv.href)?new Blob([await zf(zip,cv.href).async('arraybuffer')],{type:cv.type||'image/jpeg'}):null;
 }
+/* répare une couverture devenue illisible en la relisant dans l'EPUB */
+async function coverFromFile(id){const f=await getFile(id);if(!f||!window.JSZip)return null;const zip=await JSZip.loadAsync(f);
+  const opfPath=xml(await zip.file('META-INF/container.xml').async('text')).getElementsByTagName('rootfile')[0].getAttribute('full-path');
+  const opf=xml(await zip.file(opfPath).async('text')),base=dir(opfPath),items={};
+  for(const it of opf.getElementsByTagNameNS('*','item'))items[it.getAttribute('id')]={href:resolve(base,it.getAttribute('href')),type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''};
+  return coverOf(zip,items,[...opf.getElementsByTagNameNS('*','meta')])}
+async function repairCovers(){let ch=false;for(const b of books){if(b.customCover&&b.cover)continue;let ok=false;
+  if(b.cover instanceof Blob){try{await createImageBitmap(b.cover);ok=true}catch(e){}}
+  if(!ok){try{const c=await coverFromFile(b.id);if(c){b.cover=c;b.tint=await tintOf(c);if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}ch=true}}catch(e){}}
+  await putBook(b)}if(ch)render()}
 
 async function countPages(zip,spine){let n=0;for(const p of spine){const f=zf(zip,p);if(f)n+=(await f.async('text')).replace(/<head[\s\S]*?<\/head>/i,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').length}return Math.max(1,Math.round(n/1500))}
 async function tintOf(blob){try{const bm=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=12;c.height=18;const x=c.getContext('2d');x.drawImage(bm,0,0,12,18);const d=x.getImageData(0,0,2,18).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}return `rgb(${r/n|0},${g/n|0},${b/n|0})`}catch(e){return null}}
@@ -225,7 +251,7 @@ $('#file').addEventListener('change',async e=>{
 /* ---------- bibliothèque ---------- */
 const hue=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
 function coverHTML(b){
-  if(b.cover){if(!covers.has(b.id))covers.set(b.id,URL.createObjectURL(b.cover));return `<img class="cv" src="${covers.get(b.id)}" alt="">`}
+  if(b.cover&&!b.badCover){if(!covers.has(b.id))covers.set(b.id,URL.createObjectURL(b.cover));return `<img class="cv" data-id="${esc(b.id)}" src="${covers.get(b.id)}" alt="">`}
   const h=hue(b.title);return `<div class="cv gen" style="background:linear-gradient(160deg,hsl(${h} 45% 34%),hsl(${(h+40)%360} 50% 18%))"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`;
 }
 const thick=b=>Math.min(.32,Math.max(.08,.05+(b.pages||300)/3000));
@@ -239,18 +265,23 @@ const pct=b=>Math.round((b.progress||0)*100);
 const tagBar=b=>b.progress>0?`<i style="width:${pct(b)}%"></i>`:'';
 const bar=b=>b.progress>0?`<div class="bar"><i style="width:${pct(b)}%"></i></div>`:'';
 const byIdx=(a,b)=>(a.idx??999)-(b.idx??999)||a.title.localeCompare(b.title,'fr');
-const key=s=>s.normalize('NFC').toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s+/g,' ').trim();
-function sagas(){const m=new Map();for(const b of books)if(b.series){const k=key(b.series);if(!m.has(k))m.set(k,{name:b.series,list:[]});m.get(k).list.push(b)}for(const v of m.values())v.list.sort(byIdx);return m}
+/* clé de saga tolérante : sans accents, ponctuation, espaces spéciaux, parenthèses finales */
+const key=s=>{const raw=String(s||'');const k=raw.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\([^)]*\)\s*$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();return k||raw.toLowerCase().trim()};
+/* « Dungeon Crawler Carl 4 » ou « …, tome 4 » rejoint « Dungeon Crawler Carl » quand le numéro est celui du tome */
+const sKey=b=>{const k=key(b.series),m=k.match(/^(.+?)\s+(?:(?:tome|t|vol|volume|livre|book|n|no)\s*)?(\d+)$/);return m&&b.idx!=null&&+m[2]===b.idx?m[1]:k};
+function sagas(){const m=new Map();for(const b of books)if(b.series){const k=sKey(b);if(!m.has(k))m.set(k,{name:b.series.trim(),list:[]});const g=m.get(k);if(b.series.trim().length<g.name.length)g.name=b.series.trim();g.list.push(b)}for(const v of m.values())v.list.sort(byIdx);return m}
 const current=list=>list.find(b=>b.progress>0&&b.progress<.995)||list.find(b=>!(b.progress>=.995))||list[0];
 
 let arrange=false;
-function bwFor(W){return W>1050?150:W>760?132:W>480?108:92}
+const getOrder=()=>{try{return JSON.parse(ls.get('order','[]'))||[]}catch(e){return []}};
+const setOrder=a=>ls.set('order',JSON.stringify(a));
+function bwFor(W){return W>1050?128:W>760?118:W>480?98:84}
 const innerW=(W,bw)=>(W-2*Math.max(window.innerWidth*.04,10)-2*Math.min(18,Math.max(10,window.innerWidth*.016)))*.94-bw*.25;
 function shelves(items,W,bw,opt={}){
-  const gap=bw*.3,inner=innerW(W,bw);const rows=[];let cur=[],used=0;
+  const gap=bw*.24,inner=innerW(W,bw);const rows=[];let cur=[],used=0;
   for(const it of items){const w=it.w;if(cur.length&&used+gap+w>inner){rows.push(cur);cur=[];used=0}cur.push(it);used+=(cur.length>1?gap:0)+w}
   if(cur.length)rows.push(cur);
-  return `<div class="case" style="--bw:${bw}px"><div class="cap"></div>${rows.map(r=>`<div class="shelf"><div class="row">${r.map(it=>it.html).join('')}</div><div class="plank"><div class="tags">${r.map(it=>`<span style="width:${it.w}px">${it.tag||''}</span>`).join('')}</div></div></div>`).join('')}</div>`;
+  return `<div class="case" style="--bw:${bw}px"><div class="cap"></div>${rows.map(r=>`<div class="shelf"><div class="row">${r.map(it=>it.key?it.html.replace('<button class="slot"',`<button class="slot" data-key="${esc(it.key)}"`):it.html).join('')}</div><div class="plank"><div class="tags">${r.map(it=>`<span style="width:${it.w}px">${it.tag||''}</span>`).join('')}</div></div></div>`).join('')}</div>`;
 }
 function soloItem(b,i,bw,opt={}){
   const back=i%2===1;
@@ -258,7 +289,7 @@ function soloItem(b,i,bw,opt={}){
 }
 function sagaItem(k,name,list,i,bw,maxW){
   /* en escalier comme l'aperçu : tome 1 devant, chaque tome suivant un cran derrière, décalé à droite, un peu plus sombre */
-  const n=list.length,step=n>1?Math.max(bw*.35,Math.min(bw*.64,(maxW-bw)/(n-1))):0,w=bw+(n-1)*step,reading=list.find(b=>b.progress>0&&b.progress<.995);
+  const n=list.length,step=n>1?Math.max(bw*.32,Math.min(bw*.5,(maxW-bw)/(n-1))):0,w=bw+(n-1)*step,reading=list.find(b=>b.progress>0&&b.progress<.995);
   const books3=list.map((b,j)=>book3d(b,{x:j*step,zi:n-j,depth:j,ry:-20+jit(b.id,3),dim:Math.min(.3,j*.1)})).join('');
   const prog=reading?`<i style="width:${Math.round(list.reduce((s,b)=>s+(b.progress||0),0)/list.length*100)}%"></i>`:'';
   return {w,html:`<button class="slot" data-saga="${esc(k)}" style="width:${w.toFixed(1)}px" aria-label="Saga ${esc(name)}">${books3}</button>`,tag:`<span class="tag">${esc(name)} · ${list.length}${prog}</span>`};
@@ -271,9 +302,10 @@ function render(){
   const sh=$('#shelf'),bw=bwFor(W);
   if(!books.length){sh.innerHTML=shelves([{w:bw,html:''}],W,bw)+'';sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
   const S=sagas(),solo=books.filter(b=>!b.series);
-  const list=[...[...S].map(([k,v])=>({k:v.name,saga:[k,v]})),...solo.map(b=>({k:b.title,b}))].sort((a,b)=>a.k.localeCompare(b.k,'fr'));
-  const items=list.map((x,i)=>x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,bw,innerW(W,bw)):soloItem(x.b,i,bw));
-  sh.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — touche un livre pour le ranger ou changer sa couverture':''}</p>`+shelves(items,W,bw);
+  const ord=getOrder(),pos=k=>{const i=ord.indexOf(k);return i<0?1e9:i};
+  const list=[...[...S].map(([k,v])=>({k:v.name,key:'s:'+k,saga:[k,v]})),...solo.map(b=>({k:b.title,key:'b:'+b.id,b}))].sort((a,b)=>pos(a.key)-pos(b.key)||a.k.localeCompare(b.k,'fr'));
+  const items=list.map((x,i)=>({key:x.key,...(x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,bw,innerW(W,bw)):soloItem(x.b,i,bw))}));
+  sh.classList.toggle('arr',arrange);sh.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser une saga pour la déplacer, ou pose un livre sur une saga pour l’y ranger ; touche un livre pour le modifier':''}</p>`+shelves(items,W,bw);
 }
 function openSaga(k){
   const g=sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
@@ -289,24 +321,25 @@ function openEdit(id){
   $('#edit').innerHTML=`<div class="eh"><label class="pick" title="Changer la couverture">${coverHTML(b)}<span>Changer</span><input id="ec" type="file" accept="image/*"></label><div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}${b.pages?' · '+pagesTxt(b):''}</div></div></div>
   <div class="st"><div><label class="l" for="es">Saga</label><input id="es" list="sl" value="${esc(b.series)}" placeholder="Aucune" autocomplete="off"></div><div><label class="l" for="ei">Tome</label><input id="ei" inputmode="decimal" value="${b.idx??''}"></div></div>
   <datalist id="sl">${[...sagas().values()].map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
-  ${others.length?`<div class="also"><p>Ranger aussi dans cette saga${b.author?' (même auteur)':''} :</p>${others.map(x=>`<label class="ar"><input type="checkbox" data-also="${esc(x.id)}" ${b.series&&x.series&&key(x.series)===key(b.series)?'checked':''}><span>${esc(x.title)}</span><input class="n" inputmode="decimal" placeholder="Tome" aria-label="Tome" data-idx="${esc(x.id)}" value="${x.idx??''}"></label>`).join('')}</div>`:''}
+  ${others.length?`<div class="also"><p>Ranger aussi dans cette saga${b.author?' (même auteur)':''} :</p>${others.map(x=>`<label class="ar"><input type="checkbox" data-also="${esc(x.id)}" ${b.series&&x.series&&sKey(x)===sKey(b)?'checked':''}><span>${esc(x.title)}</span><input class="n" inputmode="decimal" placeholder="Tome" aria-label="Tome" data-idx="${esc(x.id)}" value="${x.idx??''}"></label>`).join('')}</div>`:''}
   <div class="row"><button type="button" class="del" data-del="${esc(b.id)}">Retirer</button><button type="button" data-close="#editV">Annuler</button><button class="btn primary">Enregistrer</button></div>`;
   $('#edit').dataset.id=id;$('#editV').hidden=false;
-  $('#es').addEventListener('input',()=>{const k=key($('#es').value);for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);cb.checked=!!(k&&x?.series&&key(x.series)===k)}});
-  $('#ec').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;b.cover=f.slice(0,f.size,f.type||'image/jpeg');b.tint=await tintOf(b.cover);if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}await putBook(b);$('.pick .cv').outerHTML=coverHTML(b);render()});
+  $('#es').addEventListener('input',()=>{const k=key($('#es').value);for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);cb.checked=!!(k&&x?.series&&sKey(x)===k)}});
+  $('#ec').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;b.cover=f.slice(0,f.size,f.type||'image/jpeg');b.customCover=true;b.tint=await tintOf(b.cover);if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}await putBook(b);$('.pick .cv').outerHTML=coverHTML(b);render()});
 }
 $('#edit').addEventListener('submit',async e=>{e.preventDefault();const b=books.find(x=>x.id===e.target.dataset.id);if(!b)return;
   const num=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:null};
   b.series=$('#es').value.trim();b.idx=num($('#ei').value);await putBook(b);
   for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);if(!x)continue;const ni=num($('#edit').querySelector(`[data-idx="${CSS.escape(x.id)}"]`).value);
-    if(cb.checked&&b.series){x.series=b.series;x.idx=ni}else if(!cb.checked&&x.series&&b.series&&key(x.series)===key(b.series)){x.series=''}await putBook(x)}closeV('#editV');refresh()});
+    if(cb.checked&&b.series){x.series=b.series;x.idx=ni}else if(!cb.checked&&x.series&&b.series&&sKey(x)===key(b.series)){x.series=''}await putBook(x)}closeV('#editV');refresh()});
 function closeV(s){$(s).hidden=true}
-function refresh(){render();if(!$('#sagaV').hidden){const s=books.find(b=>b.id===$('#edit').dataset.id)?.series;openSaga(s?key(s):$('#sagaV').dataset.name)}}
+function refresh(){render();if(!$('#sagaV').hidden){const s=books.find(b=>b.id===$('#edit').dataset.id)?.series;openSaga(s?sKey(books.find(b=>b.id===$('#edit').dataset.id)):$('#sagaV').dataset.name)}}
 
 let delArm=null;
 $('#arr').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttribute('aria-pressed',arrange);render()});
 let rT=0;new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,120)}).observe(document.body);
 document.addEventListener('click',async e=>{
+  if(noClick){noClick=false;e.preventDefault();return}
   const t=e.target.closest('[data-open],[data-saga],[data-edit],[data-close],[data-del]');
   if(!t){if(e.target.classList.contains('veil'))e.target.hidden=true;return}
   if(t.dataset.open){if(arrange&&t.closest('#shelf')){openEdit(t.dataset.open);return}closeV('#sagaV');openBook(books.find(b=>b.id===t.dataset.open))}
@@ -316,6 +349,36 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.del){if(delArm!==t){delArm=t;t.textContent='Toucher encore pour confirmer';return}
     const id=t.dataset.del;books=books.filter(b=>b.id!==id);await delBook(id);closeV('#editV');refresh()}
 });
+
+/* image illisible malgré tout : couverture de remplacement plutôt qu'un « ? » */
+document.addEventListener('error',e=>{const im=e.target;if(im.localName!=='img'||!im.classList.contains('cv'))return;const b=books.find(x=>x.id===im.dataset.id);if(b){b.badCover=true;im.outerHTML=coverHTML(b)}},true);
+
+/* ---------- déplacer à la main (mode Ranger) ---------- */
+let drag=null,noClick=false;
+const clearDrop=()=>document.querySelectorAll('.drop-b,.drop-a,.drop-in').forEach(n=>n.classList.remove('drop-b','drop-a','drop-in'));
+const oneBook=k=>k.startsWith('b:')||(sagas().get(k.slice(2))?.list.length===1);
+$('#shelf').addEventListener('pointerdown',e=>{if(!arrange||e.button>0)return;const sl=e.target.closest('.slot[data-key]');if(sl)drag={sl,x0:e.clientX,y0:e.clientY,id:e.pointerId,on:false,target:null}});
+window.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+  if(!drag.on){if(Math.hypot(dx,dy)<10)return;drag.on=true;drag.sl.classList.add('dragging');drag.sl.closest('.row').style.zIndex=60;drag.sl.style.pointerEvents='none'}
+  e.preventDefault();drag.sl.style.transform=`translate(${dx}px,${dy}px)`;
+  clearDrop();drag.target=null;
+  const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('#shelf .slot[data-key]');
+  if(t&&t!==drag.sl){const r=t.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;
+    const mode=oneBook(drag.sl.dataset.key)&&t.dataset.key.startsWith('s:')&&f>.2&&f<.8?'in':f<.5?'b':'a';
+    drag.target={t,mode};t.classList.add('drop-'+mode)}
+},{passive:false});
+async function endDrag(e){
+  if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;drag=null;clearDrop();if(!d.on)return;
+  noClick=true;setTimeout(()=>{noClick=false},400);
+  if(e&&e.type==='pointerup'&&d.target){const from=d.sl.dataset.key,to=d.target.t.dataset.key;
+    if(d.target.mode==='in'){const g=sagas().get(to.slice(2));
+      const moved=from.startsWith('b:')?[books.find(b=>b.id===from.slice(2))]:sagas().get(from.slice(2)).list;
+      for(const b of moved){b.series=g.name;await putBook(b)}say(`« ${moved[0].title} » rangé dans ${g.name}.`)}
+    else{const keys=[...document.querySelectorAll('#shelf .slot[data-key]')].map(n=>n.dataset.key).filter(k=>k!==from);
+      let i=keys.indexOf(to);if(d.target.mode==='a')i++;keys.splice(i,0,from);setOrder(keys)}}
+  render()}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 
 /* ---------- lecteur ---------- */
 const page=$('#page'),root=page.attachShadow({mode:'open'});
@@ -397,9 +460,9 @@ const ro=new ResizeObserver(()=>{if(R)layout(keep())});ro.observe(page);
 (async()=>{
   if(!window.JSZip){say("La bibliothèque de lecture EPUB n'a pas pu se charger : vérifie la connexion puis recharge la page.");}
   db=await openDB();
-  const all=await req('books','readonly',s=>s.getAll());books=all||[];
+  const all=await req('books','readonly',s=>s.getAll());books=(all||[]).map(fromRec);
   if(!db)say("Ce navigateur bloque le stockage : les livres importés seront oubliés à la fermeture.");
-  render();fillPages();
+  render();await repairCovers();fillPages();
 })();
 }
 </script>
