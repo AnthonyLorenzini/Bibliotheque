@@ -781,12 +781,15 @@ function layoutFree(items,bw,RW){let P=getPlace(),ch=false;const seq=items.map(i
 function applyZoom(){const zw=$('#zw');if(!zw)return;zw.style.transform=vz<.999?`scale(${vz})`:'';zw.style.marginBottom=vz<.999?`${(-zw.offsetHeight*(1-vz)).toFixed(0)}px`:''}
 const innerW=(W,bw)=>(W-2*Math.max(window.innerWidth*.04,12)-2*Math.min(34,Math.max(20,window.innerWidth*.028)))*.94-bw*.25;
 function shelves(items,W,bw,opt={}){
+  /* sans placement enregistré (fiche d'une saga) : rangement automatique, réparti */
+  if(!opt.lay&&items.length){const RW=Math.max(1,rowFullW(W)*.94/bw),f=flowPlace(items.map(it=>({key:it.key||it.html,w:it.w/bw})),RW,'rep'),m=new Map();
+    items.forEach(it=>{const k=it.key||it.html,p=f.P[k];m.set(k,{key:it.key,it,r:p[0],x:p[1],w:it.w/bw})});opt={...opt,lay:{lay:m,nr:f.rows}}}
   const {lay,nr}=opt.lay||{lay:new Map(),nr:1},dec=opt.decor||[],last=nr-1,shH=bw*1.62+90,below=r=>r<0?68+nr*shH:40+(last-r)*shH;
   const mine=r=>dec.filter(d=>(d.row<0?-1:Math.min(d.row,last))===r),onRow=r=>mine(r).map(d=>decorHTML(d,bw,below(r))).join(''),hang=r=>mine(r).some(d=>DECOR[d.t]?.gy);
   const X=x=>`calc(3% + ${(x*bw).toFixed(1)}px)`,its=r=>[...lay.values()].filter(v=>v.r===r).sort((a,b)=>a.x-b.x);
   const topz=opt.decor&&(arrange||dec.some(d=>d.row<0))?`<div class="topz${hang(-1)?' hang':''}" data-r="-1" style="--bw:${bw}px"><div class="shw"></div>${arrange?'<span class="tzh">Dessus du meuble</span>':''}${onRow(-1)}</div>`:'';
   return `${topz}<div class="case" style="--bw:${bw}px"><div class="corn"><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i></div><span class="pil l"><i></i><i></i></span><span class="pil r"><i></i><i></i></span>${Array.from({length:nr},(_,ri)=>{const r=its(ri);
-    return `<div class="shelf"><span class="ceil"></span><span class="wall l"></span><span class="wall r"></span><div class="row free${hang(ri)?' hang':''}" data-r="${ri}"${hang(ri)?` style="z-index:${5+nr-ri}"`:''}><div class="shw"></div><div class="shf"></div>${onRow(ri)}${r.map(v=>v.it.html.replace('<button class="slot"',`<button class="slot" data-key="${esc(v.key)}"`).replace('style="',`style="left:${X(v.x)};`)).join('')}</div><div class="plank"><div class="tags free">${r.map(v=>`<span style="left:${X(v.x)};width:${(v.w*bw).toFixed(1)}px">${v.it.tag||''}</span>`).join('')}</div></div></div>`}).join('')}<div class="base"><i class="b0"></i><i class="b1"></i><i class="b2"></i><i class="bf l"></i><i class="bf r"></i></div></div>`;
+    return `<div class="shelf"><span class="ceil"></span><span class="wall l"></span><span class="wall r"></span><div class="row free${hang(ri)?' hang':''}" data-r="${ri}"${hang(ri)?` style="z-index:${5+nr-ri}"`:''}><div class="shw"></div><div class="shf"></div>${onRow(ri)}${r.map(v=>(v.key?v.it.html.replace('<button class="slot"',`<button class="slot" data-key="${esc(v.key)}"`):v.it.html).replace('style="',`style="left:${X(v.x)};`)).join('')}</div><div class="plank"><div class="tags free">${r.map(v=>`<span style="left:${X(v.x)};width:${(v.w*bw).toFixed(1)}px">${v.it.tag||''}</span>`).join('')}</div></div></div>`}).join('')}<div class="base"><i class="b0"></i><i class="b1"></i><i class="b2"></i><i class="bf l"></i><i class="bf r"></i></div></div>`;
 }
 function soloItem(b,i,bw,opt={}){
   const back=i%2===1;
