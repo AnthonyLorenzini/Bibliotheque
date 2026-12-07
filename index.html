@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 <style>
 #hero{max-width:1240px;margin:8px auto 0;padding:clamp(18px,3vw,36px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
 #hero[hidden]{display:none}
-#hero .cv{width:clamp(130px,22vw,220px);box-shadow:0 22px 40px -14px rgb(0 0 0/.55);border-radius:4px 8px 8px 4px}
+#hero .b3{width:clamp(130px,22vw,220px);margin:0 calc(var(--d) + 4px) var(--d) 0}#hero .cv{box-shadow:0 22px 40px -14px rgb(0 0 0/.55)}
 #hero .k{color:var(--acc);font-weight:600;font-size:15px}
 #hero h2{font-size:clamp(28px,4.4vw,48px);margin:6px 0 4px}
 #hero .au{color:var(--mute);margin:0 0 18px}
@@ -67,11 +67,13 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .item{all:unset;display:block;width:100%;cursor:pointer;border-radius:10px}
 .item:focus-visible{outline:3px solid var(--acc);outline-offset:6px}
 .stack{position:relative;aspect-ratio:2/3;margin:0 10px 14px 0}
-.stack .cv{position:absolute;inset:0;transition:transform .25s}.stack .cv:nth-child(1){z-index:3}.stack .cv:nth-child(2){z-index:2}.stack .cv:nth-child(3){z-index:1}
-.stack .cv:nth-child(2){transform:translate(7px,-5px) rotate(3deg)}
-.stack .cv:nth-child(3){transform:translate(13px,-9px) rotate(6deg)}
-.item:hover .stack .cv:nth-child(2){transform:translate(12px,-8px) rotate(5deg)}
-.item:hover .stack .cv:nth-child(3){transform:translate(22px,-14px) rotate(9deg)}
+.b3{position:relative;display:block;--d:calc(var(--k)*.85px);transform:var(--off,none);transition:transform .3s}
+.b3::before,.b3::after{content:"";position:absolute;transform-origin:0 0;border-radius:0 2px 2px 0}
+.b3::before{top:0;left:100%;width:var(--d);height:100%;transform:skewY(45deg);background:repeating-linear-gradient(90deg,#f6f1e8 0 1.3px,#d3c9b8 1.3px 2.3px);box-shadow:inset 3px 0 4px -2px rgb(0 0 0/.3)}
+.b3::after{left:0;top:100%;height:var(--d);width:100%;transform:skewX(45deg);background:repeating-linear-gradient(0deg,#ece5d8 0 1.3px,#c9bfad 1.3px 2.3px);box-shadow:inset 0 3px 4px -2px rgb(0 0 0/.35)}
+#hero .b3{--d:calc(var(--k)*1.3px)}
+.stack .b3{position:absolute;inset:0}.stack{margin-right:16px}.stack .b3:nth-child(1){z-index:3}.stack .b3:nth-child(2){z-index:2;--off:translate(9px,-6px) rotate(3deg)}.stack .b3:nth-child(3){z-index:1;--off:translate(17px,-11px) rotate(6deg)}
+.item:hover .stack .b3:nth-child(2){--off:translate(15px,-9px) rotate(5deg)}.item:hover .stack .b3:nth-child(3){--off:translate(27px,-15px) rotate(9deg)}
 .cv{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px 6px 6px 3px;background:var(--bg2);box-shadow:0 10px 22px -10px rgb(0 0 0/.6),inset 3px 0 0 rgb(255 255 255/.08)}
 .gen{display:flex;flex-direction:column;justify-content:space-between;padding:14% 10%;color:#fff;font-family:Fraunces,serif;font-size:15px;line-height:1.15;overflow:hidden}
 .gen small{font-family:Figtree,sans-serif;font-size:12px;opacity:.8}
@@ -97,13 +99,22 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 @media(max-width:600px){.tomes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tn{font-size:13px;color:var(--acc);font-weight:600;margin-top:10px}
 .edit{min-height:36px;padding:0 12px;font-size:14px;margin-top:8px;border-radius:10px}
-.box{background:var(--bg);width:min(460px,100%);border-radius:20px;padding:24px;margin:auto 16px;align-self:center;animation:up .2s}
-.box h2{font-size:24px;margin-bottom:16px}
-.box label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.box{background:var(--bg);width:min(400px,100%);border-radius:18px;padding:18px;margin:auto 14px;align-self:center;animation:up .2s;max-height:88vh;overflow:auto}
+.box label.l{display:block;font-weight:600;font-size:13px;color:var(--mute);margin:12px 0 4px}
 .box input{width:100%;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 12px}
-.box .row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
-.box .del{margin-right:auto;color:var(--acc)}
-.cvrow{display:flex;align-items:center;gap:16px;margin:4px 0 6px}.cvrow .cv{width:72px;flex:none}.cvrow label{margin:0;font-size:15px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:16px;flex-wrap:wrap}
+.box .del{margin-right:auto;border:0;background:none;padding:0 4px;color:var(--acc);font-size:14px}
+.eh{display:flex;gap:14px;align-items:center}
+.pick{position:relative;flex:none;width:54px;cursor:pointer;border-radius:4px}.pick .cv{width:54px;box-shadow:0 4px 10px -4px rgb(0 0 0/.5)}
+.pick span{position:absolute;inset:auto 0 0;background:rgb(0 0 0/.62);color:#fff;font-size:10.5px;text-align:center;padding:2px 0;border-radius:0 0 5px 3px}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.eh .nm{margin:0}.eh .sub{margin:0}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px}
+.also{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.also p{font-size:13px;color:var(--mute);margin:0 0 6px}
+.ar{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14.5px;min-height:44px}
+.ar input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.ar input.n{min-height:36px;padding:0 8px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 @keyframes up{from{transform:translateY(24px);opacity:0}}@keyframes fade{from{opacity:0}}
 </style>
@@ -178,9 +189,12 @@ async function parseEpub(file){
   if(!cv){const m=metas.find(m=>m.getAttribute('name')==='cover');if(m)cv=items[m.getAttribute('content')]}
   if(!cv)cv=vals.find(i=>i.type.startsWith('image/')&&/cover|couv/i.test(i.href));
   let cover=null;if(cv&&zf(zip,cv.href))cover=new Blob([await zf(zip,cv.href).async('arraybuffer')],{type:cv.type||'image/jpeg'});
-  return {id:file.name+'|'+file.size,title,author:dc('creator'),series,idx:Number.isFinite(idx)?idx:null,cover,spine,pos:null,progress:0,last:0,added:Date.now()};
+  const pages=await countPages(zip,spine);
+  return {pages,id:file.name+'|'+file.size,title,author:dc('creator'),series,idx:Number.isFinite(idx)?idx:null,cover,spine,pos:null,progress:0,last:0,added:Date.now()};
 }
 
+async function countPages(zip,spine){let n=0;for(const p of spine){const f=zf(zip,p);if(f)n+=(await f.async('text')).replace(/<head[\s\S]*?<\/head>/i,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').length}return Math.max(1,Math.round(n/1500))}
+async function fillPages(){let ch=false;for(const b of books.filter(b=>!b.pages)){try{const f=await getFile(b.id);if(!f)continue;b.pages=await countPages(await JSZip.loadAsync(f),b.spine);await putBook(b);ch=true}catch(e){}}if(ch)render()}
 $('#file').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';let ok=0,inS=0,bad=[];
   for(const [n,f] of fs.entries()){say(`Import ${n+1} / ${fs.length} : ${f.name}`);
@@ -193,10 +207,13 @@ $('#file').addEventListener('change',async e=>{
 
 /* ---------- bibliothèque ---------- */
 const hue=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
-function coverHTML(b,cls='cv'){
-  if(b.cover){if(!covers.has(b.id))covers.set(b.id,URL.createObjectURL(b.cover));return `<img class="${cls}" src="${covers.get(b.id)}" alt="">`}
-  const h=hue(b.title);return `<div class="${cls} gen" style="background:linear-gradient(160deg,hsl(${h} 45% 34%),hsl(${(h+40)%360} 50% 18%))"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`;
+function coverHTML(b,flat){
+  let c;if(b.cover){if(!covers.has(b.id))covers.set(b.id,URL.createObjectURL(b.cover));c=`<img class="cv" src="${covers.get(b.id)}" alt="">`}
+  else{const h=hue(b.title);c=`<div class="cv gen" style="background:linear-gradient(160deg,hsl(${h} 45% 34%),hsl(${(h+40)%360} 50% 18%))"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`}
+  if(flat)return c;const k=b.pages?Math.min(16,Math.max(3,2+b.pages/45)):5;
+  return `<span class="b3" style="--k:${k.toFixed(1)}">${c}</span>`;
 }
+const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
 const pct=b=>Math.round((b.progress||0)*100);
 const bar=b=>b.progress>0?`<div class="bar"><i style="width:${pct(b)}%"></i></div>`:'';
 const byIdx=(a,b)=>(a.idx??999)-(b.idx??999)||a.title.localeCompare(b.title,'fr');
@@ -219,21 +236,31 @@ function sagaCard(k,name,list){
   const sub=reading?`Tome ${reading.idx??'?'} en cours`:list.every(b=>b.progress>=.995)?'Saga terminée':`${list.length} tome${list.length>1?'s':''}`;
   return `<button class="item" data-saga="${esc(k)}"><div class="stack">${[c,...rest].map(b=>coverHTML(b)).join('')}<span class="cnt">${list.length}</span></div><div class="nm">${esc(name)}</div><div class="sub">${esc(sub)}</div></button>`;
 }
-function bookCard(b){return `<button class="item" data-open="${esc(b.id)}"><div class="stack">${coverHTML(b)}</div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}</div>${bar(b)}</button><button class="edit" data-edit="${esc(b.id)}">Modifier</button>`}
+function bookCard(b){return `<div><button class="item" data-open="${esc(b.id)}"><div class="stack">${coverHTML(b)}</div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}${b.pages?' · '+pagesTxt(b):''}</div>${bar(b)}</button><button class="edit" data-edit="${esc(b.id)}">Modifier</button></div>`}
 
 function openSaga(k){
   const g=sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
-  $('#saga').innerHTML=`<div class="hd"><div><h2>${esc(name)}</h2><div class="au">${esc([...new Set(list.map(b=>b.author).filter(Boolean))].join(', '))}</div></div><button data-close="#sagaV">Fermer</button></div><div class="tomes">${list.map(b=>`<div><button class="item" data-open="${esc(b.id)}">${coverHTML(b)}</button><div class="tn">${b.idx!=null?'Tome '+b.idx:'Tome ?'}</div><div class="nm" style="margin-top:2px">${esc(b.title)}</div>${bar(b)}<button class="edit" data-edit="${esc(b.id)}">Modifier</button></div>`).join('')}</div>`;
+  $('#saga').innerHTML=`<div class="hd"><div><h2>${esc(name)}</h2><div class="au">${esc([...new Set(list.map(b=>b.author).filter(Boolean))].join(', '))}</div></div><button data-close="#sagaV">Fermer</button></div><div class="tomes">${list.map(b=>`<div><button class="item" data-open="${esc(b.id)}">${coverHTML(b)}</button><div class="tn">${b.idx!=null?'Tome '+b.idx:'Tome ?'}</div><div class="nm" style="margin-top:2px">${esc(b.title)}</div><div class="sub">${pagesTxt(b)}</div>${bar(b)}<button class="edit" data-edit="${esc(b.id)}">Modifier</button></div>`).join('')}</div>`;
   $('#sagaV').hidden=false;$('#sagaV').dataset.name=k;
 }
 function openEdit(id){
   const b=books.find(x=>x.id===id);if(!b)return;
-  $('#edit').innerHTML=`<h2>Ranger ce livre</h2><div class="nm" style="margin:0 0 6px">${esc(b.title)}</div><div class="cvrow">${coverHTML(b)}<label class="btn" style="border:1px solid var(--line);background:var(--bg2)">Changer la couverture<input id="ec" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label></div><label for="es">Saga</label><input id="es" list="sl" value="${esc(b.series)}" placeholder="Laisser vide : livre seul"><datalist id="sl">${[...sagas().values()].map(v=>v.name).map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label for="ei">Numéro du tome</label><input id="ei" inputmode="decimal" value="${b.idx??''}"><p class="hint">Les tomes se rangent dans l'ordre de ce numéro.</p><div class="row"><button type="button" class="del" data-del="${esc(b.id)}">Retirer de la bibliothèque</button><button type="button" data-close="#editV">Annuler</button><button class="btn primary">Enregistrer</button></div>`;
+  const sameAu=x=>x.id!==b.id&&(!b.author||!x.author||key(x.author)===key(b.author));
+  const others=books.filter(sameAu).sort((a,c)=>a.title.localeCompare(c.title,'fr'));
+  $('#edit').innerHTML=`<div class="eh"><label class="pick" title="Changer la couverture">${coverHTML(b,true)}<span>Changer</span><input id="ec" type="file" accept="image/*"></label><div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}${b.pages?' · '+pagesTxt(b):''}</div></div></div>
+  <div class="st"><div><label class="l" for="es">Saga</label><input id="es" list="sl" value="${esc(b.series)}" placeholder="Aucune" autocomplete="off"></div><div><label class="l" for="ei">Tome</label><input id="ei" inputmode="decimal" value="${b.idx??''}"></div></div>
+  <datalist id="sl">${[...sagas().values()].map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
+  ${others.length?`<div class="also"><p>Ranger aussi dans cette saga${b.author?' (même auteur)':''} :</p>${others.map(x=>`<label class="ar"><input type="checkbox" data-also="${esc(x.id)}" ${b.series&&x.series&&key(x.series)===key(b.series)?'checked':''}><span>${esc(x.title)}</span><input class="n" inputmode="decimal" placeholder="Tome" aria-label="Tome" data-idx="${esc(x.id)}" value="${x.idx??''}"></label>`).join('')}</div>`:''}
+  <div class="row"><button type="button" class="del" data-del="${esc(b.id)}">Retirer</button><button type="button" data-close="#editV">Annuler</button><button class="btn primary">Enregistrer</button></div>`;
   $('#edit').dataset.id=id;$('#editV').hidden=false;
-  $('#ec').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;b.cover=f.slice(0,f.size,f.type||'image/jpeg');if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}await putBook(b);$('.cvrow .cv').outerHTML=coverHTML(b);refresh()});
+  $('#es').addEventListener('input',()=>{const k=key($('#es').value);for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);cb.checked=!!(k&&x?.series&&key(x.series)===k)}});
+  $('#ec').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;b.cover=f.slice(0,f.size,f.type||'image/jpeg');if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}await putBook(b);$('.pick .cv').outerHTML=coverHTML(b,true);render()});
 }
 $('#edit').addEventListener('submit',async e=>{e.preventDefault();const b=books.find(x=>x.id===e.target.dataset.id);if(!b)return;
-  b.series=$('#es').value.trim();const n=parseFloat($('#ei').value.replace(',','.'));b.idx=Number.isFinite(n)?n:null;await putBook(b);closeV('#editV');refresh()});
+  const num=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:null};
+  b.series=$('#es').value.trim();b.idx=num($('#ei').value);await putBook(b);
+  for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);if(!x)continue;const ni=num($('#edit').querySelector(`[data-idx="${CSS.escape(x.id)}"]`).value);
+    if(cb.checked&&b.series){x.series=b.series;x.idx=ni}else if(!cb.checked&&x.series&&b.series&&key(x.series)===key(b.series)){x.series=''}await putBook(x)}closeV('#editV');refresh()});
 function closeV(s){$(s).hidden=true}
 function refresh(){render();if(!$('#sagaV').hidden){const s=books.find(b=>b.id===$('#edit').dataset.id)?.series;openSaga(s?key(s):$('#sagaV').dataset.name)}}
 
@@ -331,7 +358,7 @@ const ro=new ResizeObserver(()=>{if(R)layout(keep())});ro.observe(page);
   db=await openDB();
   const all=await req('books','readonly',s=>s.getAll());books=all||[];
   if(!db)say("Ce navigateur bloque le stockage : les livres importés seront oubliés à la fermeture.");
-  render();
+  render();if(window.JSZip)fillPages();
 })();
 }
 </script>
