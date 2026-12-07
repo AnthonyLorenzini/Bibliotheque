@@ -330,6 +330,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 #rset{position:absolute;top:62px;right:10px;z-index:8;width:min(370px,calc(100% - 20px));max-height:calc(100% - 80px);overflow:auto;background:var(--paper);color:var(--rink);border:1px solid var(--rline);border-radius:16px;box-shadow:0 20px 44px -14px rgb(0 0 0/.45);padding:14px 14px 16px;animation:up .18s}
 #rset[hidden]{display:none}
 .rs-l{font-size:13px;font-weight:600;opacity:.65;margin:14px 0 6px}
+.rs-note{font-size:12.5px;line-height:1.4;opacity:.7;margin:16px 0 8px;border-top:1px solid var(--rline);padding-top:12px}#rset .seg2 button{font-size:13.5px}
 .rs-sz{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rs-sz div{display:flex;align-items:center;gap:6px}
 #fsv{min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
@@ -379,6 +380,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
     <p class="rs-l">Interligne</p><div class="seg3"><button data-lh="s">Serré</button><button data-lh="n">Normal</button><button data-lh="l">Aéré</button></div>
     <p class="rs-l">Marges</p><div class="seg3"><button data-mg="s">Étroites</button><button data-mg="n">Normales</button><button data-mg="l">Larges</button></div>
     <p class="rs-l">Tourner les pages</p><div class="seg2"><button data-fx="curl">Page qui tourne</button><button data-fx="none">Sans effet</button></div>
+    <p class="rs-note" id="rsNote"></p><div class="seg2"><button id="rsAll">Pour tous les livres</button><button id="rsDef">Réglages par défaut</button></div>
   </div>
   <div id="rnavV" hidden><nav id="rnav" aria-label="Sommaire et marque-pages"><div class="nh"><div class="tabs" role="tablist"><button role="tab" data-tab="toc">Sommaire</button><button role="tab" data-tab="marks">Marque-pages</button></div><button class="x" data-navclose aria-label="Fermer">×</button></div><ul id="rlist"></ul></nav></div>
   <div id="rfoot"></div>
@@ -968,6 +970,13 @@ function applyBM(){const m=$('#rmark');if(!m)return;m.className='bm-'+bmStyle;m.
 const page=$('#page'),root=page.attachShadow({mode:'open'});
 let R=null,fs=+ls.get('fs',19),saveT=0,fontId=ls.get('font','orig'),fxMode=ls.get('fx','curl'),stage,pw,ush,fsc,F=null;
 let theme=ls.get('theme',ls.get('night','0')==='1'?'night':'day'),lhId=ls.get('lh','n'),mgId=ls.get('mg','n'),cps=+ls.get('cps',0)||0;
+/* taille, police, interligne et marges sont propres à chaque livre (b.rs) ; un livre jamais réglé prend les réglages par défaut.
+   Thème et effet de page restent communs. */
+const TYPO=()=>({fs:+ls.get('fs',19)||19,font:ls.get('font','orig'),lh:ls.get('lh','n'),mg:ls.get('mg','n')});
+const curTypo=()=>({fs,font:fontId,lh:lhId,mg:mgId});
+function useTypo(t){fs=t.fs;fontId=t.font;lhId=t.lh;mgId=t.mg}
+let rsT=0;function saveTypo(){if(!R)return;R.b.rs=curTypo();clearTimeout(rsT);rsT=setTimeout(()=>putBook(R.b),400);noteTypo()}
+function noteTypo(){const n=$('#rsNote');if(n&&R)n.textContent=R.b.rs?'Ces réglages ne concernent que ce livre.':'Ce livre utilise les réglages par défaut. Si tu les changes, ils ne s’appliqueront qu’à ce livre.'}
 const LH={s:1.42,n:1.62,l:1.88},MG={s:.5,n:1,l:1.65},PAPER={day:'#fbf8f2',sepia:'#f4e8cf',night:'#121015'};
 const FONTS=[['orig','Du livre','Literata,Georgia,serif'],['literata','Literata','Literata,Georgia,serif'],['garamond','Garamond','"EB Garamond",Garamond,Georgia,serif'],['classique','Classique','"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif'],['lisible','Très lisible','"Atkinson Hyperlegible",Verdana,sans-serif'],['moderne','Moderne','Figtree,system-ui,sans-serif']];
 const fontFam=()=>(FONTS.find(f=>f[0]===fontId)||FONTS[0])[2];
@@ -999,6 +1008,7 @@ async function openBook(b){
   root.innerHTML=`<style>${RCSS}</style><x-st><x-w class="pw"><x-lay class="paper"><i></i></x-lay></x-w><x-sh class="ush"><i></i></x-sh><x-sh class="fsc"><i></i></x-sh></x-st>`;
   stage=root.querySelector('x-st');pw=root.querySelector('.pw');ush=root.querySelector('.ush');fsc=root.querySelector('.fsc');
   $('#rtitle').textContent=b.title;$('#reader').hidden=false;$('#reader').classList.remove('calm');$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow='hidden';
+  useTypo({...TYPO(),...(b.rs||{})});
   try{R.toc=await readToc()}catch(e){R.toc=[]}
   await loadFont();
   await chapter(b.pos?.i||0,b.pos?.f||0);countSoon();
@@ -1207,18 +1217,21 @@ async function closeReader(){if(!R)return;if(F)endFlip(F,F.goal);clearTimeout(sa
 $('#rback').addEventListener('click',closeReader);
 
 /* réglages : taille, police, effet */
-function paintSet(){$('#fsv').textContent=fs;
+function paintSet(){$('#fsv').textContent=fs;noteTypo();
   $('#fonts').innerHTML=FONTS.map(([id,name,fam])=>`<button data-font="${id}" aria-pressed="${id===fontId}" style="font-family:${esc(fam)}"><b>Aa</b><span>${name}</span></button>`).join('');
   const cur={fx:fxMode,theme,lh:lhId,mg:mgId};for(const b of $('#rset').querySelectorAll('[data-fx],[data-theme],[data-lh],[data-mg]')){const k=Object.keys(b.dataset)[0];b.setAttribute('aria-pressed',b.dataset[k]===cur[k])}}
 function closeSet(){$('#rset').hidden=true;$('#aaB').setAttribute('aria-expanded','false')}
+$('#rsAll').addEventListener('click',async()=>{const t=curTypo();ls.set('fs',t.fs);ls.set('font',t.font);ls.set('lh',t.lh);ls.set('mg',t.mg);
+  for(const b of books)if(b.rs){delete b.rs;if(b!==R?.b)await putBook(b)}if(R){delete R.b.rs;await putBook(R.b)}noteTypo();$('#rsNote').textContent='Ces réglages sont maintenant ceux de tous les livres.'});
+$('#rsDef').addEventListener('click',async()=>{if(!R)return;delete R.b.rs;await putBook(R.b);useTypo(TYPO());paintSet();const k=keep();await loadFont();layout(k)});
 $('#aaB').addEventListener('click',()=>{const open=$('#rset').hidden;if(open){paintSet();$('#rset').hidden=false;$('#aaB').setAttribute('aria-expanded','true')}else closeSet()});
-$('#fsm').addEventListener('click',()=>{fs=Math.max(14,fs-1);ls.set('fs',fs);$('#fsv').textContent=fs;layout(keep())});
-$('#fsp').addEventListener('click',()=>{fs=Math.min(30,fs+1);ls.set('fs',fs);$('#fsv').textContent=fs;layout(keep())});
+$('#fsm').addEventListener('click',()=>{fs=Math.max(14,fs-1);saveTypo();$('#fsv').textContent=fs;layout(keep())});
+$('#fsp').addEventListener('click',()=>{fs=Math.min(30,fs+1);saveTypo();$('#fsv').textContent=fs;layout(keep())});
 $('#rset').addEventListener('click',async e=>{const fb=e.target.closest('[data-font]'),xb=e.target.closest('[data-fx]');
-  if(fb){fontId=fb.dataset.font;ls.set('font',fontId);paintSet();const k=keep();await loadFont();layout(k)}
+  if(fb){fontId=fb.dataset.font;saveTypo();paintSet();const k=keep();await loadFont();layout(k)}
   if(xb){fxMode=xb.dataset.fx;ls.set('fx',fxMode);paintSet()}
   const tb=e.target.closest('[data-theme]');if(tb){theme=tb.dataset.theme;ls.set('theme',theme);applyTheme();paintSet()}
-  const lb=e.target.closest('[data-lh],[data-mg]');if(lb){if(lb.dataset.lh){lhId=lb.dataset.lh;ls.set('lh',lhId)}else{mgId=lb.dataset.mg;ls.set('mg',mgId)}paintSet();layout(keep())}});
+  const lb=e.target.closest('[data-lh],[data-mg]');if(lb){if(lb.dataset.lh){lhId=lb.dataset.lh}else{mgId=lb.dataset.mg}saveTypo();paintSet();layout(keep())}});
 /* sommaire et marque-pages */
 async function readToc(){
   const zip=R.zip,opfPath=xml(await zip.file('META-INF/container.xml').async('text')).getElementsByTagName('rootfile')[0].getAttribute('full-path');
@@ -1313,7 +1326,7 @@ async function exportAll(){
       if(f){m.file=`livres/${j}.epub`;z.file(m.file,f)}
       if(b.customCover&&b.cover instanceof Blob){m.coverFile=`couvertures/${j}`;m.coverType=b.cover.type;z.file(m.coverFile,await b.cover.arrayBuffer())}
       meta.push(m)}
-    z.file('bibliotheque.json',JSON.stringify({v:1,date:Date.now(),books:meta,order:getOrder(),settings:{fs,font:fontId,fx:fxMode,theme,lh:lhId,mg:mgId,cps,decor:getDecor(),bm:bmStyle,bsz,esp,tom,brk:[...getBrk()],place:getPlace(),nrows:nRows,vz}}));
+    z.file('bibliotheque.json',JSON.stringify({v:1,date:Date.now(),books:meta,order:getOrder(),settings:{...(({fs,font,lh,mg})=>({fs,font,lh,mg}))(TYPO()),fx:fxMode,theme,cps,decor:getDecor(),bm:bmStyle,bsz,esp,tom,brk:[...getBrk()],place:getPlace(),nrows:nRows,vz}}));
     const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>bakSay(`Création du fichier… ${Math.round(m.percent)} %`));
     const d=new Date(),name=`Bibliotheque ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.zip`;
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000);
@@ -1341,6 +1354,10 @@ async function importBak(file){
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
   const all=await req('books','readonly',s=>s.getAll());books=(all||[]).map(fromRec);
+  /* passage aux réglages par livre : le dernier livre lu garde les réglages actuels, les autres reviennent aux réglages standard */
+  if(!ls.get('typo1',null)){ls.set('typo1','1');const t=TYPO(),std={fs:19,font:'orig',lh:'n',mg:'n'};
+    if(JSON.stringify(t)!==JSON.stringify(std)){const last=[...books].filter(b=>b.last).sort((a,b)=>b.last-a.last)[0];if(last&&!last.rs){last.rs=t;await putBook(last)}
+      ls.set('fs',19);ls.set('font','orig');ls.set('lh','n');ls.set('mg','n');useTypo(std)}}
   if(!db)say("Ce navigateur bloque le stockage : les livres importés seront oubliés à la fermeture.");
   render();await repairCovers();fillPages();
 })();
