@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothèque">
-<meta name="theme-color" content="#16131b">
+<meta name="theme-color" content="#e4ddd4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
    PICTURE: les étagères en bois elles-mêmes, livres en 3D (tranche, pages, ombre), lumière tombant d'en haut
    COLOUR and TYPE: mur sombre et noyer la nuit, mur clair et chêne le jour, accent framboise ; Fraunces + Figtree, lecteur en Literata
    LAYOUT: reprise de lecture en haut, puis le meuble à étagères pleine largeur ; saga en panneau, lecteur plein écran */
-:root{color-scheme:light dark;--bg:light-dark(#e4ddd4,#17130f);--bg2:light-dark(#d6cec3,#241d17);--ink:light-dark(#241c15,#f1e9df);--mute:light-dark(#6d6155,#b3a596);--acc:light-dark(#b8325a,#ff7097);--line:light-dark(#c7bcae,#3a2f26);
+:root{color-scheme:light;--bg:light-dark(#e4ddd4,#17130f);--bg2:light-dark(#d6cec3,#241d17);--ink:light-dark(#241c15,#f1e9df);--mute:light-dark(#6d6155,#b3a596);--acc:light-dark(#b8325a,#ff7097);--line:light-dark(#c7bcae,#3a2f26);
 --wall:light-dark(#d9d1c6,#1d1712);--back:light-dark(#c9bfb2,#130f0b);--wL:light-dark(#d9b384,#86603d);--w:light-dark(#b98a59,#5d3d23);--wD:light-dark(#8c6239,#3a2414);--tag:light-dark(#f3ead9,#e9dcc4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -232,7 +232,7 @@ const thick=b=>Math.min(.32,Math.max(.08,.05+(b.pages||300)/3000));
 const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
-  return `<span class="pv${o.back?' back':''}" style="${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3" style="--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="shd"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span><span class="f fr">${coverHTML(b)}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}" style="${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3" style="--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="shd"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span><span class="f fr">${coverHTML(b)}</span></span></span>`;
 }
 const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
 const pct=b=>Math.round((b.progress||0)*100);
@@ -245,33 +245,34 @@ const current=list=>list.find(b=>b.progress>0&&b.progress<.995)||list.find(b=>!(
 
 let arrange=false;
 function bwFor(W){return W>1050?150:W>760?132:W>480?108:92}
+const innerW=(W,bw)=>(W-2*Math.max(window.innerWidth*.04,10)-2*Math.min(18,Math.max(10,window.innerWidth*.016)))*.94-bw*.25;
 function shelves(items,W,bw,opt={}){
-  const gap=bw*.3,inner=W*.94-bw*.2;const rows=[];let cur=[],used=0;
+  const gap=bw*.3,inner=innerW(W,bw);const rows=[];let cur=[],used=0;
   for(const it of items){const w=it.w;if(cur.length&&used+gap+w>inner){rows.push(cur);cur=[];used=0}cur.push(it);used+=(cur.length>1?gap:0)+w}
   if(cur.length)rows.push(cur);
   return `<div class="case" style="--bw:${bw}px"><div class="cap"></div>${rows.map(r=>`<div class="shelf"><div class="row">${r.map(it=>it.html).join('')}</div><div class="plank"><div class="tags">${r.map(it=>`<span style="width:${it.w}px">${it.tag||''}</span>`).join('')}</div></div></div>`).join('')}</div>`;
 }
 function soloItem(b,i,bw,opt={}){
   const back=i%2===1;
-  return {w:bw,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${bw}px" aria-label="${esc(b.title)}">${book3d(b,{ry:24+jit(b.id,4),dim:back?.16:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
+  return {w:bw,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${bw}px" aria-label="${esc(b.title)}">${book3d(b,{ry:-20+jit(b.id,4),dim:back?.16:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
 }
 function sagaItem(k,name,list,i,bw,maxW){
-  /* quinconce : tomes impairs devant, tomes pairs en retrait et un peu plus haut ; l'écart laisse voir ~75 % de chaque couverture */
-  const n=list.length,step=n>1?Math.max(bw*.5,Math.min(bw*.86,(maxW-bw)/(n-1))):0,w=bw+(n-1)*step,reading=list.find(b=>b.progress>0&&b.progress<.995);
-  const books3=list.map((b,j)=>book3d(b,{x:j*step,zi:j%2?1:2,back:j%2===1,ry:23+jit(b.id,3),dim:j%2?.16:0})).join('');
+  /* en escalier comme l'aperçu : tome 1 devant, chaque tome suivant un cran derrière, décalé à droite, un peu plus sombre */
+  const n=list.length,step=n>1?Math.max(bw*.35,Math.min(bw*.64,(maxW-bw)/(n-1))):0,w=bw+(n-1)*step,reading=list.find(b=>b.progress>0&&b.progress<.995);
+  const books3=list.map((b,j)=>book3d(b,{x:j*step,zi:n-j,depth:j,ry:-20+jit(b.id,3),dim:Math.min(.3,j*.1)})).join('');
   const prog=reading?`<i style="width:${Math.round(list.reduce((s,b)=>s+(b.progress||0),0)/list.length*100)}%"></i>`:'';
   return {w,html:`<button class="slot" data-saga="${esc(k)}" style="width:${w.toFixed(1)}px" aria-label="Saga ${esc(name)}">${books3}</button>`,tag:`<span class="tag">${esc(name)} · ${list.length}${prog}</span>`};
 }
 function render(){
   const hero=$('#hero'),recent=[...books].filter(b=>b.last).sort((a,b)=>b.last-a.last)[0],W=$('#shelf').clientWidth||window.innerWidth;
-  if(recent){const hb=W>600?170:104;hero.hidden=false;hero.innerHTML=`<button class="slot" data-open="${esc(recent.id)}" style="--bw:${hb}px;width:${hb}px;height:auto"><div class="stage">${book3d(recent,{ry:20})}</div></button><div><div class="k">Reprendre la lecture</div><h2>${esc(recent.title)}</h2><p class="au">${esc(recent.author)}${recent.series?` · ${esc(recent.series)}${recent.idx!=null?', tome '+recent.idx:''}`:''}</p>${bar(recent)}<p class="pc">${pct(recent)} % lu</p><button class="btn primary" data-open="${esc(recent.id)}">Continuer</button></div>`;
+  if(recent){const hb=W>600?170:104;hero.hidden=false;hero.innerHTML=`<button class="slot" data-open="${esc(recent.id)}" style="--bw:${hb}px;width:${hb}px;height:auto"><div class="stage">${book3d(recent,{ry:-22})}</div></button><div><div class="k">Reprendre la lecture</div><h2>${esc(recent.title)}</h2><p class="au">${esc(recent.author)}${recent.series?` · ${esc(recent.series)}${recent.idx!=null?', tome '+recent.idx:''}`:''}</p>${bar(recent)}<p class="pc">${pct(recent)} % lu</p><button class="btn primary" data-open="${esc(recent.id)}">Continuer</button></div>`;
     hero.querySelector('.pv').style.position='relative'}
   else hero.hidden=true;
   const sh=$('#shelf'),bw=bwFor(W);
   if(!books.length){sh.innerHTML=shelves([{w:bw,html:''}],W,bw)+'';sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
   const S=sagas(),solo=books.filter(b=>!b.series);
   const list=[...[...S].map(([k,v])=>({k:v.name,saga:[k,v]})),...solo.map(b=>({k:b.title,b}))].sort((a,b)=>a.k.localeCompare(b.k,'fr'));
-  const items=list.map((x,i)=>x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,bw,W*.94-bw*.2):soloItem(x.b,i,bw));
+  const items=list.map((x,i)=>x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,bw,innerW(W,bw)):soloItem(x.b,i,bw));
   sh.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — touche un livre pour le ranger ou changer sa couverture':''}</p>`+shelves(items,W,bw);
 }
 function openSaga(k){
