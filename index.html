@@ -1182,7 +1182,9 @@ async function importBak(file){
   if(!window.JSZip){say("L'outil de lecture EPUB n'a pas pu se charger : recharge la page.");}
   db=await openDB();
   try{navigator.storage?.persist?.()}catch(e){}
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
   const all=await req('books','readonly',s=>s.getAll());books=(all||[]).map(fromRec);
   if(!db)say("Ce navigateur bloque le stockage : les livres importés seront oubliés à la fermeture.");
   render();await repairCovers();fillPages();
