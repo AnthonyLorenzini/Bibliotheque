@@ -1,7 +1,7 @@
 /* Bibliothèque hors connexion : la page et ses outils restent sur l'iPad.
    La page est cherchée d'abord sur le réseau (pour recevoir les mises à jour), sinon dans le cache. */
-const V='biblio-v2';
-const CORE=['./','./index.html','./jszip.min.js','./manifest.json','./apple-touch-icon.png','./icon-512.png'];
+const V='biblio-v3';
+const CORE=['./','./index.html','./jszip.min.js','./manifest.json','./apple-touch-icon.png','./icon-512.png','./oak-plank.jpg','./oak-board.jpg','./oak-top.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
