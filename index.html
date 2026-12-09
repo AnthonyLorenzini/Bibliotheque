@@ -43,7 +43,8 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .rtb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mute);padding:4px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rtb svg{width:14px;height:14px}.rtb:focus-visible{outline:2px solid var(--acc)}
 .rtt{font-size:15px;color:var(--mute);margin:4px 0 12px}.rtt b{font-size:30px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:6px}
-.rts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.rts div{background:var(--bg2);border-radius:12px;padding:9px 10px}.rts b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.rts span{font-size:12px;color:var(--mute)}
+.rts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.rts div{background:var(--bg2);border-radius:12px;padding:9px 10px}.rts b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.rts em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--ink);opacity:.75;font-variant-numeric:tabular-nums;margin-top:1px}
+.rtt .rtp{font-size:22px;margin:0 4px 0 2px}.rtm{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.rtm button{all:unset;cursor:pointer;font-size:12.5px;padding:4px 10px;color:var(--mute)}.rtm [aria-pressed=true]{background:var(--ink);color:var(--bg)}.rts span{font-size:12px;color:var(--mute)}
 .rtc{display:flex;align-items:flex-end;gap:4px;height:150px;margin:6px 0 2px;padding:0 2px}
 .rtd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .rtd i{display:block;width:100%;max-width:22px;border-radius:5px 5px 2px 2px;background:linear-gradient(#d7b878,#9c7834);min-height:2px}
@@ -1084,8 +1085,14 @@ async function chapter(i,frac){
 function layout(frac=0){
   if(!R||!R.S)return;if(F)endFlip(F,F.goal);setVars();for(const w of R.S.L)w.querySelector('.bk').style.transform='';measure(R.S);show(Math.round(frac*(R.S.n-1)));countSoon();
 }
+/* pages lues : quand on passe à la page suivante après au moins 4 s sur la page (ou la double page) qu'on quitte,
+   elle compte ; feuilleter vite, revenir en arrière ou sauter ailleurs ne compte pas */
+function pageCredit(S,p){const c=R.cur,now=Date.now();
+  if(c&&now-c.t>=4000&&!document.hidden&&((S.i===c.i&&p===c.p+1)||(S.i===c.i+1&&p===0&&c.p===c.n-1))){
+    const o=getRT(),k=dayKey(now),id=R.b.id;o.pd[k]=(o.pd[k]||0)+c.np;o.pb[id]=(o.pb[id]||0)+c.np;const day=o.dbp[k]||(o.dbp[k]={});day[id]=(day[id]||0)+c.np;ls.set('rtime',JSON.stringify(o));paintRT()}
+  R.cur={i:S.i,p,n:S.n,t:now,np:Math.max(1,Math.min(S.cols,R.two?2*p+2:p+1)-(R.two?2*p:p))}}
 function show(p){
-  const S=R.S;S.p=Math.max(0,Math.min(S.n-1,p));R.i=S.i;R.p=S.p;R.n=S.n;setPos(S.L[0],S.p);
+  const S=R.S;p=Math.max(0,Math.min(S.n-1,p));if(!R.cur||R.cur.i!==S.i||R.cur.p!==p)pageCredit(S,p);S.p=p;R.i=S.i;R.p=S.p;R.n=S.n;setPos(S.L[0],S.p);
   const L=R.b.spine.length,pi=pageInfo(),prog=pi?pi.z/pi.total:(R.i+(R.p+1)/R.n)/L;
   /* pages réellement à lire (une double page = 2 pages) */
   const seen=Math.min(S.cols,R.two?2*S.p+2:S.p+1),leftCh=S.cols-seen;
@@ -1242,41 +1249,47 @@ document.addEventListener('keydown',e=>{if($('#reader').hidden){if(e.key==='Esca
    sauf si plus de 6 minutes se sont écoulées entre les deux (pause, écran posé). Rien ne compte quand l'app est en arrière-plan. ---------- */
 const RT_IDLE=6*60e3;let rtLast=0;
 const dayKey=(t=Date.now())=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const getRT=()=>{try{const o=JSON.parse(ls.get('rtime','null'));if(o&&o.d)return {d:o.d||{},b:o.b||{},db:o.db||{}}}catch(e){}return {d:{},b:{},db:{}}};
+const getRT=()=>{let o=null;try{o=JSON.parse(ls.get('rtime','null'))}catch(e){}o=o&&o.d?o:{};for(const k of ['d','b','db','pd','pb','dbp'])o[k]=o[k]||{};return o};
 function rtCredit(){const now=Date.now();if(!R||document.hidden){rtLast=0;return}if(!rtLast){rtLast=now;return}
   const gap=now-rtLast;rtLast=now;if(gap<=0||gap>RT_IDLE)return;
   const sec=gap/1000,k=dayKey(now),o=getRT(),id=R.b.id;o.d[k]=(o.d[k]||0)+sec;o.b[id]=(o.b[id]||0)+sec;const day=o.db[k]||(o.db[k]={});day[id]=(day[id]||0)+sec;
-  const old=dayKey(Date.now()-62*864e5);for(const x in o.db)if(x<old)delete o.db[x];
+  const old=dayKey(Date.now()-62*864e5);for(const x in o.db)if(x<old)delete o.db[x];for(const x in o.dbp)if(x<old)delete o.dbp[x];
   ls.set('rtime',JSON.stringify(o));paintRT()}
 for(const ev of ['pointerdown','keydown','wheel'])$('#reader').addEventListener(ev,()=>rtCredit(),{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){rtCredit();rtLast=0}else if(R)rtLast=Date.now()});
 window.addEventListener('pagehide',()=>{rtCredit();rtLast=0});
 const fmtT=s=>{const m=Math.round(s/60);if(s>0&&m<1)return '< 1 min';if(m<60)return m+' min';return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
 const CLOCK='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 6v3.2l2 1.3M6.4 1.8h3.2M8 1.8v1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
-function paintRT(){const t=getRT().d[dayKey()]||0;$('#rtB').innerHTML=`${CLOCK}${fmtT(t)}`;$('#rtB').title='Temps de lecture aujourd’hui';if(!$('#rtV').hidden)openRT()}
-function openRT(){const o=getRT(),now=new Date(),today=dayKey(),T=k=>o.d[k]||0,ago=n=>dayKey(Date.now()-n*864e5);
-  const wd=(now.getDay()+6)%7;let week=0;for(let i=0;i<=wd;i++)week+=T(ago(i));
-  const mp=today.slice(0,7);let month=0;for(const k in o.d)if(k.startsWith(mp))month+=o.d[k];
+const fmtP=n=>{n=Math.round(n||0);return `${n} page${n>1?'s':''}`};
+function paintRT(){const o=getRT(),t=o.d[dayKey()]||0,pg=o.pd[dayKey()]||0;$('#rtB').innerHTML=`${CLOCK}${fmtT(t)||'0 min'} · ${fmtP(pg)}`;$('#rtB').title='Temps de lecture aujourd’hui';if(!$('#rtV').hidden)openRT()}
+let rtMode='t';
+function openRT(){const o=getRT(),now=new Date(),today=dayKey(),T=k=>o.d[k]||0,P=k=>o.pd[k]||0,ago=n=>dayKey(Date.now()-n*864e5);
+  const wd=(now.getDay()+6)%7;let week=0,weekP=0;for(let i=0;i<=wd;i++){week+=T(ago(i));weekP+=P(ago(i))}
+  const mp=today.slice(0,7);let month=0,monthP=0;for(const k in o.d)if(k.startsWith(mp))month+=o.d[k];for(const k in o.pd)if(k.startsWith(mp))monthP+=o.pd[k];
   let streak=0;for(let i=T(today)>=60?0:1;i<4000&&T(ago(i))>=60;i++)streak++;
   let best=0,bestK='';for(const k in o.d)if(o.d[k]>best){best=o.d[k];bestK=k}
-  let s30=0;for(let i=0;i<30;i++)s30+=T(ago(i));
-  const L='DLMMJVS',days=[...Array(14)].map((_,i)=>{const k=ago(13-i),d=new Date(Date.now()-(13-i)*864e5);return {k,s:T(k),l:L[d.getDay()]+'\u00a0'+d.getDate()}}),mx=Math.max(1800,...days.map(d=>d.s));
+  let s30=0,p30=0;for(let i=0;i<30;i++){s30+=T(ago(i));p30+=P(ago(i))}
+  const totT=Object.values(o.d).reduce((a,v)=>a+v,0),totP=Object.values(o.pd).reduce((a,v)=>a+v,0);
+  const L='DLMMJVS',pm=rtMode==='p',days=[...Array(14)].map((_,i)=>{const k=ago(13-i),d=new Date(Date.now()-(13-i)*864e5);return {k,s:T(k),n:P(k),v:pm?P(k):T(k)/60,l:L[d.getDay()]+'\u00a0'+d.getDate()}}),mx=Math.max(pm?20:30,...days.map(d=>d.v));
   const title=id=>books.find(b=>b.id===id)?.title;
-  const td=Object.entries(o.db[today]||{}).filter(([id,s])=>s>=30&&title(id)).sort((a,b)=>b[1]-a[1]);
-  const tot=Object.entries(o.b).filter(([id,s])=>s>=60&&title(id)).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const tp=o.dbp[today]||{},tdb=o.db[today]||{},td=[...new Set([...Object.keys(tdb),...Object.keys(tp)])].filter(id=>title(id)&&(tdb[id]>=30||tp[id])).map(id=>[id,tdb[id]||0,tp[id]||0]).sort((a,b)=>b[1]-a[1]);
+  const tot=[...new Set([...Object.keys(o.b),...Object.keys(o.pb)])].filter(id=>title(id)&&((o.b[id]||0)>=60||o.pb[id])).map(id=>[id,o.b[id]||0,o.pb[id]||0]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const both=(t,p)=>`${fmtT(t)||'0 min'} · ${fmtP(p)}`,spd=totT>=600&&totP?Math.round(totP/(totT/3600)):0;
   const bd=k=>new Date(k+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-  $('#rtBox').innerHTML=`<h3 id="rtT">Temps de lecture</h3><p class="rtt"><b>${fmtT(T(today))||'0 min'}</b>aujourd’hui</p>
-    <div class="rts"><div><b>${fmtT(week)||'0 min'}</b><span>cette semaine</span></div><div><b>${fmtT(month)||'0 min'}</b><span>ce mois-ci</span></div><div><b>${fmtT(s30/30)||'0 min'}</b><span>par jour (30 j)</span></div>
-      <div><b>${streak} jour${streak>1?'s':''}</b><span>de suite</span></div><div><b>${best?fmtT(best):'—'}</b><span>record${best?' · '+bd(bestK):''}</span></div><div><b>${fmtT(Object.values(o.d).reduce((a,v)=>a+v,0))||'0 min'}</b><span>au total</span></div></div>
-    <p class="rth">Les 14 derniers jours</p><div class="rtc">${days.map(d=>`<div class="rtd${d.k===today?' td':''}${d.s<60?' z':''}" title="${bd(d.k)} : ${fmtT(d.s)||'0 min'}"><span class="v">${d.s>=60?Math.round(d.s/60):''}</span><i style="height:${Math.max(1.5,d.s/mx*100).toFixed(1)}%"></i><span class="l">${d.l}</span></div>`).join('')}</div>
-    <p class="rtn" style="margin-top:4px">Chiffres en minutes.</p>
-    ${td.length?`<p class="rth">Aujourd’hui</p><ul class="rtl">${td.map(([id,s])=>`<li><span>${esc(title(id))}</span><span>${fmtT(s)}</span></li>`).join('')}</ul>`:''}
-    ${tot.length?`<p class="rth">Les livres où tu as passé le plus de temps</p><ul class="rtl">${tot.map(([id,s])=>`<li><span>${esc(title(id))}</span><span>${fmtT(s)}</span></li>`).join('')}</ul>`:''}
-    <p class="rtn">Le temps compte quand un livre est ouvert et que tu le lis ; il s’arrête quand l’app passe en arrière-plan, ou après 6 minutes sans toucher l’écran.</p>
+  $('#rtBox').innerHTML=`<h3 id="rtT">Temps de lecture</h3><p class="rtt"><b>${fmtT(T(today))||'0 min'}</b>aujourd’hui · <b class="rtp">${Math.round(P(today))}</b>page${P(today)>1?'s':''}</p>
+    <div class="rts"><div><b>${fmtT(week)||'0 min'}</b><em>${fmtP(weekP)}</em><span>cette semaine</span></div><div><b>${fmtT(month)||'0 min'}</b><em>${fmtP(monthP)}</em><span>ce mois-ci</span></div><div><b>${fmtT(s30/30)||'0 min'}</b><em>${fmtP(p30/30)}</em><span>par jour (30 j)</span></div>
+      <div><b>${streak} jour${streak>1?'s':''}</b><span>de suite</span></div><div><b>${best?fmtT(best):'—'}</b><span>record${best?' · '+bd(bestK):''}</span></div><div><b>${fmtT(totT)||'0 min'}</b><em>${fmtP(totP)}${spd?` · ${spd} pages/h`:''}</em><span>au total</span></div></div>
+    <div class="rth" style="display:flex;justify-content:space-between;align-items:center">Les 14 derniers jours<span class="rtm"><button type="button" data-rtm="t" aria-pressed="${!pm}">Temps</button><button type="button" data-rtm="p" aria-pressed="${pm}">Pages</button></span></div>
+    <div class="rtc">${days.map(d=>`<div class="rtd${d.k===today?' td':''}${d.v<1?' z':''}" title="${bd(d.k)} : ${both(d.s,d.n)}"><span class="v">${d.v>=1?Math.round(d.v):''}</span><i style="height:${Math.max(1.5,d.v/mx*100).toFixed(1)}%"></i><span class="l">${d.l}</span></div>`).join('')}</div>
+    <p class="rtn" style="margin-top:4px">${pm?'Nombre de pages lues chaque jour.':'Chiffres en minutes.'}</p>
+    ${td.length?`<p class="rth">Aujourd’hui</p><ul class="rtl">${td.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
+    ${tot.length?`<p class="rth">Les livres où tu as passé le plus de temps</p><ul class="rtl">${tot.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
+    <p class="rtn">Le temps compte quand un livre est ouvert et que tu le lis ; il s’arrête quand l’app passe en arrière-plan, ou après 6 minutes sans toucher l’écran. Une page compte quand tu passes à la suivante après au moins 4 secondes dessus (une double page = 2 pages) ; feuilleter vite ou revenir en arrière ne compte pas. Ce sont les pages telles qu’affichées dans l’app : leur nombre dépend de la taille du texte.</p>
     <div class="row" style="justify-content:flex-end"><button type="button" data-close="#rtV">Fermer</button></div>`;
   $('#rtV').hidden=false}
 $('#rtB').addEventListener('click',openRT);
-async function closeReader(){if(!R)return;rtCredit();rtLast=0;if(F)endFlip(F,F.goal);clearTimeout(saveT);putBook(R.b);const r=$('#reader');
+$('#rtBox').addEventListener('click',e=>{const b=e.target.closest('[data-rtm]');if(b){rtMode=b.dataset.rtm;openRT()}});
+async function closeReader(){if(!R)return;rtCredit();rtLast=0;R.cur=null;if(F)endFlip(F,F.goal);clearTimeout(saveT);putBook(R.b);const r=$('#reader');
   render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{await r.animate([{opacity:1},{opacity:0,transform:'scale(.985)'}],{duration:200,easing:'ease-in'}).finished}catch(e){}
   if(!R)return;dropSet(R.S);R=null;root.innerHTML='';r.hidden=true;$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow=''}
 $('#rback').addEventListener('click',closeReader);
@@ -1405,7 +1418,7 @@ async function importBak(file){
       if(m.file&&z.file(m.file))await putFile(b.id,new Blob([await z.file(m.file).async('arraybuffer')],{type:'application/epub+zip'}));
       books=books.filter(x=>x.id!==b.id).concat(b);await putBook(b)}
     if(Array.isArray(data.order))setOrder(data.order);
-    const st=data.settings||{};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);if(Array.isArray(st.brk))setBrk(new Set(st.brk));if(st.place&&typeof st.place==='object')setPlace(st.place);if(st.rtime&&st.rtime.d){const o=getRT();for(const g of ['d','b']){const src=st.rtime[g]||{};for(const k in src)o[g][k]=Math.max(o[g][k]||0,src[k])}for(const k in st.rtime.db||{})o.db[k]={...(st.rtime.db[k]),...(o.db[k]||{})};ls.set('rtime',JSON.stringify(o));paintRT()}if(st.nrows){nRows=Math.max(1,+st.nrows||1);ls.set('nrows',nRows)}if(st.vz){vz=Math.min(1,Math.max(.35,+st.vz||1));ls.set('vz',vz)}if(st.bsz)bsz=Math.min(1.15,Math.max(.55,+st.bsz||1));ls.set('bsz',bsz);if(ESP[st.esp]){esp=st.esp;ls.set('esp',esp)}if(TOM[st.tom]){tom=st.tom;ls.set('tom',tom)}if(st.bm&&BM[st.bm]){bmStyle=st.bm;ls.set('bm',bmStyle);applyBM()}
+    const st=data.settings||{};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);if(Array.isArray(st.brk))setBrk(new Set(st.brk));if(st.place&&typeof st.place==='object')setPlace(st.place);if(st.rtime&&st.rtime.d){const o=getRT();for(const g of ['d','b','pd','pb']){const src=st.rtime[g]||{};for(const k in src)o[g][k]=Math.max(o[g][k]||0,src[k])}for(const g of ['db','dbp'])for(const k in st.rtime[g]||{})o[g][k]={...(st.rtime[g][k]),...(o[g][k]||{})};ls.set('rtime',JSON.stringify(o));paintRT()}if(st.nrows){nRows=Math.max(1,+st.nrows||1);ls.set('nrows',nRows)}if(st.vz){vz=Math.min(1,Math.max(.35,+st.vz||1));ls.set('vz',vz)}if(st.bsz)bsz=Math.min(1.15,Math.max(.55,+st.bsz||1));ls.set('bsz',bsz);if(ESP[st.esp]){esp=st.esp;ls.set('esp',esp)}if(TOM[st.tom]){tom=st.tom;ls.set('tom',tom)}if(st.bm&&BM[st.bm]){bmStyle=st.bm;ls.set('bm',bmStyle);applyBM()}
     fs=+ls.get('fs',19);fontId=ls.get('font','orig');fxMode=ls.get('fx','curl');theme=ls.get('theme','day');lhId=ls.get('lh','n');mgId=ls.get('mg','n');cps=+ls.get('cps',0)||0;applyTheme();
     render();bakSay(`${n} livre${n>1?'s':''} restauré${n>1?'s':''}.`,true);await repairCovers();
   }catch(e){bakSay('Restauration impossible : '+(e.message||e))}}
