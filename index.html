@@ -343,14 +343,18 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 /* carnet de lecture */
 .car{margin:6px 0 10px}.cbook{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:14px;border-radius:12px;background:linear-gradient(135deg,#6b3b20,#3e1f0e);box-shadow:0 18px 30px -12px rgb(0 0 0/.6),inset 0 0 0 2px rgb(255 210 160/.15);touch-action:pan-y}
 .cbook.one{grid-template-columns:1fr}.cbook.one .cspine{display:none}
-.cpg{position:relative;min-height:440px;padding:26px 26px 46px;background:repeating-linear-gradient(180deg,transparent 0 27px,rgb(90 130 170/.22) 27px 28px),linear-gradient(90deg,#f7f0e1,#fbf6ea);color:#2c2a3a;cursor:pointer;font:400 21px/28px Caveat,'Bradley Hand','Segoe Print',cursive;-webkit-tap-highlight-color:transparent}
+.cpg{position:relative;min-height:588px;padding:28px 22px 46px;background:repeating-linear-gradient(180deg,transparent 0 27px,rgb(90 130 170/.22) 27px 28px),linear-gradient(90deg,#f7f0e1,#fbf6ea);color:#2c2a3a;font:400 20px/28px Caveat,'Bradley Hand','Segoe Print',cursive}
 .cpg:first-child{border-radius:4px 0 0 4px;box-shadow:inset -20px 0 24px -16px rgb(0 0 0/.35)}.cpg:last-child{border-radius:0 4px 4px 0;box-shadow:inset 20px 0 24px -16px rgb(0 0 0/.35)}.cbook.one .cpg{border-radius:4px;box-shadow:inset 0 0 24px -12px rgb(0 0 0/.3)}
-.cpg:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}.cpg.empty{cursor:default}
 .cspine{position:absolute;left:50%;top:10px;bottom:10px;width:2px;background:rgb(0 0 0/.25)}
-.cph{position:relative;float:right;width:34%;margin:0 0 10px 14px;transform:rotate(3deg);padding:6px;background:#fff;box-shadow:2px 4px 8px rgb(0 0 0/.3)}.cph .cv{border-radius:0;box-shadow:none}.cpg:nth-child(3) .cph{transform:rotate(-2.5deg)}
-.tape{position:absolute;top:-10px;left:30%;width:44%;height:20px;background:rgb(240 230 190/.7);transform:rotate(-4deg);box-shadow:0 1px 2px rgb(0 0 0/.15)}
-.cpg h4{font:700 32px/1.05 Caveat,'Bradley Hand','Segoe Print',cursive;margin:0 0 4px;color:#1d2b55}.cau{margin:0 0 6px;color:#555}.cst{margin:0 0 10px;font-size:24px}.cst .sr{color:rgb(40 40 80/.2)}.cst .sf{color:#c48a18}.cst em{font-style:normal;color:#c2264f}
-.ccom{margin:0;color:#1d2b55;white-space:pre-line}.cno{color:#9a948a}.cdt{position:absolute;bottom:12px;left:26px;right:26px;margin:0;font-size:18px;color:#777;display:flex;justify-content:space-between}
+.cth{margin:0 0 14px;height:42px;display:flex;align-items:center;gap:8px;font-size:30px;border-bottom:2px solid rgb(194 38 79/.35)}.cth .sr{color:rgb(40 40 80/.2)}.cth .sf{color:#c48a18}.cth span:not(.sr):not(.sf){font:700 26px Caveat,'Bradley Hand',cursive;color:#1d2b55}.cth small{font-size:20px;color:#888}
+.cen{display:flex;gap:16px;height:112px;padding:0 4px;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}.cen:active{background:rgb(196 138 24/.1)}
+.cen:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cph{position:relative;flex:none;width:60px;align-self:flex-start;margin-top:8px;transform:rotate(-3deg);padding:4px;background:#fff;box-shadow:2px 3px 6px rgb(0 0 0/.3)}.cph .cv{border-radius:0;box-shadow:none}.cen:nth-of-type(even) .cph{transform:rotate(2.5deg)}
+.tape{position:absolute;top:-8px;left:22%;width:56%;height:14px;background:rgb(240 230 190/.75);transform:rotate(-5deg);box-shadow:0 1px 2px rgb(0 0 0/.15)}
+.ctx{min-width:0;flex:1}.cen h4{font:700 25px/28px Caveat,'Bradley Hand','Segoe Print',cursive;margin:0;color:#1d2b55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cen h4 em{font-style:normal;color:#c2264f}
+.cau{margin:0;color:#666;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccom{margin:0;color:#1d2b55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cno{color:#9a948a}
+.cdt{position:absolute;bottom:12px;left:22px;right:22px;margin:0;font-size:18px;color:#777;display:flex;justify-content:space-between}
 .cnav{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.cnav span{color:var(--mute);font-variant-numeric:tabular-nums}.cnav button[disabled]{opacity:.35}
 .cbook.turn-n .cpg{animation:pgN .45s cubic-bezier(.3,.7,.3,1)}.cbook.turn-p .cpg{animation:pgP .45s cubic-bezier(.3,.7,.3,1)}
 @keyframes pgN{from{opacity:0;transform:perspective(900px) rotateY(-10deg) translateX(18px)}}@keyframes pgP{from{opacity:0;transform:perspective(900px) rotateY(10deg) translateX(-18px)}}
@@ -1443,7 +1447,7 @@ function openVit(){
   const all=books.filter(inVit),yrs=[...new Set(all.map(yearOf))].sort((a,b)=>b-a);
   if(vitY!=='all'&&!yrs.includes(+vitY))vitY='all';
   const list=vitY==='all'?all:all.filter(b=>yearOf(b)===+vitY);
-  /* carnet de lecture : une page par livre, du mieux noté au moins bien noté (coups de cœur d'abord, puis les plus récents) */
+  /* carnet de lecture : une page par note, du mieux noté au moins bien noté (coups de cœur d'abord, puis les plus récents) */
   const tiers=new Map();for(const b of list){const n=b.fin?.note||0;if(!tiers.has(n))tiers.set(n,[]);tiers.get(n).push(b)}
   const ord=[...tiers.keys()].sort((a,b)=>(b||-1)-(a||-1)).map(n=>[n,tiers.get(n).sort((a,c)=>(c.fin?.cr?1:0)-(a.fin?.cr?1:0)||(c.fin?.t||0)-(a.fin?.t||0))]);
   const body=carnet(ord);
@@ -1463,7 +1467,7 @@ function openVit(){
       <div><b>${avg?n5(avg.toFixed(1))+' ★':'—'}</b><span>note moyenne</span></div><div><b>${crs}</b><span>${pl(crs,'coup de cœur','coups de cœur')}</span></div><div><b>${big?esc(big.title):'—'}</b><span>le plus gros${big?' · ≈ '+big.pages+' p.':''}</span></div></div>
     ${bars?`<div class="rth" style="margin-top:12px">${vitY!=='all'?'Livres finis chaque mois':'Livres finis chaque année'}</div><div class="mo">${bars.map(x=>`<div class="rtd${x.cur?' td':''}${x.v?'':' z'}"><span class="v">${x.v||''}</span><i style="height:${Math.max(3,x.v/mx*100).toFixed(0)}%"></i><span class="l">${x.l}</span></div>`).join('')}</div>`:''}
   </section>`:''}
-  ${list.length?`<p class="vhint">Touche une page pour noter le livre, écrire ce que tu en as pensé ou le marquer coup de cœur. Glisse le doigt pour tourner les pages.</p>${body}`
+  ${list.length?`<p class="vhint">Touche un livre pour le noter, écrire ce que tu en as pensé ou le marquer coup de cœur. Glisse le doigt pour tourner les pages.</p>${body}`
     :`<p class="vhint">Aucun livre fini pour l’instant. Quand tu arrives à la dernière page d’un livre, il entre dans le carnet et tu peux le noter. Pour un livre déjà fini, touche-le en mode Ranger puis « Je l’ai fini ».</p>`}`;
   $('#vitV').hidden=false;
 }
@@ -1505,15 +1509,20 @@ let vitPg=0,turnDir=0,cSw=null,cNoTap=false;
 const aria=(b,n)=>`${esc(b.title)}, ${noteTxt(n)}${b.fin?.cr?', coup de cœur':''}`;
 const fmtD=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const perSpread=()=>window.innerWidth<=640?1:2;
-function carnet(ord){const all=ord.flatMap(([n,g])=>g.map(b=>[n,b])),k=perSpread(),np=Math.max(1,Math.ceil(all.length/k));vitPg=Math.max(0,Math.min(vitPg,np-1));
-  const page=(x,no)=>{if(!x)return '<div class="cpg empty" aria-hidden="true"></div>';const [n,b]=x;return `<div class="cpg" data-fiche="${esc(b.id)}" role="button" tabindex="0" aria-label="${aria(b,n)}"><span class="cph">${coverHTML(b)}<i class="tape"></i></span><h4>${esc(b.title)}</h4><p class="cau">${esc(b.author)}</p><p class="cst">${n?starsHTML(n):'<span class="cno">pas encore noté</span>'}${b.fin?.cr?' <em>♥</em>':''}</p><p class="ccom">${b.fin?.com?esc(b.fin.com):'<span class="cno">Touche la page pour écrire ce que tu en as pensé…</span>'}</p><p class="cdt"><span>Fini le ${fmtD(b.fin?.t||b.last||Date.now())}</span><span>${no}</span></p></div>`};
-  const i0=vitPg*k,pages=[page(all[i0],i0+1)];if(k===2)pages.push('<span class="cspine"></span>',page(all[i0+1],i0+2));
+/* une page par note : les livres de même note sont ensemble (4 par page, la suite sur la page d'après) */
+const PERPG=4;
+function carnet(ord){const pgs=[];for(const [n,g] of ord)for(let i=0;i<g.length;i+=PERPG)pgs.push({n,bs:g.slice(i,i+PERPG),suite:i>0});
+  const k=perSpread(),np=Math.max(1,Math.ceil(pgs.length/k));vitPg=Math.max(0,Math.min(vitPg,np-1));
+  const ent=(n,b)=>`<div class="cen" data-fiche="${esc(b.id)}" role="button" tabindex="0" aria-label="${aria(b,n)}"><span class="cph">${coverHTML(b)}<i class="tape"></i></span><div class="ctx"><h4>${esc(b.title)}${b.fin?.cr?' <em>♥</em>':''}</h4><p class="cau">${esc(b.author)}${b.author?' · ':''}fini le ${fmtD(b.fin?.t||b.last||Date.now())}</p><p class="ccom">${b.fin?.com?esc(b.fin.com):'<span class="cno">Touche pour écrire ce que tu en as pensé…</span>'}</p></div></div>`;
+  const page=(x,no)=>{if(!x)return '<div class="cpg empty" aria-hidden="true"></div>';const {n,bs,suite}=x;
+    return `<div class="cpg"><p class="cth">${n?`${starsHTML(n)} <span>${n5(n)} / 5</span>`:'<span>Pas encore notés</span>'}${suite?' <small>(suite)</small>':''}</p>${bs.map(b=>ent(n,b)).join('')}<p class="cdt"><span></span><span>${no}</span></p></div>`};
+  const i0=vitPg*k,pages=[page(pgs[i0],i0+1)];if(k===2)pages.push('<span class="cspine"></span>',page(pgs[i0+1],i0+2));
   const cls=turnDir>0?' turn-n':turnDir<0?' turn-p':'';turnDir=0;
   return `<div class="car"><div class="cbook${k===1?' one':''}${cls}">${pages.join('')}</div>${np>1?`<div class="cnav"><button type="button" data-vpg="-1" ${vitPg?'':'disabled'}>‹ Page précédente</button><span>${vitPg+1} / ${np}</span><button type="button" data-vpg="1" ${vitPg<np-1?'':'disabled'}>Page suivante ›</button></div>`:''}</div>`}
 /* tourner les pages d'un glissement du doigt */
 $('#vit').addEventListener('pointerdown',e=>{if(e.target.closest('.cbook'))cSw={x:e.clientX,y:e.clientY,t:Date.now()}});
 $('#vit').addEventListener('pointerup',e=>{const s=cSw;cSw=null;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-s.t<800){const b=$(`#vit [data-vpg="${dx<0?1:-1}"]`);cNoTap=true;setTimeout(()=>{cNoTap=false},350);if(b&&!b.disabled)b.click()}});
-$('#vit').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cpg[data-fiche]')){e.preventDefault();openFiche(e.target.dataset.fiche)}});
+$('#vit').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cen[data-fiche]')){e.preventDefault();openFiche(e.target.dataset.fiche)}});
 
 /* ---------- sauvegarde ---------- */
 const bakSay=(t,ok)=>{const p=$('#bakSt');if(p){p.textContent=t;p.classList.toggle('ok',!!ok)}};
