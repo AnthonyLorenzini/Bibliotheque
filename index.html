@@ -173,7 +173,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .slot .pv::before,.slot .pv::after{content:"";position:absolute;pointer-events:none}
 /* (plus de filtre d'ombre par livre : trop coûteux à l'affichage) — ombre portée sur le voisin de droite et contact avec l'étagère, en simples dégradés.
    L'ombre sur le voisin commence exactement où finit la tranche vue en perspective (≈ 0,163 × épaisseur − 0,03 largeur de livre, mesuré pour l'angle de −25°) : elle ne mord plus sur les pages. */
-.slot .pv::after{left:calc(100% + var(--bw)*(var(--d,.1)*.163 - .03) + 1px);top:2%;bottom:0;width:calc(var(--bw)*.11);background:linear-gradient(90deg,rgb(14 6 0/.42),rgb(14 6 0/.14) 45%,transparent);transform:translateX(var(--sx,2px));z-index:3}
+.slot .pv::after{left:calc(100% + var(--bw)*(var(--d,.1)*.163 - .03) + 1px);top:2%;bottom:0;width:var(--sw,calc(var(--bw)*.11));background:linear-gradient(90deg,rgb(14 6 0/.42),rgb(14 6 0/.14) 45%,transparent);z-index:3}
 .slot .pv::before{left:-2%;right:-8%;bottom:-3px;height:7px;background:radial-gradient(closest-side,rgb(10 4 0/.55),rgb(10 4 0/.2) 60%,transparent);z-index:-1}#hero .pv{filter:drop-shadow(12px 16px 16px rgb(30 15 0/.32))}
 .dv::before,.dv::after{content:"";position:absolute;pointer-events:none;z-index:-1}
 .dv::before{left:calc(var(--b0,.2)*100% - 7%);width:calc((var(--b1,.8) - var(--b0,.2))*100% + 14%);bottom:-5px;height:12px;background:radial-gradient(closest-side,rgb(14 6 0/.5),rgb(14 6 0/.18) 60%,transparent)}
@@ -544,7 +544,7 @@ const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const pr=Math.min(.97,Math.max(.03,b.progress||0));
-  return `<span class="pv${o.back?' back':''}" style="--d:${thick(b).toFixed(3)};${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?`<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}" style="--d:${thick(b).toFixed(3)};${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?`<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
 const pct=b=>Math.round((b.progress||0)*100);
@@ -869,7 +869,10 @@ function soloItem(b,i,bw,opt={}){
 function sagaItem(k,name,list,i,bw,maxW){
   /* en escalier : tome 1 devant, les suivants décalés à droite ; la profondeur plafonne vite pour que les derniers tomes ne reculent pas trop */
   const tf=TOM[tom],n=list.length,step=n>1?Math.max(bw*tf*.64,Math.min(bw*tf,(maxW-bw)/(n-1))):0,w=bw+(n-1)*step+bw*thick(list[n-1])*.4,reading=list.find(b=>b.progress>0&&b.progress<.995);
-  const books3=list.map((b,j)=>book3d(b,{x:j*step,zi:n-j,depth:1.4*(1-Math.pow(.5,j)),ry:-25,dim:.12*(1-Math.pow(.55,j))})).join('');
+  const dep=j=>1.4*(1-Math.pow(.5,j));
+  /* ombre d'un tome sur le suivant : seulement sur la partie visible de sa couverture, entre la fin de la tranche du tome devant et le bord de la couverture du tome derrière */
+  const swOf=j=>{if(j>=n-1)return null;const e1=1+thick(list[j])*.163-.03,s2=1-.035*dep(j+1),c2=step/bw+1-(1-s2)/2-.033-thick(list[j+1])*.166;return Math.max(0,Math.min(.11,c2-e1-.01))*bw};
+  const books3=list.map((b,j)=>book3d(b,{x:j*step,zi:n-j,depth:dep(j),ry:-25,dim:.12*(1-Math.pow(.55,j)),sw:swOf(j)})).join('');
   const prog=reading?`<i style="width:${Math.round(list.reduce((s,b)=>s+(b.progress||0),0)/list.length*100)}%"></i>`:'';
   return {w,html:`<button class="slot" data-saga="${esc(k)}" style="width:${w.toFixed(1)}px" aria-label="Saga ${esc(name)}">${books3}</button>`,tag:`<span class="tag">${esc(name)} · ${list.length}${prog}</span>`};
 }
