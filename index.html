@@ -340,6 +340,30 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 #fiche textarea{width:100%;min-height:120px;font:inherit;font-size:16px;line-height:1.45;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px 12px;resize:vertical}
 #fiche .inf{font-size:13.5px;color:var(--mute);margin:12px 0 0;line-height:1.5}#fiche input[type=date]{width:auto;min-height:38px;font-size:15px}
 .done.cr{background:var(--acc);color:#fff}
+/* le meuble-vitrine : noyer sombre et laiton, fond de velours vert, tablettes en verre éclairées par une réglette, portes vitrées */
+.vcase{position:relative;margin:8px auto 10px;max-width:100%}
+.vcrown{display:block;height:22px;margin:0 -10px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#6a4a33,#3a2416 45%,#24150b);box-shadow:0 6px 10px -4px rgb(0 0 0/.55),inset 0 1px 0 rgb(255 220 180/.25),inset 0 -3px 0 #c9a560,inset 0 -4px 0 #5a4020}
+.vin{position:relative;padding:14px 22px 6px;border:14px solid #2c1a0f;border-top:0;border-bottom:0;border-image:linear-gradient(90deg,#1e1109,#4b2f1c 40%,#2c1a0f) 1;
+  background:radial-gradient(60% 40% at 50% 0,rgb(255 238 200/.16),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E"),linear-gradient(90deg,#0d241d,#1a3c31 30%,#1a3c31 70%,#0d241d);
+  box-shadow:inset 0 0 0 2px #b8913f,inset 0 0 0 3px #4e3818,inset 0 0 40px rgb(0 0 0/.55)}
+.vcomp{position:relative;padding:calc(var(--bw)*.34) 0 0}
+.vcomp::before{content:"";position:absolute;left:-22px;right:-22px;top:0;height:calc(var(--bw)*1.2);pointer-events:none;background:linear-gradient(180deg,rgb(255 246 222/.95) 0 2px,rgb(255 236 196/.2) 3px,rgb(255 230 180/.12) 30%,transparent),radial-gradient(70% 60% at 50% 0,rgb(255 232 190/.14),transparent 75%)}
+.vlab{position:absolute;left:0;top:10px;font:600 13px/1 Fraunces,Georgia,serif;color:#e2c27a;letter-spacing:.04em;text-shadow:0 1px 0 rgb(0 0 0/.6);padding:4px 9px;border:1px solid rgb(201 165 96/.55);border-radius:3px;background:rgb(0 0 0/.18)}
+.vlab small{font-size:12px}
+.vrow{display:flex;justify-content:center;align-items:flex-end;gap:var(--vg);position:relative;z-index:1}
+.vs{display:flex;flex-direction:column;align-items:center}
+.vcase .slot{height:calc(var(--bw)*1.5 + 14px)}
+.vcase .pv{filter:drop-shadow(calc(var(--bw)*.06) calc(var(--bw)*.08) calc(var(--bw)*.08) rgb(0 0 0/.55))}
+.vcase .slot .pv::after{display:none}
+.esl{position:absolute;left:12%;right:4%;bottom:6px;height:9px;border-radius:2px;background:linear-gradient(180deg,rgb(255 255 255/.55),rgb(220 240 235/.18) 40%,rgb(255 255 255/.35));box-shadow:0 0 0 1px rgb(255 255 255/.25),0 3px 4px rgb(0 0 0/.4);pointer-events:none}
+.cartel{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc(var(--bw)*1.05);margin:3px 0 0;padding:4px 6px 5px;background:linear-gradient(180deg,#fbf8f1,#ece5d6);border-radius:1px;box-shadow:0 2px 4px rgb(0 0 0/.5);color:#2a2219;transform:perspective(200px) rotateX(18deg);transform-origin:50% 100%}
+.cartel b{font:600 clamp(9.5px,calc(var(--bw)*.095),12px)/1.15 Fraunces,Georgia,serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cartel>span{font-size:clamp(9px,calc(var(--bw)*.09),11.5px);line-height:1}.cartel em{font-style:normal;color:var(--acc);margin-right:3px}.cartel i{font-style:italic;color:var(--acc);font-weight:600}
+.vglass-shelf{display:block;position:relative;height:9px;margin:5px -22px 0;background:linear-gradient(180deg,rgb(230 255 245/.5),rgb(170 215 200/.2) 45%,rgb(140 190 175/.32));border-bottom:2px solid rgb(185 235 215/.75);box-shadow:0 12px 16px -8px rgb(0 0 0/.55),inset 0 1px 0 rgb(255 255 255/.7)}
+.vrefl{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(112deg,transparent 18%,rgb(255 255 255/.07) 24%,rgb(255 255 255/.02) 30%,transparent 33%,transparent 62%,rgb(255 255 255/.05) 67%,transparent 72%)}
+.vplinth{position:relative;display:block;height:26px;margin:0 -6px;border-radius:2px 2px 4px 4px;background:linear-gradient(180deg,#c9a560 0 2px,#4e3818 2px 3px,#5a3a24 3px,#2b190d);box-shadow:0 14px 18px -8px rgb(0 0 0/.5)}
+.vplinth i{position:absolute;bottom:-10px;width:34px;height:12px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#3a2416,#1c1007)}.vplinth i:first-child{left:16px}.vplinth i:last-child{right:16px}
+
 .fcv{flex:none;width:54px}.fcv .cv{box-shadow:0 4px 10px -4px rgb(0 0 0/.5)}.yb .fcv{width:34px}.yb .cv{border-radius:2px 4px 4px 2px}.yb .gen span,.yb .gen small{display:none}
 </style>
 <div class="veil" id="vitV" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vitT" id="vit"></div></div>
@@ -1428,17 +1452,17 @@ function openVit(){
   const all=books.filter(inVit),yrs=[...new Set(all.map(yearOf))].sort((a,b)=>b-a);
   if(vitY!=='all'&&!yrs.includes(+vitY))vitY='all';
   const list=vitY==='all'?all:all.filter(b=>yearOf(b)===+vitY);
-  const W=Math.min(980,window.innerWidth)-60,bw=Math.min(bwFor(W),130),RW=Math.max(1,rowFullW(W)*.94/bw);
-  /* une étagère (ou plus) par note : 5 en haut… les livres pas encore notés tout en bas */
+  const W=Math.min(980,window.innerWidth)-60,bw=Math.round(Math.min(bwFor(W),124)*.9),gap=Math.round(bw*.46),per=Math.max(1,Math.floor((W-2*26-2*22+gap)/(bw*1.16+gap)));
+  /* vitrine de musée : un compartiment (ou plus) par note, 5 étoiles en haut… les livres pas encore notés tout en bas ;
+     chaque livre sur un présentoir, avec son cartel */
   const tiers=new Map();for(const b of list){const n=b.fin?.note||0;if(!tiers.has(n))tiers.set(n,[]);tiers.get(n).push(b)}
-  const m=new Map();let r0=0;
+  const comps=[];
   for(const n of [...tiers.keys()].sort((a,b)=>(b||-1)-(a||-1))){
     const g=tiers.get(n).sort((a,c)=>(c.fin?.cr?1:0)-(a.fin?.cr?1:0)||(c.fin?.t||0)-(a.fin?.t||0));
-    const its=g.map(b=>{const w=Math.round(bw*(1+thick(b)*.4));return {k:'v:'+b.id,w,
-      html:`<button class="slot" data-fiche="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}, ${noteTxt(n)}${b.fin?.cr?', coup de cœur':''}">${book3d(b,{ry:-25+jit(b.id,4),rib:false,done:false})}</button>`,
-      tag:n?`<span class="tag vtag">${b.fin?.cr?'<span class="cr">♥</span>':''}${starsHTML(n)}</span>`:`<span class="tag vtag no">${b.fin?.cr?'♥ ':''}À noter</span>`}});
-    const f=flowPlace(its.map(it=>({key:it.k,w:it.w/bw})),RW,'rep');
-    for(const it of its){const p=f.P[it.k];m.set(it.k,{key:null,it,r:r0+p[0],x:p[1],w:it.w/bw})}r0+=f.rows}
+    const its=g.map(b=>`<div class="vs"><button class="slot" data-fiche="${esc(b.id)}" style="width:${Math.round(bw*(1+thick(b)*.4))}px" aria-label="${esc(b.title)}, ${noteTxt(n)}${b.fin?.cr?', coup de cœur':''}">${book3d(b,{ry:-14+jit(b.id,3),rib:false,done:false})}<span class="esl"></span></button>
+      <span class="cartel"><b>${esc(b.title)}</b><span>${b.fin?.cr?'<em>♥</em>':''}${n?starsHTML(n):'<i>à noter</i>'}</span></span></div>`);
+    for(let k=0;k<its.length;k+=per)comps.push(`<div class="vcomp">${k?'':`<span class="vlab">${n?`${n5(n)} <small>★</small>`:'À noter'}</span>`}<div class="vrow">${its.slice(k,k+per).join('')}</div><span class="vglass-shelf"></span></div>`)}
+  const caseHTML=`<div class="vcase" style="--bw:${bw}px;--vg:${gap}px"><span class="vcrown"></span><div class="vin">${comps.join('')}<span class="vrefl" aria-hidden="true"></span></div><span class="vplinth"><i></i><i></i></span></div>`;
   /* bilan de la période choisie */
   const o=getRT(),pre=vitY==='all'?'':vitY+'-',sum=g=>{let s=0;for(const k in o[g])if(k.startsWith(pre))s+=o[g][k];return s};
   const T=sum('d'),P=sum('pd'),rated=list.filter(b=>b.fin?.note),avg=rated.length?rated.reduce((a,b)=>a+b.fin.note,0)/rated.length:0,crs=list.filter(b=>b.fin?.cr).length;
@@ -1455,9 +1479,9 @@ function openVit(){
       <div><b>${avg?n5(avg.toFixed(1))+' ★':'—'}</b><span>note moyenne</span></div><div><b>${crs}</b><span>${pl(crs,'coup de cœur','coups de cœur')}</span></div><div><b>${big?esc(big.title):'—'}</b><span>le plus gros${big?' · ≈ '+big.pages+' p.':''}</span></div></div>
     ${bars?`<div class="rth" style="margin-top:12px">${vitY!=='all'?'Livres finis chaque mois':'Livres finis chaque année'}</div><div class="mo">${bars.map(x=>`<div class="rtd${x.cur?' td':''}${x.v?'':' z'}"><span class="v">${x.v||''}</span><i style="height:${Math.max(3,x.v/mx*100).toFixed(0)}%"></i><span class="l">${x.l}</span></div>`).join('')}</div>`:''}
   </section>`:''}
-  ${list.length?`<p class="vhint">Touche un livre pour le noter, écrire ce que tu en as pensé ou le marquer coup de cœur.</p>${shelves([],W,bw,{lay:{lay:m,nr:Math.max(1,r0)}})}`
+  ${list.length?`<p class="vhint">Touche un livre pour le noter, écrire ce que tu en as pensé ou le marquer coup de cœur.</p>${caseHTML}`
     :`<p class="vhint">Aucun livre fini pour l’instant. Quand tu arrives à la dernière page d’un livre, il entre ici et tu peux le noter. Pour un livre déjà fini, touche-le en mode Ranger puis « Je l’ai fini ».</p>`}`;
-  $('#vitV').hidden=false;light($('#vit'));
+  $('#vitV').hidden=false;
 }
 $('#vitB').addEventListener('click',()=>openVit());
 $('#vit').addEventListener('click',e=>{const y=e.target.closest('[data-vy]');if(y){vitY=y.dataset.vy;openVit();return}const f=e.target.closest('[data-fiche]');if(f)openFiche(f.dataset.fiche)});
