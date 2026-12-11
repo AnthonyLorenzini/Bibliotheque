@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 </style>
 <header class="top">
   <div class="tt"><h1>Ma bibliothèque</h1><button id="rtB" class="rtb" aria-label="Temps de lecture"></button></div>
-  <div style="display:flex;gap:10px;align-items:center"><button id="bakB">Sauvegarde</button><button id="decoB">Décorer</button><button id="arr" aria-pressed="false">Ranger</button><label class="btn primary" style="white-space:nowrap;gap:0">Importer<span class="lg">&nbsp;des EPUB</span><input id="file" type="file" accept=".epub,application/epub+zip" multiple></label></div>
+  <div style="display:flex;gap:10px;align-items:center"><button id="vitB">Vitrine</button><button id="bakB">Sauvegarde</button><button id="decoB">Décorer</button><button id="arr" aria-pressed="false">Ranger</button><label class="btn primary" style="white-space:nowrap;gap:0">Importer<span class="lg">&nbsp;des EPUB</span><input id="file" type="file" accept=".epub,application/epub+zip" multiple></label></div>
 </header>
 <p id="status" aria-live="polite"></p>
 <div id="layb" hidden>
@@ -323,6 +323,27 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 <div class="veil" id="rtV" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="rtT" id="rtBox" style="width:min(540px,100%)"></div></div>
 <div class="veil" id="bakV" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="bakT" id="bak"></div></div>
 <div class="veil" id="editV" hidden><form class="box" role="dialog" aria-modal="true" id="edit"></form></div>
+<style>
+/* vitrine des livres lus : le même meuble, les meilleurs en haut ; une fiche par livre (note, coup de cœur, commentaire) */
+.yrs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.yrs button{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.yrs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bil{margin:0 0 22px}.bil .rts{margin-bottom:8px}.bil .rts b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yb{display:flex;gap:12px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}.yb .k{color:var(--acc);font-weight:700;font-size:11px;letter-spacing:.07em;text-transform:uppercase}.yb b{font:600 16px/1.2 Fraunces,Georgia,serif;display:block}
+.mo{display:flex;align-items:flex-end;gap:4px;height:74px;margin:4px 0 0}.mo .rtd i{max-width:26px}
+.sr{position:relative;display:inline-block;white-space:nowrap;color:rgb(60 40 20/.22);letter-spacing:0;line-height:1}.sr .sf{position:absolute;left:0;top:0;overflow:hidden;color:#b37a14}
+.vtag{color:#b37a14}.vtag .cr{color:var(--acc);margin-right:3px}.vtag.no{color:var(--acc);font-weight:700}
+.vhint{color:var(--mute);font-size:13.5px;margin:0 0 6px}
+#fiche{width:min(460px,100%)}#fiche .eh{margin-bottom:6px}#fiche .k{color:var(--acc);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.rate{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 2px}
+.big{position:relative;font-size:42px}.big .hit{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr)}.big .hit button{all:unset;cursor:pointer;-webkit-tap-highlight-color:transparent}.big .hit button:focus-visible{outline:2px solid var(--acc)}
+.rv{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:4.5em}
+.hrt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600}.hrt[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#fiche textarea{width:100%;min-height:120px;font:inherit;font-size:16px;line-height:1.45;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px 12px;resize:vertical}
+#fiche .inf{font-size:13.5px;color:var(--mute);margin:12px 0 0;line-height:1.5}#fiche input[type=date]{width:auto;min-height:38px;font-size:15px}
+.done.cr{background:var(--acc);color:#fff}
+.fcv{flex:none;width:54px}.fcv .cv{box-shadow:0 4px 10px -4px rgb(0 0 0/.5)}.yb .fcv{width:34px}.yb .cv{border-radius:2px 4px 4px 2px}.yb .gen span,.yb .gen small{display:none}
+</style>
+<div class="veil" id="vitV" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vitT" id="vit"></div></div>
+<div class="veil" id="ficheV" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="ficT" id="fiche"></div></div>
 
 <style>
 #reader{position:fixed;inset:0;z-index:30;--paper:#fbf8f2;--rink:#24201c;--rline:rgb(127 127 127/.22);background:var(--paper);color:var(--rink);overflow:hidden}
@@ -478,7 +499,7 @@ async function fillPages(){let ch=false;for(const b of books.filter(b=>!b.pages|
 $('#file').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';let ok=0,inS=0,bad=[];
   for(const [n,f] of fs.entries()){say(`Import ${n+1} / ${fs.length} : ${f.name}`);
-    try{const b=await parseEpub(f);const old=books.find(x=>x.id===b.id);if(old){b.pos=old.pos;b.progress=old.progress;b.last=old.last}
+    try{const b=await parseEpub(f);const old=books.find(x=>x.id===b.id);if(old){b.pos=old.pos;b.progress=old.progress;b.last=old.last;b.fin=old.fin;b.st=old.st}
       books=books.filter(x=>x.id!==b.id).concat(b);await putFile(b.id,f);await putBook(b);ok++;if(b.series)inS++}
     catch(err){bad.push(f.name)}}
   say(`${ok} livre${ok>1?'s':''} ajouté${ok>1?'s':''}, dont ${inS} rangé${inS>1?'s':''} dans une saga.`+(bad.length?` Illisible : ${bad.join(', ')}.`:'')+(db?'':' Attention : ce navigateur ne garde pas les livres après fermeture.'));
@@ -499,7 +520,7 @@ const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const pr=Math.min(.94,Math.max(.06,b.progress||0));
-  return `<span class="pv${o.back?' back':''}" style="${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?`<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}${o.done?'<i class="done" aria-label="Lu">✓</i>':''}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}" style="${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?`<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
 const pct=b=>Math.round((b.progress||0)*100);
@@ -857,7 +878,7 @@ function openEdit(id){
   <div class="st"><div><label class="l" for="es">Saga</label><input id="es" list="sl" value="${esc(b.series)}" placeholder="Aucune" autocomplete="off"></div><div><label class="l" for="ei">Tome</label><input id="ei" inputmode="decimal" value="${b.idx??''}"></div></div>
   <datalist id="sl">${[...sagas().values()].map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
   ${others.length?`<div class="also"><p>Ranger aussi dans cette saga${b.author?' (même auteur)':''} :</p>${others.map(x=>`<label class="ar"><input type="checkbox" data-also="${esc(x.id)}" ${b.series&&x.series&&sKey(x)===sKey(b)?'checked':''}><span>${esc(x.title)}</span><input class="n" inputmode="decimal" placeholder="Tome" aria-label="Tome" data-idx="${esc(x.id)}" value="${x.idx??''}"></label>`).join('')}</div>`:''}
-  <div class="row"><button type="button" class="del" data-del="${esc(b.id)}">Retirer</button><button type="button" data-close="#editV">Annuler</button><button class="btn primary">Enregistrer</button></div>`;
+  <div class="row"><button type="button" class="del" data-del="${esc(b.id)}">Retirer</button><button type="button" data-finish="${esc(b.id)}">${inVit(b)?'Sa fiche':'Je l’ai fini'}</button><button type="button" data-close="#editV">Annuler</button><button class="btn primary">Enregistrer</button></div>`;
   $('#edit').dataset.id=id;$('#editV').hidden=false;
   $('#es').addEventListener('input',()=>{const k=key($('#es').value);for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);cb.checked=!!(k&&x?.series&&sKey(x)===k)}});
   $('#ec').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;b.cover=f.slice(0,f.size,f.type||'image/jpeg');b.customCover=true;b.tint=await tintOf(b.cover);if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}await putBook(b);$('.pick .cv').outerHTML=coverHTML(b);render()});
@@ -900,7 +921,7 @@ const tp=new Map();let d0=0;
 if(!('ongesturestart' in window)){sh0.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const [a,b]=[...tp.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pinchStart()}},true);
   window.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2&&d0){const [a,b]=[...tp.values()];pinchMove(Math.hypot(a[0]-b[0],a[1]-b[1])/d0)}});
   const up=e=>{if(!tp.delete(e.pointerId))return;if(tp.size<2&&d0){d0=0;pinchEnd()}};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
-let rT=0,lastW=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===lastW)return;lastW=w;clearTimeout(rT);rT=setTimeout(render,120)}).observe(document.body);
+let rT=0,lastW=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===lastW)return;lastW=w;clearTimeout(rT);rT=setTimeout(()=>{render();if(!$('#vitV').hidden)openVit()},120)}).observe(document.body);
 document.addEventListener('click',async e=>{
   if(noClick){noClick=false;e.preventDefault();return}
   const ud=e.target.closest('[data-undeco]');if(ud){if(arrange){const id=ud.dataset.undeco;setDecor(getDecor().filter(d=>d.id!==id));render()}return}
@@ -1036,7 +1057,7 @@ async function openBook(b){
   root.innerHTML=`<style>${RCSS}</style><x-st><x-w class="pw"><x-lay class="paper"><i></i></x-lay></x-w><x-sh class="ush"><i></i></x-sh><x-sh class="fsc"><i></i></x-sh></x-st>`;
   stage=root.querySelector('x-st');pw=root.querySelector('.pw');ush=root.querySelector('.ush');fsc=root.querySelector('.fsc');
   $('#rtitle').textContent=b.title;$('#reader').hidden=false;$('#reader').classList.remove('calm');$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow='hidden';
-  useTypo({...TYPO(),...(b.rs||{})});rtLast=Date.now();
+  useTypo({...TYPO(),...(b.rs||{})});rtLast=Date.now();if(!b.st&&!started(b))b.st=Date.now();
   try{R.toc=await readToc()}catch(e){R.toc=[]}
   await loadFont();
   await chapter(b.pos?.i||0,b.pos?.f||0);countSoon();
@@ -1102,6 +1123,7 @@ function show(p){
   $('#sc2').textContent=pi?(pi.total-pi.z>0?`${pi.total-pi.z} page${pi.total-pi.z>1?'s restantes':' restante'} dans le livre`:'Dernière page du livre'):'';
   const sc=$('#scr');if(!sc.matches(':active')){if(pi){sc.max=pi.total;sc.value=pi.a}else{sc.max=L;sc.value=R.i+1}}
   R.b.pos={i:R.i,f:R.n>1?R.p/(R.n-1):0};R.b.progress=prog>.995||(R.i===L-1&&R.p===R.n-1)?1:prog;R.b.last=Date.now();
+  if(R.b.progress===1&&!R.b.fin){R.b.fin={t:Date.now()};R.fresh=true}
   updMark();clearTimeout(saveT);saveT=setTimeout(()=>putBook(R.b),400);
 }
 function dur(sec){const m=Math.round(sec/60);if(m<1)return "moins d'une minute";if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return `${h} h${r?' '+String(r).padStart(2,'0'):''}`}
@@ -1242,7 +1264,7 @@ $('#reader').addEventListener('click',e=>{
   const x=e.clientX,W=window.innerWidth;
   if(x<W*.3)prev();else if(x>W*.7)next();else $('#reader').classList.toggle('calm');
 });
-document.addEventListener('keydown',e=>{if($('#reader').hidden){if(e.key==='Escape'){closeV('#editV');closeV('#sagaV');closeV('#bakV');closeV('#decoV')}return}
+document.addEventListener('keydown',e=>{if($('#reader').hidden){if(e.key==='Escape'){if(!$('#ficheV').hidden)return closeFiche();closeV('#editV');closeV('#sagaV');closeV('#bakV');closeV('#decoV');closeV('#vitV')}return}
   if(!$('#rnavV').hidden){if(e.key==='Escape')$('#rnavV').hidden=true;return}
   if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}else if(e.key==='ArrowLeft')prev();else if(e.key==='Escape'){if(!$('#rset').hidden)closeSet();else closeReader()}});
 /* ---------- temps de lecture : on additionne les moments entre deux gestes dans le lecteur (tourner une page, toucher l'écran),
@@ -1263,6 +1285,10 @@ const CLOCK='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r
 const fmtP=n=>{n=Math.round(n||0);return `${n} page${n>1?'s':''}`};
 function paintRT(){const o=getRT(),t=o.d[dayKey()]||0,pg=o.pd[dayKey()]||0;$('#rtB').innerHTML=`${CLOCK}${fmtT(t)||'0 min'} · ${fmtP(pg)}`;$('#rtB').title='Temps de lecture aujourd’hui';if(!$('#rtV').hidden)openRT()}
 let rtMode='t';
+/* vitesse juste : on ne garde que le temps passé les jours (et sur les livres) où des pages ont été comptées ;
+   le temps lu avant le comptage des pages ne fausse plus les pages/h */
+const tWithP=(o,pre='')=>{let s=0;for(const k in o.d){if(!k.startsWith(pre)||!(o.pd[k]>0))continue;const db=o.db[k],dp=o.dbp[k];if(db&&dp){for(const id in db)if(dp[id]>0)s+=db[id]}else s+=o.d[k]}return s};
+const pDays=(o,n)=>{const p0=Object.keys(o.pd).filter(k=>o.pd[k]>0).sort()[0];if(!p0)return n;return Math.max(1,Math.min(n,Math.round((new Date(dayKey()+'T12:00')-new Date(p0+'T12:00'))/864e5)+1))};
 function openRT(){const o=getRT(),now=new Date(),today=dayKey(),T=k=>o.d[k]||0,P=k=>o.pd[k]||0,ago=n=>dayKey(Date.now()-n*864e5);
   const wd=(now.getDay()+6)%7;let week=0,weekP=0;for(let i=0;i<=wd;i++){week+=T(ago(i));weekP+=P(ago(i))}
   const mp=today.slice(0,7);let month=0,monthP=0;for(const k in o.d)if(k.startsWith(mp))month+=o.d[k];for(const k in o.pd)if(k.startsWith(mp))monthP+=o.pd[k];
@@ -1274,24 +1300,24 @@ function openRT(){const o=getRT(),now=new Date(),today=dayKey(),T=k=>o.d[k]||0,P
   const title=id=>books.find(b=>b.id===id)?.title;
   const tp=o.dbp[today]||{},tdb=o.db[today]||{},td=[...new Set([...Object.keys(tdb),...Object.keys(tp)])].filter(id=>title(id)&&(tdb[id]>=30||tp[id])).map(id=>[id,tdb[id]||0,tp[id]||0]).sort((a,b)=>b[1]-a[1]);
   const tot=[...new Set([...Object.keys(o.b),...Object.keys(o.pb)])].filter(id=>title(id)&&((o.b[id]||0)>=60||o.pb[id])).map(id=>[id,o.b[id]||0,o.pb[id]||0]).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  const both=(t,p)=>`${fmtT(t)||'0 min'} · ${fmtP(p)}`,spd=totT>=600&&totP?Math.round(totP/(totT/3600)):0;
+  const both=(t,p)=>`${fmtT(t)||'0 min'} · ${fmtP(p)}`,tw=tWithP(o),spd=tw>=600&&totP?Math.round(totP/(tw/3600)):0,nP=pDays(o,30);
   const bd=k=>new Date(k+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
   $('#rtBox').innerHTML=`<h3 id="rtT">Temps de lecture</h3><p class="rtt"><b>${fmtT(T(today))||'0 min'}</b>aujourd’hui · <b class="rtp">${Math.round(P(today))}</b>page${P(today)>1?'s':''}</p>
-    <div class="rts"><div><b>${fmtT(week)||'0 min'}</b><em>${fmtP(weekP)}</em><span>cette semaine</span></div><div><b>${fmtT(month)||'0 min'}</b><em>${fmtP(monthP)}</em><span>ce mois-ci</span></div><div><b>${fmtT(s30/30)||'0 min'}</b><em>${fmtP(p30/30)}</em><span>par jour (30 j)</span></div>
+    <div class="rts"><div><b>${fmtT(week)||'0 min'}</b><em>${fmtP(weekP)}</em><span>cette semaine</span></div><div><b>${fmtT(month)||'0 min'}</b><em>${fmtP(monthP)}</em><span>ce mois-ci</span></div><div><b>${fmtT(s30/30)||'0 min'}</b><em>${fmtP(p30/nP)}${nP<30?` (sur ${nP} j)`:''}</em><span>par jour (30 j)</span></div>
       <div><b>${streak} jour${streak>1?'s':''}</b><span>de suite</span></div><div><b>${best?fmtT(best):'—'}</b><span>record${best?' · '+bd(bestK):''}</span></div><div><b>${fmtT(totT)||'0 min'}</b><em>${fmtP(totP)}${spd?` · ${spd} pages/h`:''}</em><span>au total</span></div></div>
     <div class="rth" style="display:flex;justify-content:space-between;align-items:center">Les 14 derniers jours<span class="rtm"><button type="button" data-rtm="t" aria-pressed="${!pm}">Temps</button><button type="button" data-rtm="p" aria-pressed="${pm}">Pages</button></span></div>
     <div class="rtc">${days.map(d=>`<div class="rtd${d.k===today?' td':''}${d.v<1?' z':''}" title="${bd(d.k)} : ${both(d.s,d.n)}"><span class="v">${d.v>=1?Math.round(d.v):''}</span><i style="height:${Math.max(1.5,d.v/mx*100).toFixed(1)}%"></i><span class="l">${d.l}</span></div>`).join('')}</div>
     <p class="rtn" style="margin-top:4px">${pm?'Nombre de pages lues chaque jour.':'Chiffres en minutes.'}</p>
     ${td.length?`<p class="rth">Aujourd’hui</p><ul class="rtl">${td.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
     ${tot.length?`<p class="rth">Les livres où tu as passé le plus de temps</p><ul class="rtl">${tot.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
-    <p class="rtn">Le temps compte quand un livre est ouvert et que tu le lis ; il s’arrête quand l’app passe en arrière-plan, ou après 6 minutes sans toucher l’écran. Une page compte quand tu passes à la suivante après au moins 4 secondes dessus (une double page = 2 pages) ; feuilleter vite ou revenir en arrière ne compte pas. Ce sont les pages telles qu’affichées dans l’app : leur nombre dépend de la taille du texte.</p>
+    <p class="rtn">Le temps compte quand un livre est ouvert et que tu le lis ; il s’arrête quand l’app passe en arrière-plan, ou après 6 minutes sans toucher l’écran. Une page compte quand tu passes à la suivante après au moins 4 secondes dessus (une double page = 2 pages) ; feuilleter vite ou revenir en arrière ne compte pas. Ce sont les pages telles qu’affichées dans l’app : leur nombre dépend de la taille du texte. Les pages/h et la moyenne de pages par jour ne prennent que les jours où les pages étaient déjà comptées.</p>
     <div class="row" style="justify-content:flex-end"><button type="button" data-close="#rtV">Fermer</button></div>`;
   $('#rtV').hidden=false}
 $('#rtB').addEventListener('click',openRT);
 $('#rtBox').addEventListener('click',e=>{const b=e.target.closest('[data-rtm]');if(b){rtMode=b.dataset.rtm;openRT()}});
 async function closeReader(){if(!R)return;rtCredit();rtLast=0;R.cur=null;if(F)endFlip(F,F.goal);clearTimeout(saveT);putBook(R.b);const r=$('#reader');
   render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{await r.animate([{opacity:1},{opacity:0,transform:'scale(.985)'}],{duration:200,easing:'ease-in'}).finished}catch(e){}
-  if(!R)return;dropSet(R.S);R=null;root.innerHTML='';r.hidden=true;$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow=''}
+  if(!R)return;const fresh=R.fresh&&R.b.id;dropSet(R.S);R=null;root.innerHTML='';r.hidden=true;$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow='';if(fresh)openFiche(fresh,true)}
 $('#rback').addEventListener('click',closeReader);
 
 /* réglages : taille, police, effet */
@@ -1386,6 +1412,86 @@ async function openAnim(b,t){
   }catch(e){}finally{rd.style.opacity='';ov.remove()}
 }
 
+/* ---------- vitrine des livres lus : les livres restent aussi sur leur étagère ---------- */
+const inVit=b=>b.fin?!b.fin.off:b.progress>=.995;
+const STARS='★★★★★',starsHTML=n=>`<span class="sr" aria-hidden="true"><span class="sf" style="width:${(n/5*100).toFixed(0)}%">${STARS}</span>${STARS}</span>`;
+const n5=n=>String(n).replace('.',',');
+const noteTxt=n=>n?`${n5(n)} sur 5`:'pas encore noté';
+const yearOf=b=>new Date(b.fin?.t||b.last||Date.now()).getFullYear();
+let vitY='all';
+/* pour un livre : temps et pages au total ; vitesse calculée seulement sur les jours où ses pages étaient comptées */
+function bookTime(id){const o=getRT();let tw=0,pw=0;for(const k in o.dbp){const p=o.dbp[k][id],t=o.db[k]?.[id];if(p>0&&t){tw+=t;pw+=p}}
+  return {t:o.b[id]||0,p:o.pb[id]||0,spd:tw>=600?Math.round(pw/(tw/3600)):0}}
+/* début de lecture : noté à l'ouverture depuis la première page ; sinon le premier jour de lecture encore en mémoire (60 jours) */
+function startOf(b){if(b.st)return b.st;const o=getRT(),ks=Object.keys(o.db).filter(k=>(o.db[k][b.id]||0)>=30).sort(),old=dayKey(Date.now()-60*864e5);return ks[0]&&ks[0]>old?new Date(ks[0]+'T12:00').getTime():null}
+function openVit(){
+  const all=books.filter(inVit),yrs=[...new Set(all.map(yearOf))].sort((a,b)=>b-a);
+  if(vitY!=='all'&&!yrs.includes(+vitY))vitY='all';
+  const list=vitY==='all'?all:all.filter(b=>yearOf(b)===+vitY);
+  const W=Math.min(980,window.innerWidth)-60,bw=Math.min(bwFor(W),130),RW=Math.max(1,rowFullW(W)*.94/bw);
+  /* une étagère (ou plus) par note : 5 en haut… les livres pas encore notés tout en bas */
+  const tiers=new Map();for(const b of list){const n=b.fin?.note||0;if(!tiers.has(n))tiers.set(n,[]);tiers.get(n).push(b)}
+  const m=new Map();let r0=0;
+  for(const n of [...tiers.keys()].sort((a,b)=>(b||-1)-(a||-1))){
+    const g=tiers.get(n).sort((a,c)=>(c.fin?.cr?1:0)-(a.fin?.cr?1:0)||(c.fin?.t||0)-(a.fin?.t||0));
+    const its=g.map(b=>{const w=Math.round(bw*(1+thick(b)*.4));return {k:'v:'+b.id,w,
+      html:`<button class="slot" data-fiche="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}, ${noteTxt(n)}${b.fin?.cr?', coup de cœur':''}">${book3d(b,{ry:-25+jit(b.id,4),rib:false,done:false})}</button>`,
+      tag:n?`<span class="tag vtag">${b.fin?.cr?'<span class="cr">♥</span>':''}${starsHTML(n)}</span>`:`<span class="tag vtag no">${b.fin?.cr?'♥ ':''}À noter</span>`}});
+    const f=flowPlace(its.map(it=>({key:it.k,w:it.w/bw})),RW,'rep');
+    for(const it of its){const p=f.P[it.k];m.set(it.k,{key:null,it,r:r0+p[0],x:p[1],w:it.w/bw})}r0+=f.rows}
+  /* bilan de la période choisie */
+  const o=getRT(),pre=vitY==='all'?'':vitY+'-',sum=g=>{let s=0;for(const k in o[g])if(k.startsWith(pre))s+=o[g][k];return s};
+  const T=sum('d'),P=sum('pd'),rated=list.filter(b=>b.fin?.note),avg=rated.length?rated.reduce((a,b)=>a+b.fin.note,0)/rated.length:0,crs=list.filter(b=>b.fin?.cr).length;
+  const big=list.filter(b=>b.pages).sort((a,c)=>c.pages-a.pages)[0];
+  const fav=list.filter(b=>b.fin?.note||b.fin?.cr).sort((a,c)=>(c.fin.note||0)-(a.fin.note||0)||(c.fin.cr?1:0)-(a.fin.cr?1:0)||(c.fin.t||0)-(a.fin.t||0))[0];
+  const bars=vitY!=='all'?[...'JFMAMJJASOND'].map((l,i)=>({l,v:list.filter(b=>new Date(b.fin.t).getMonth()===i).length,cur:+vitY===new Date().getFullYear()&&i===new Date().getMonth()}))
+    :yrs.length>1?[...yrs].reverse().map(y=>({l:String(y),v:all.filter(b=>yearOf(b)===y).length,cur:y===new Date().getFullYear()})):null;
+  const mx=bars?Math.max(1,...bars.map(x=>x.v)):1,pl=(n,a,b)=>n>1?b:a;
+  $('#vit').innerHTML=`<div class="hd"><div><h2 id="vitT">Vitrine des livres lus</h2><div class="au">${all.length?`${all.length} ${pl(all.length,'livre lu','livres lus')} · les mieux notés en haut`:'Les livres que tu as finis'}</div></div><button data-close="#vitV">Fermer</button></div>
+  ${all.length?`${yrs.length>1||vitY!=='all'||yrs[0]!==undefined?`<div class="yrs" role="group" aria-label="Période">${['all',...yrs].map(y=>`<button type="button" data-vy="${y}" aria-pressed="${String(y)===String(vitY)}">${y==='all'?'Tout':y}</button>`).join('')}</div>`:''}
+  <section class="bil" aria-label="Bilan">
+    ${fav?`<div class="yb"><span class="fcv">${coverHTML(fav)}</span><div><div class="k">${vitY==='all'?'Ton préféré':'Ton livre de '+vitY}</div><b>${esc(fav.title)}</b>${fav.fin.note?starsHTML(fav.fin.note):''}${fav.fin.cr?' <span style="color:var(--acc)">♥</span>':''}</div></div>`:''}
+    <div class="rts"><div><b>${list.length}</b><span>${pl(list.length,'livre lu','livres lus')}</span></div><div><b>${fmtT(T)||'0 min'}</b><span>de lecture</span></div><div><b>${Math.round(P)}</b><span>${pl(Math.round(P),'page lue','pages lues')}</span></div>
+      <div><b>${avg?n5(avg.toFixed(1))+' ★':'—'}</b><span>note moyenne</span></div><div><b>${crs}</b><span>${pl(crs,'coup de cœur','coups de cœur')}</span></div><div><b>${big?esc(big.title):'—'}</b><span>le plus gros${big?' · ≈ '+big.pages+' p.':''}</span></div></div>
+    ${bars?`<div class="rth" style="margin-top:12px">${vitY!=='all'?'Livres finis chaque mois':'Livres finis chaque année'}</div><div class="mo">${bars.map(x=>`<div class="rtd${x.cur?' td':''}${x.v?'':' z'}"><span class="v">${x.v||''}</span><i style="height:${Math.max(3,x.v/mx*100).toFixed(0)}%"></i><span class="l">${x.l}</span></div>`).join('')}</div>`:''}
+  </section>`:''}
+  ${list.length?`<p class="vhint">Touche un livre pour le noter, écrire ce que tu en as pensé ou le marquer coup de cœur.</p>${shelves([],W,bw,{lay:{lay:m,nr:Math.max(1,r0)}})}`
+    :`<p class="vhint">Aucun livre fini pour l’instant. Quand tu arrives à la dernière page d’un livre, il entre ici et tu peux le noter. Pour un livre déjà fini, touche-le en mode Ranger puis « Je l’ai fini ».</p>`}`;
+  $('#vitV').hidden=false;light($('#vit'));
+}
+$('#vitB').addEventListener('click',()=>openVit());
+$('#vit').addEventListener('click',e=>{const y=e.target.closest('[data-vy]');if(y){vitY=y.dataset.vy;openVit();return}const f=e.target.closest('[data-fiche]');if(f)openFiche(f.dataset.fiche)});
+/* fiche d'un livre lu : tout s'enregistre tout seul */
+let ficT=0,offArm=false;
+const ficheB=()=>books.find(x=>x.id===$('#fiche').dataset.id);
+const saveF=()=>{const b=ficheB();if(!b)return;clearTimeout(ficT);ficT=setTimeout(()=>putBook(b),300)};
+function openFiche(id,fresh){const b=books.find(x=>x.id===id);if(!b)return;if(!b.fin){b.fin={t:Date.now()};putBook(b)}offArm=false;
+  const F=b.fin,bt=bookTime(b.id),st=startOf(b),d0=t=>new Date(dayKey(t)+'T12:00').getTime(),days=st&&st<=F.t?Math.round((d0(F.t)-d0(st))/864e5)+1:0;
+  const info=[bt.t>=60?fmtT(bt.t)+' de lecture':'',bt.p?fmtP(bt.p):'',bt.spd?bt.spd+' pages/h':''].filter(Boolean).join(' · ');
+  $('#fiche').innerHTML=`${fresh?'<p class="k">Livre terminé, bravo !</p>':''}
+  <div class="eh"><span class="fcv">${coverHTML(b)}</span><div><h3 id="ficT" class="nm" style="font-size:20px">${esc(b.title)}</h3><div class="sub">${esc(b.author)}</div></div></div>
+  <label class="l">Ta note</label>
+  <div class="rate"><span class="big">${starsHTML(F.note||0)}<span class="hit" role="group" aria-label="Note sur 5">${[...Array(10)].map((_,i)=>`<button type="button" data-note="${(i+1)/2}" aria-label="${n5((i+1)/2)} sur 5"></button>`).join('')}</span></span><span class="rv" id="fnv"></span></div>
+  <button type="button" class="hrt" id="fcr" aria-pressed="${!!F.cr}">♥ Coup de cœur</button>
+  <label class="l" for="fcom">Ton commentaire</label>
+  <textarea id="fcom" placeholder="Ce que tu en as pensé, un passage qui t’a marqué…">${esc(F.com||'')}</textarea>
+  <p class="inf">Fini le <input type="date" id="fdt" value="${dayKey(F.t)}" max="${dayKey()}" aria-label="Date de fin">${days?` · lu en ${days} jour${days>1?'s':''}`:''}${info?'<br>'+info:''}</p>
+  <div class="row"><button type="button" class="del" id="foff">Retirer de la vitrine</button><button type="button" class="btn primary" id="fok">Fermer</button></div>`;
+  $('#fiche').dataset.id=id;paintNote(F.note);$('#ficheV').hidden=false}
+function paintNote(n){$('#fiche .big .sf').style.width=(n||0)/5*100+'%';$('#fnv').textContent=n?n5(n)+' / 5':'Touche une étoile';for(const x of $('#fiche').querySelectorAll('[data-note]'))x.setAttribute('aria-pressed',+x.dataset.note===n)}
+function closeFiche(){const b=ficheB();if(b){clearTimeout(ficT);putBook(b)}$('#ficheV').hidden=true;render();if(!$('#vitV').hidden)openVit()}
+$('#fiche').addEventListener('click',e=>{const b=ficheB();if(!b)return;
+  const n=e.target.closest('[data-note]');if(n){const v=+n.dataset.note;if(b.fin.note===v)delete b.fin.note;else b.fin.note=v;paintNote(b.fin.note);saveF();return}
+  if(e.target.closest('#fcr')){b.fin.cr=!b.fin.cr;if(!b.fin.cr)delete b.fin.cr;$('#fcr').setAttribute('aria-pressed',!!b.fin.cr);saveF();return}
+  if(e.target.closest('#foff')){if(!offArm){offArm=true;$('#foff').textContent='Toucher encore pour confirmer';return}b.fin.off=true;closeFiche();return}
+  if(e.target.closest('#fok'))closeFiche()});
+$('#fiche').addEventListener('input',e=>{const b=ficheB();if(!b)return;
+  if(e.target.id==='fcom'){b.fin.com=e.target.value;saveF()}
+  else if(e.target.id==='fdt'&&e.target.value){const d=new Date(e.target.value+'T12:00');if(!isNaN(d)){b.fin.t=d.getTime();saveF()}}});
+$('#ficheV').addEventListener('click',e=>{if(e.target===e.currentTarget)closeFiche()});
+$('#edit').addEventListener('click',e=>{const f=e.target.closest('[data-finish]');if(!f)return;const b=books.find(x=>x.id===f.dataset.finish);if(!b)return;
+  const fresh=!inVit(b);if(fresh){b.fin={...(b.fin||{}),t:Date.now()};delete b.fin.off;putBook(b)}closeV('#editV');render();openFiche(b.id,fresh)});
+
 /* ---------- sauvegarde ---------- */
 const bakSay=(t,ok)=>{const p=$('#bakSt');if(p){p.textContent=t;p.classList.toggle('ok',!!ok)}};
 async function paintBak(){const last=+ls.get('bak',0),pers=navigator.storage?.persisted?await navigator.storage.persisted().catch(()=>false):false;
@@ -1437,6 +1543,8 @@ async function importBak(file){
     if(JSON.stringify(t)!==JSON.stringify(std)){const last=[...books].filter(b=>b.last).sort((a,b)=>b.last-a.last)[0];if(last&&!last.rs){last.rs=t;await putBook(last)}
       ls.set('fs',19);ls.set('font','orig');ls.set('lh','n');ls.set('mg','n');useTypo(std)}}
   if(!db)say("Ce navigateur bloque le stockage : les livres importés seront oubliés à la fermeture.");
+  /* vitrine : les livres déjà finis y entrent, datés du dernier jour où ils ont été ouverts */
+  for(const b of books)if(!b.fin&&b.progress>=.995){b.fin={t:b.last||Date.now()};await putBook(b)}
   paintRT();setInterval(()=>{if(!$('#rtV').hidden||!R)paintRT()},60e3);
   render();await repairCovers();fillPages();
 })();
