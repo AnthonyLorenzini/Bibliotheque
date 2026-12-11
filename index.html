@@ -222,20 +222,24 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .fr .cv{width:100%;height:100%;border-radius:0;box-shadow:none}
 .fr::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgb(255 232 190/.2),transparent 38%,rgb(20 8 0/.1) 75%,rgb(20 8 0/.28));opacity:var(--lit,.7)}
 .fr::after{z-index:1}
-.pg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(255 235 200/.25),transparent 40%,rgb(0 0 0/.22));opacity:var(--lit,.7)}
+.pg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(255 246 226/.4),rgb(255 246 226/.1) 14%,transparent 30%,transparent 68%,rgb(40 20 0/.1) 88%,rgb(40 20 0/.24));opacity:var(--lit,.7)}
 .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.32),rgb(255 255 255/.16) 2.5%,rgb(0 0 0/.12) 5%,transparent 9%),linear-gradient(112deg,transparent 35%,rgb(255 255 255/.13) 48%,transparent 62%),rgb(0 0 0/var(--dim,0))}
 .sp{top:0;height:100%;width:calc(var(--bw)*var(--d));left:calc(var(--bw)*var(--d)/-2);transform:rotateY(-90deg);background:linear-gradient(90deg,rgb(0 0 0/.45),rgb(255 255 255/.1) 30%,rgb(0 0 0/.15) 70%,rgb(0 0 0/.5)),var(--tint,#555)}
-.pg{top:1.2%;height:97.6%;width:calc(var(--bw)*var(--d)*.96);left:calc(100% - var(--bw)*var(--d)*.48);transform:rotateY(90deg);background:linear-gradient(90deg,rgb(0 0 0/.25),transparent 25%,transparent 80%,rgb(0 0 0/.18)),repeating-linear-gradient(90deg,#f6f0e4 0 1.1px,#cfc3b0 1.1px 1.9px)}
+/* tranche des pages : papier crème, fines lignes irrégulières (deux trames qui ne tombent pas juste), pénombre étroite contre les deux couvertures */
+.pg{top:1.2%;height:97.6%;width:calc(var(--bw)*var(--d)*.96);left:calc(100% - var(--bw)*var(--d)*.48);transform:rotateY(90deg);background:linear-gradient(90deg,rgb(45 28 10/.34),rgb(45 28 10/.12) 2.5%,rgb(45 28 10/.03) 7%,transparent 12%,transparent 90%,rgb(45 28 10/.05) 95%,rgb(45 28 10/.18) 98.5%,rgb(45 28 10/.38)),repeating-linear-gradient(90deg,rgb(110 90 60/.17) 0 .45px,transparent .45px 1.6px),repeating-linear-gradient(90deg,rgb(110 90 60/.1) 0 .6px,transparent .6px 2.9px),#f1e9d8}
 /* marque-page glissé à la profondeur réelle de la lecture, contre la tranche : il sort du haut du livre juste au-dessus du trait visible sur la tranche */
-.rib{top:calc(var(--bw)*-.12);right:calc(var(--bw)*.012);width:calc(var(--bw)*.07);height:calc(var(--bw)*.3);transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr))));background:repeating-linear-gradient(90deg,rgb(255 255 255/.08) 0 .6px,transparent .6px 1.4px),linear-gradient(90deg,#5a0e25,#b02c52 28%,#f08aa5 45%,#c83f66 56%,#5e1028);clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%);-webkit-clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%)}
+.rib{top:calc(var(--bw)*-.12);right:0;width:calc(var(--bw)*.07);height:calc(var(--bw)*.3);transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr))));background:repeating-linear-gradient(90deg,rgb(255 255 255/.08) 0 .6px,transparent .6px 1.4px),linear-gradient(90deg,#5a0e25,#b02c52 28%,#f08aa5 45%,#c83f66 56%,#5e1028);clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%);-webkit-clip-path:polygon(0 0,50% 16%,100% 0,100% 100%,0 100%)}
 .bm-cuir .rib{top:calc(var(--bw)*-.17);width:calc(var(--bw)*.1);height:calc(var(--bw)*.36);clip-path:none!important;-webkit-clip-path:none!important;border-radius:calc(var(--bw)*.05) calc(var(--bw)*.05) 1px 1px;background:linear-gradient(90deg,#331a09,#7d4f2b 30%,#a87444 50%,#6f4220 72%,#2e1707)}
 .bm-cuir .rib::after{content:"";position:absolute;inset:7% 14% 0;border:1px dashed rgb(240 207 150/.75);border-bottom:0;border-radius:inherit}
 .bm-pompon .rib{top:calc(var(--bw)*-.14);width:calc(var(--bw)*.13);height:calc(var(--bw)*.34);clip-path:none!important;-webkit-clip-path:none!important;border-radius:1px;background:radial-gradient(circle at 50% 12%,#6a5034 0 calc(var(--bw)*.011),transparent calc(var(--bw)*.013)),linear-gradient(180deg,#fbf5e6,#e6d6b4);box-shadow:inset 0 0 0 1px #b8955a,inset 0 0 0 3px #fbf5e6,inset 0 0 0 3.6px #c9a560}
-.tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.027);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
+.tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
 .swing{transform-origin:12px 0;animation:swing 5s ease-in-out 2}@keyframes swing{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
 @media (prefers-reduced-motion:reduce){.swing{animation:none}}
 .done{position:absolute;right:5%;bottom:3.5%;width:calc(var(--bw)*.12);height:calc(var(--bw)*.12);border-radius:50%;background:rgb(15 10 8/.42);color:rgb(255 255 255/.9);font:600 calc(var(--bw)*.075)/calc(var(--bw)*.12) Figtree,sans-serif;font-style:normal;text-align:center;z-index:2}
-.rd .pg::after{content:"";position:absolute;top:-1%;height:24%;left:calc(var(--pr)*100%);width:max(1.5px,calc(var(--bw)*.014));background:linear-gradient(#7d1734,var(--acc) 70%,transparent)}
+/* sur la tranche, la part déjà lue (de la couverture au marque-page) est légèrement patinée et le marque-page la borne sur toute la hauteur :
+   la position du trait = le pourcentage lu */
+.rd{--bmc:#b02c52}.bm-cuir{--bmc:#7d4f2b}.bm-pompon{--bmc:#94702f}
+.rd .pg::after{content:"";position:absolute;left:0;top:-1.2%;bottom:0;width:calc(var(--pr)*100%);box-sizing:border-box;background:linear-gradient(90deg,rgb(170 125 60/.05),rgb(170 125 60/.16));border-right:max(2px,calc(var(--bw)*.024)) solid var(--bmc);box-shadow:1px 0 1.5px rgb(30 10 0/.3)}
 .tp{display:none;left:.8%;width:98%;height:calc(var(--bw)*var(--d)*.96);top:calc(var(--bw)*var(--d)*-.48 + 1.2%);transform:rotateX(90deg);background:linear-gradient(0deg,rgb(0 0 0/.12),transparent 40%),repeating-linear-gradient(0deg,#f7f1e6 0 1.2px,#ddd3c2 1.2px 2.1px)}
 /* ombres au sol dessinées dans l'espace 3D du livre : elles suivent exactement son empreinte en perspective.
    ft3 = contact (sombre, serré, avec un halo d'occlusion) ; fc3 = ombre portée vers l'arrière, déviée à l'opposé du spot */
@@ -538,7 +542,7 @@ const thick=b=>Math.min(.5,Math.max(.035,((b.pages||300)*.055+2)/145));
 const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
-  o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const pr=Math.min(.94,Math.max(.06,b.progress||0));
+  o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const pr=Math.min(.97,Math.max(.03,b.progress||0));
   return `<span class="pv${o.back?' back':''}" style="${o.depth?`transform:translateY(calc(var(--bw)*${(-.025*o.depth).toFixed(3)})) scale(${(1-.035*o.depth).toFixed(3)});`:''}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}"><span class="bk3${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?`<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
