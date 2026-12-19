@@ -256,6 +256,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 #arr{min-height:44px}
 #arr[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* formats de livre, réglages d'une saga */
+.erf{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:14px;cursor:pointer;text-align:center}.erf input{position:absolute;inset:0;opacity:0;cursor:pointer}.erh{margin:6px 2px 0;font-size:12px;line-height:1.35;color:var(--mute)}
 .fmts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fmts button{min-height:40px;padding:0 6px;font-size:14px;border-radius:10px}.fmts [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sctl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px 24px;margin:-6px 0 20px;padding:14px 16px;border-radius:14px;background:rgb(255 252 245/.5);border:1px solid rgb(120 90 60/.16)}
 @media(max-width:640px){.sctl{grid-template-columns:1fr}}
@@ -941,12 +942,19 @@ function openEdit(id){
   $('#edit').innerHTML=`<div class="eh"><label class="pick" title="Changer la couverture">${coverHTML(b)}<span>Changer</span><input id="ec" type="file" accept="image/*"></label><div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}${b.pages?' · '+pagesTxt(b):''}</div></div></div>
   <div class="st"><div><label class="l" for="es">Saga</label><input id="es" list="sl" value="${esc(b.series)}" placeholder="Aucune" autocomplete="off"></div><div><label class="l" for="ei">Tome</label><input id="ei" inputmode="decimal" value="${b.idx??''}"></div></div>
   <label class="l">Format</label><div class="fmts" id="efmt">${fmtBtns(b.fmt||'std')}</div>
+  <label class="l">Fichier du livre</label><label class="erf">Remplacer par une autre version (EPUB)…<input id="erf" type="file" accept=".epub,application/epub+zip"></label><p class="erh" id="erh">Ta page, ta progression, ton temps de lecture, ta note et sa place sur l’étagère sont gardés.</p>
   <datalist id="sl">${[...sagas().values()].map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
   ${others.length?`<div class="also"><p>Ranger aussi dans cette saga${b.author?' (même auteur)':''} :</p>${others.map(x=>`<label class="ar"><input type="checkbox" data-also="${esc(x.id)}" ${b.series&&x.series&&sKey(x)===sKey(b)?'checked':''}><span>${esc(x.title)}</span><input class="n" inputmode="decimal" placeholder="Tome" aria-label="Tome" data-idx="${esc(x.id)}" value="${x.idx??''}"></label>`).join('')}</div>`:''}
   <div class="row"><button type="button" class="del" data-del="${esc(b.id)}">Retirer</button><button type="button" data-finish="${esc(b.id)}">${inVit(b)?'Sa fiche':'Je l’ai fini'}</button><button type="button" data-close="#editV">Annuler</button><button class="btn primary">Enregistrer</button></div>`;
   $('#edit').dataset.id=id;$('#edit').dataset.fmt=b.fmt||'std';$('#editV').hidden=false;
   $('#efmt').addEventListener('click',e=>{const x=e.target.closest('[data-fmt]');if(!x)return;$('#edit').dataset.fmt=x.dataset.fmt;$('#efmt').querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===x))});
   $('#es').addEventListener('input',()=>{const k=key($('#es').value);for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);cb.checked=!!(k&&x?.series&&sKey(x)===k)}});
+  /* nouvelle version du fichier (ex. images retravaillées) : on garde l'identifiant du livre, donc tout ce qui y est rattaché */
+  $('#erf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#erh').textContent='Lecture du nouveau fichier…';
+    let n;try{n=await parseEpub(f)}catch(err){$('#erh').textContent='Ce fichier est illisible, rien n’a été changé.';return}
+    if(n.title&&b.title&&n.title.trim().toLowerCase()!==b.title.trim().toLowerCase()&&!confirm(`Le nouveau fichier s’appelle « ${n.title} ». Remplacer quand même « ${b.title} » ?`)){$('#erh').textContent='Rien n’a été changé.';return}
+    await putFile(b.id,f);b.spine=n.spine;if(n.pages)b.pages=n.pages;if(!b.customCover&&n.cover){b.cover=n.cover;b.tint=n.tint||await tintOf(n.cover);if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}}
+    await putBook(b);$('.pick .cv').outerHTML=coverHTML(b);render();$('#erh').textContent='C’est fait : le livre utilise maintenant le nouveau fichier, ta progression est intacte.'});
   $('#ec').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;b.cover=f.slice(0,f.size,f.type||'image/jpeg');b.customCover=true;b.tint=await tintOf(b.cover);if(covers.has(b.id)){URL.revokeObjectURL(covers.get(b.id));covers.delete(b.id)}await putBook(b);$('.pick .cv').outerHTML=coverHTML(b);render()});
 }
 $('#edit').addEventListener('submit',async e=>{e.preventDefault();const b=books.find(x=>x.id===e.target.dataset.id);if(!b)return;
