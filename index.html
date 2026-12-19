@@ -389,7 +389,7 @@ html.reading body>:not(#reader){visibility:hidden}
 /* zoom sur une image du livre */
 #zoomV{position:absolute;inset:0;z-index:12;background:rgb(12 9 7/.94);touch-action:none;overflow:hidden;animation:fade .18s;-webkit-user-select:none;user-select:none}
 #zoomV[hidden]{display:none}
-#zimg{position:absolute;left:50%;top:50%;max-width:none;max-height:none;background:#fbf8f2;box-shadow:0 20px 50px -10px rgb(0 0 0/.6);transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}
+#zimg{position:absolute;left:50%;top:50%;max-width:none;max-height:none;background:#fbf8f2;box-shadow:0 20px 50px -10px rgb(0 0 0/.6);-webkit-user-drag:none;pointer-events:none;image-rendering:auto}
 #zx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;width:46px;height:46px;min-width:0;padding:0;border-radius:50%;font-size:26px;line-height:1;background:rgb(255 255 255/.14)!important;color:#fff!important;border:0!important}
 #zh{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font-size:13px;color:rgb(255 255 255/.6);pointer-events:none;transition:opacity .4s}
 #page{position:absolute;inset:0;touch-action:none}
@@ -1345,11 +1345,12 @@ document.addEventListener('keydown',e=>{if($('#reader').hidden){if(e.key==='Esca
 const Z={s:1,x:0,y:0,pts:new Map(),g:null,tap:0,tx:0,ty:0,moved:false};
 function openZoom(im){const r=im.getBoundingClientRect();if(r.width<48&&r.height<48)return false;
   const src=im.localName==='img'?(im.currentSrc||im.src):(im.getAttribute('href')||im.getAttributeNS('http://www.w3.org/1999/xlink','href'));if(!src)return false;
-  const z=$('#zimg');z.style.width=z.style.height='';z.onload=()=>{const v=$('#zoomV'),f=Math.min(v.clientWidth*.94/z.naturalWidth,v.clientHeight*.86/z.naturalHeight,4);z.style.width=Math.round(z.naturalWidth*f)+'px';z.style.height=Math.round(z.naturalHeight*f)+'px'};z.src=src;Z.s=1;Z.x=Z.y=0;Z.pts.clear();Z.g=null;zApply();$('#zoomV').hidden=false;$('#zh').style.opacity=1;setTimeout(()=>$('#zh').style.opacity=0,2600);rtCredit();return true}
+  const z=$('#zimg');z.style.width=z.style.height='';Z.bw=Z.bh=0;z.onload=()=>{const v=$('#zoomV'),f=Math.min(v.clientWidth*.94/z.naturalWidth,v.clientHeight*.86/z.naturalHeight,1);Z.bw=z.naturalWidth*f;Z.bh=z.naturalHeight*f;zApply()};z.src=src;Z.s=1;Z.x=Z.y=0;Z.pts.clear();Z.g=null;zApply();$('#zoomV').hidden=false;$('#zh').style.opacity=1;setTimeout(()=>$('#zh').style.opacity=0,2600);rtCredit();return true}
 function closeZoom(){const v=$('#zoomV');if(!v||v.hidden)return;v.hidden=true;$('#zimg').removeAttribute('src');Z.pts.clear()}
-function zClamp(){const z=$('#zimg'),v=$('#zoomV'),w=z.offsetWidth*Z.s,h=z.offsetHeight*Z.s,mx=Math.max(0,(w-v.clientWidth)/2+20),my=Math.max(0,(h-v.clientHeight)/2+20);
+function zClamp(){const v=$('#zoomV'),w=Z.bw*Z.s,h=Z.bh*Z.s,mx=Math.max(0,(w-v.clientWidth)/2+20),my=Math.max(0,(h-v.clientHeight)/2+20);
   Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y))}
-function zApply(anim){const z=$('#zimg');z.style.transition=anim?'transform .28s cubic-bezier(.3,.7,.3,1)':'none';z.style.transform=`translate(-50%,-50%) translate(${Z.x.toFixed(1)}px,${Z.y.toFixed(1)}px) scale(${Z.s.toFixed(3)})`}
+/* l'image est redessinée à sa vraie taille à chaque zoom (largeur et hauteur réelles, pas une loupe sur une petite image) : elle reste nette jusqu'à sa résolution d'origine */
+function zApply(anim){const z=$('#zimg');if(!Z.bw)return;z.style.transition=anim?'width .28s cubic-bezier(.3,.7,.3,1),height .28s cubic-bezier(.3,.7,.3,1),transform .28s cubic-bezier(.3,.7,.3,1)':'none';z.style.width=(Z.bw*Z.s).toFixed(1)+'px';z.style.height=(Z.bh*Z.s).toFixed(1)+'px';z.style.transform=`translate(-50%,-50%) translate(${Math.round(Z.x)}px,${Math.round(Z.y)}px)`}
 /* zoomer autour d'un point de l'écran : ce point reste sous le doigt */
 function zAt(s,px,py){const v=$('#zoomV').getBoundingClientRect(),cx=px-v.left-v.width/2,cy=py-v.top-v.height/2,ns=Math.min(6,Math.max(1,s)),k=ns/Z.s;
   Z.x=cx-(cx-Z.x)*k;Z.y=cy-(cy-Z.y)*k;Z.s=ns;if(ns===1)Z.x=Z.y=0;zClamp()}
