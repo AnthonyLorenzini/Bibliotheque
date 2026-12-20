@@ -53,11 +53,15 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .rth{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
 .rtl{list-style:none;margin:0;padding:0}.rtl li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rtl li span:last-child{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rtn{font-size:12px;color:var(--mute);margin:14px 0 10px;line-height:1.45}
+#arr[aria-pressed="false"]{display:none}
+#shelf{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#shelf:not(.arr)>.count{display:none}
+#status:empty{min-height:0}
 #status{max-width:1240px;margin:auto;padding:0 max(5vw,16px);color:var(--mute);font-size:14px;min-height:22px}
 </style>
 <header class="top">
   <div class="tt"><h1>Ma bibliothèque</h1><button id="rtB" class="rtb" aria-label="Temps de lecture"></button></div>
-  <div style="display:flex;gap:10px;align-items:center"><button id="vitB">Carnet</button><button id="bakB">Sauvegarde</button><button id="decoB">Décorer</button><button id="arr" aria-pressed="false">Ranger</button><label class="btn primary" style="white-space:nowrap;gap:0">Importer<span class="lg">&nbsp;des EPUB</span><input id="file" type="file" accept=".epub,application/epub+zip" multiple></label></div>
+  <div style="display:flex;gap:10px;align-items:center"><button id="vitB">Carnet</button><button id="bakB">Sauvegarde</button><button id="decoB">Décorer</button><button id="arr" class="primary" aria-pressed="false">Terminé</button><label class="btn primary" style="white-space:nowrap;gap:0">Importer<span class="lg">&nbsp;des EPUB</span><input id="file" type="file" accept=".epub,application/epub+zip" multiple></label></div>
 </header>
 <p id="status" aria-live="polite"></p>
 <div id="layb" hidden>
@@ -971,10 +975,8 @@ function sagaItem(k,name,list,i,bw,maxW,tfo){
   return {w,k:K,html:`<button class="slot" data-saga="${esc(k)}" style="width:${w.toFixed(1)}px" aria-label="Saga ${esc(name)}">${books3}</button>`,tag:`<span class="tag">${esc(name)} · ${list.length}${prog}</span>`};
 }
 function render(){
-  const hero=$('#hero'),recent=[...books].filter(b=>b.last).sort((a,b)=>b.last-a.last)[0],W=$('#shelf').clientWidth||window.innerWidth;
-  if(recent){const hb=W>600?40:34;hero.hidden=false;hero.innerHTML=`<div class="hc"><button class="slot hbk" data-open="${esc(recent.id)}" style="--bw:${hb}px;width:${hb+8}px;height:${Math.round(hb*1.5)+4}px" aria-label="Ouvrir ${esc(recent.title)}"><div class="stage">${book3d(recent,{ry:-22,rib:false,fmt:false})}</div></button><div class="hi"><div class="k">En cours</div><div class="ht">${esc(recent.title)}</div><div class="hs">${esc(recent.author)}${recent.series?` · ${esc(recent.series)}${recent.idx!=null?', tome '+recent.idx:''}`:''}</div><div class="hp"><div class="bar"><i style="width:${pct(recent)}%"></i></div><span>${pct(recent)} %</span></div></div><button class="btn primary" data-open="${esc(recent.id)}">Continuer</button></div>`;
-    hero.querySelector('.pv').style.position='relative'}
-  else hero.hidden=true;
+  const hero=$('#hero'),W=$('#shelf').clientWidth||window.innerWidth;
+  hero.hidden=true;
   const sh=$('#shelf'),bw=Math.round(bwFor(W)*bsz);
   if(!books.length){sh.innerHTML=shelves([],W,bw);sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
   const S=sagas(),solo=books.filter(b=>!b.series);
@@ -1035,12 +1037,20 @@ function refresh(){render();if(!$('#sagaV').hidden){const s=books.find(b=>b.id==
 let delArm=null;
 function addDecor(t){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=getDecor().length;
   setDecor([...getDecor(),{id,t,row:-1,x:Math.min(.88,.14+(n%5)*.18)}]);closeV('#decoV');
-  if(!arrange){arrange=true;$('#arr').setAttribute('aria-pressed','true');paintLay()}render();say(`${DECOR[t].name} posé sur le meuble : fais-le glisser où tu veux, puis touche « Ranger » pour terminer.`);
+  if(!arrange){arrange=true;$('#arr').setAttribute('aria-pressed','true');paintLay()}render();say(`${DECOR[t].name} posé sur le meuble : fais-le glisser où tu veux, puis touche « Terminé » pour terminer.`);
   setTimeout(()=>document.querySelector(`[data-deco="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),80)}
 $('#decoB').addEventListener('click',()=>{$('#decoBox').innerHTML=`<h3 id="decoT">Ajouter une décoration</h3><p>L’objet se pose sur le dessus du meuble : fais-le ensuite glisser où tu veux, sur n’importe quelle étagère. Le × le retire.</p><p class="rs-l" style="margin:4px 0 8px;font-weight:700">Marque-page</p><div class="bmgrid">${Object.entries(BM).map(([k,n])=>`<button type="button" data-bm="${k}" aria-pressed="${k===bmStyle}"><span class="bmp">${bmReaderSVG(k)}</span><span>${n}</span></button>`).join('')}</div><p class="rs-l" style="margin:16px 0 8px;font-weight:700">Objets</p><div class="dgrid">${Object.entries(DECOR).map(([k,D])=>`<button type="button" data-adddeco="${k}">${decorSVG(k,Math.min(100,96*Math.min(1,D.h/.8)+20))}<span>${esc(D.name)}</span></button>`).join('')}</div><div class="row" style="margin-top:14px;display:flex;justify-content:flex-end"><button type="button" data-close="#decoV">Fermer</button></div>`;$('#decoV').hidden=false});
 function paintLay(){$('#layb').hidden=!arrange;$('#szr').value=Math.round(bsz*100);$('#szv').textContent=Math.round(bsz*100)+' %';$('#zr').value=Math.round(vz*100);$('#mlr').value=Math.round(mlen*100);$('#mlv').textContent=Math.round(mlen*100)+' %';$('#zv').textContent=Math.round(vz*100)+' %';
   document.querySelectorAll('#layb [data-set=tom] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tom))}
-$('#arr').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttribute('aria-pressed',arrange);paintLay();render()});
+$('#arr').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttribute('aria-pressed',arrange);paintLay();render();if(!arrange)say('')});
+/* appui long sur le meuble = passer en mode rangement (remplace le bouton « Ranger ») ; le toucher qui suit est ignoré pour ne pas ouvrir le livre */
+{let lp=null,eatClick=0;const lpEnd=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+  $('#shelf').addEventListener('pointerdown',e=>{if(arrange||e.button>0||tp.size>1){lpEnd();return}lpEnd();lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;arrange=true;eatClick=Date.now();$('#arr').setAttribute('aria-pressed','true');paintLay();render();
+    say('Mode rangement : fais glisser les livres et les décors, touche un livre pour sa fiche. Touche « Terminé » pour finir.')},550)}});
+  $('#shelf').addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)lpEnd()});
+  for(const ev of ['pointerup','pointercancel','pointerleave'])$('#shelf').addEventListener(ev,()=>{lpEnd();if(eatClick)setTimeout(()=>{eatClick=0},400)});
+  $('#shelf').addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<1500){eatClick=0;e.stopPropagation();e.preventDefault()}},true)}
 let szT=0;$('#szr').addEventListener('input',e=>{bsz=+e.target.value/100;ls.set('bsz',bsz);$('#szv').textContent=e.target.value+' %';clearTimeout(szT);szT=setTimeout(render,70)});
 $('#mlr').addEventListener('input',e=>{mlen=+e.target.value/100;ls.set('mlen',mlen);$('#mlv').textContent=e.target.value+' %';applyLen();clearTimeout(szT);szT=setTimeout(render,90)});
 $('#zr').addEventListener('input',e=>{vz=+e.target.value/100;ls.set('vz',vz);$('#zv').textContent=e.target.value+' %';applyZoom()});
@@ -1629,7 +1639,7 @@ function openVit(){
     ${bars?`<div class="rth" style="margin-top:12px">${vitY!=='all'?'Livres finis chaque mois':'Livres finis chaque année'}</div><div class="mo">${bars.map(x=>`<div class="rtd${x.cur?' td':''}${x.v?'':' z'}"><span class="v">${x.v||''}</span><i style="height:${Math.max(3,x.v/mx*100).toFixed(0)}%"></i><span class="l">${x.l}</span></div>`).join('')}</div>`:''}
   </section>`:''}
   ${list.length?`<p class="vhint">Touche un livre pour le noter, écrire ce que tu en as pensé ou le marquer coup de cœur. Glisse le doigt pour tourner les pages.</p>${body}`
-    :`<p class="vhint">Aucun livre fini pour l’instant. Quand tu arrives à la dernière page d’un livre, il entre dans le carnet et tu peux le noter. Pour un livre déjà fini, touche-le en mode Ranger puis « Je l’ai fini ».</p>`}`;
+    :`<p class="vhint">Aucun livre fini pour l’instant. Quand tu arrives à la dernière page d’un livre, il entre dans le carnet et tu peux le noter. Pour un livre déjà fini, fais un appui long sur l’étagère, touche-le puis « Je l’ai fini ».</p>`}`;
   $('#vitV').hidden=false;
 }
 $('#vitB').addEventListener('click',()=>openVit());
