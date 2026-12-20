@@ -234,6 +234,9 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .bm-cuir .rib{top:calc(var(--bw)*-.17);width:calc(var(--bw)*.1);height:calc(var(--bw)*.36);clip-path:none!important;-webkit-clip-path:none!important;border-radius:calc(var(--bw)*.05) calc(var(--bw)*.05) 1px 1px;background:linear-gradient(90deg,#331a09,#7d4f2b 30%,#a87444 50%,#6f4220 72%,#2e1707)}
 .bm-cuir .rib::after{content:"";position:absolute;inset:7% 14% 0;border:1px dashed rgb(240 207 150/.75);border-bottom:0;border-radius:inherit}
 .bm-pompon .rib{top:calc(var(--bw)*-.14);width:calc(var(--bw)*.13);height:calc(var(--bw)*.34);clip-path:none!important;-webkit-clip-path:none!important;border-radius:1px;background:radial-gradient(circle at 50% 12%,#6a5034 0 calc(var(--bw)*.011),transparent calc(var(--bw)*.013)),linear-gradient(180deg,#fbf5e6,#e6d6b4);box-shadow:inset 0 0 0 1px #b8955a,inset 0 0 0 3px #fbf5e6,inset 0 0 0 3.6px #c9a560}
+/* photomaton : la bande photo glissée entre les pages à la profondeur de lecture, qui dépasse de biais par la tranche (côté pages) */
+.bm-photo .rib{top:calc(var(--bw)*.12);right:calc(var(--bw)*-.08);width:calc(var(--bw)*.26);height:calc(var(--bw)*.8125);clip-path:none!important;-webkit-clip-path:none!important;background:url(marque-page-photo.jpg) center/100% 100% #fbfaf6;border-radius:1px;transform-origin:30% 92%;transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr)))) rotate(12deg);box-shadow:0 0 0 .5px rgb(0 0 0/.18),2px 3px 5px rgb(20 8 0/.4)}
+.bm-photo .rib::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 55%,rgb(0 0 0/.1) 72%,rgb(255 255 255/.12) 86%,transparent 96%)}
 .tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
 .swing{transform-origin:12px 0;animation:swing 5s ease-in-out 2}@keyframes swing{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
 @media (prefers-reduced-motion:reduce){.swing{animation:none}}
@@ -301,7 +304,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .ar input.n{min-height:36px;padding:0 8px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 #decoBox h3{font-size:24px;margin:2px 0 6px}#decoBox>p{margin:0 0 14px;color:var(--mute);line-height:1.45}
-.bmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bmgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .bmgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 6px 10px;min-height:0;height:auto;background:#fbf8f2;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;overflow:hidden}
 .bmgrid [aria-pressed=true]{border:2px solid var(--acc)}.bmp{display:block;height:104px;overflow:hidden;line-height:0;filter:drop-shadow(1px 3px 2px rgb(0 0 0/.3))}.bmp svg{transform-origin:top center;transform:scale(.8)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -1075,11 +1078,13 @@ function decorDrop(e){if(!dd||e.pointerId!==dd.pid)return;const d=dd;dd=null;doc
 window.addEventListener('pointerup',decorDrop);window.addEventListener('pointercancel',decorDrop);
 
 
-/* ---------- marque-pages : trois modèles au choix (étagère + lecteur) ---------- */
-const BM={satin:'Ruban de satin',pompon:'Carte à pompon',cuir:'Cuir cousu'};
+/* ---------- marque-pages : quatre modèles au choix (étagère + lecteur) ---------- */
+const BM={satin:'Ruban de satin',pompon:'Carte à pompon',cuir:'Cuir cousu',photo:'Photomaton'};
 let bmStyle=ls.get('bm','satin');if(!BM[bmStyle])bmStyle='satin';
 const tasselSVG=(u,w,h)=>`<svg viewBox="0 0 24 96" width="${w}" height="${h}" aria-hidden="true"><defs>${lg(`ta${u}c`,[[0,'#4f0d1e'],[.5,'#a8304f'],[1,'#4f0d1e']])}${lg(`ta${u}g`,[[0,'#8c6a24'],[.5,'#f3d37e'],[1,'#8c6a24']])}</defs><g class="swing"><path d="M12 0C11 14 13 26 12 40" stroke="url(#ta${u}c)" stroke-width="1.6" fill="none"/><ellipse cx="12" cy="44" rx="4.2" ry="4.8" fill="url(#ta${u}c)"/><rect x="7.6" y="47.5" width="8.8" height="4" rx="1" fill="url(#ta${u}g)"/>${Array.from({length:13},(_,k)=>{const x=8.2+k*.63;return `<path d="M${x.toFixed(2)} 51Q${(x+(k-6)*.35).toFixed(2)} 72 ${(x+(k-6)*.6).toFixed(2)} 94" stroke="${k%3?'#8e2442':'#c2496a'}" stroke-width=".9" fill="none"/>`}).join('')}<path d="M12 52V92" stroke="#e48aa2" stroke-opacity=".35" stroke-width=".6"/></g></svg>`;
 function bmReaderSVG(st,u=++decUid){
+  /* photomaton : la bande pend du haut de l'écran, légèrement de biais, le haut glissé dans le livre */
+  if(st==='photo')return `<svg viewBox="0 0 54 112" width="54" height="112" aria-hidden="true"><defs>${lg(`ph${u}t`,[[0,'#000',.3],[1,'#000',0]],0,1)}</defs><g transform="rotate(3 27 0)"><image href="marque-page-photo.jpg" x="0" y="-58" width="54" height="168.75" preserveAspectRatio="none"/><rect x="0" y="-58" width="54" height="168.75" fill="none" stroke="rgb(0 0 0/.15)" stroke-width=".5"/><rect x="0" y="-2" width="54" height="14" fill="url(#ph${u}t)"/></g></svg>`;
   if(st==='cuir')return `<svg viewBox="0 0 34 136" width="34" height="136" aria-hidden="true"><defs>${lg(`rc${u}l`,[[0,'#331a09'],[.3,'#7d4f2b'],[.5,'#a87444'],[.72,'#6f4220'],[1,'#2e1707']])}${nF(`rc${u}n`,'.12 .05 0',.55,1.3)}</defs><path d="M1 0H33V114Q33 135 17 135Q1 135 1 114Z" fill="url(#rc${u}l)"/><path d="M1 0H33V114Q33 135 17 135Q1 135 1 114Z" filter="url(#rc${u}n)"/><path d="M5 0V113Q5 130 17 130Q29 130 29 113V0" stroke="#f0cf96" stroke-opacity=".8" stroke-width="1" stroke-dasharray="3 2.4" fill="none"/>
     <g transform="translate(17 108)"><path d="M0-8L2.2-2.6 8-2.4 3.4 1.2 5 7 0 3.6-5 7-3.4 1.2-8-2.4-2.2-2.6Z" fill="#000" opacity=".35" transform="translate(.6 .7)"/><path d="M0-8L2.2-2.6 8-2.4 3.4 1.2 5 7 0 3.6-5 7-3.4 1.2-8-2.4-2.2-2.6Z" fill="#9a6a3c"/><path d="M0-8L2.2-2.6 8-2.4" stroke="#e6bb84" stroke-opacity=".6" stroke-width=".6" fill="none"/></g><rect x="1" y="0" width="32" height="10" fill="rgb(0 0 0/.35)"/></svg>`;
   if(st==='pompon')return `<svg viewBox="0 0 46 190" width="46" height="190" aria-hidden="true"><defs>${lg(`rp${u}c`,[[0,'#fbf5e6'],[1,'#e6d6b4']],0,1)}</defs><rect x="5" y="-2" width="36" height="74" rx="1.5" fill="url(#rp${u}c)"/><rect x="5" y="-2" width="36" height="74" rx="1.5" fill="none" stroke="#b8955a"/><rect x="8.5" y="0" width="29" height="68.5" fill="none" stroke="#c9a560" stroke-width=".7"/><path d="M23 20L25 25 30 25 26 28 27.5 33 23 30 18.5 33 20 28 16 25 21 25Z" fill="#c9a560" opacity=".8"/><path d="M14 42H32M16 46H30" stroke="#b8955a" stroke-width=".6" opacity=".7"/><circle cx="23" cy="60" r="2.3" fill="#7a6040"/><rect x="5" y="-2" width="36" height="10" fill="rgb(0 0 0/.18)"/><g transform="translate(11 60)">${tasselSVG(u,24,126).replace(/^<svg[^>]*>/,'<g>').replace(/<\/svg>$/,'</g>')}</g></svg>`;
