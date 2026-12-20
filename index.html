@@ -235,12 +235,18 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .bm-cuir .rib::after{content:"";position:absolute;inset:7% 14% 0;border:1px dashed rgb(240 207 150/.75);border-bottom:0;border-radius:inherit}
 .bm-pompon .rib{top:calc(var(--bw)*-.14);width:calc(var(--bw)*.13);height:calc(var(--bw)*.34);clip-path:none!important;-webkit-clip-path:none!important;border-radius:1px;background:radial-gradient(circle at 50% 12%,#6a5034 0 calc(var(--bw)*.011),transparent calc(var(--bw)*.013)),linear-gradient(180deg,#fbf5e6,#e6d6b4);box-shadow:inset 0 0 0 1px #b8955a,inset 0 0 0 3px #fbf5e6,inset 0 0 0 3.6px #c9a560}
 /* photomaton : la bande photo glissée entre les pages à la profondeur de lecture, qui dépasse de biais par la tranche (côté pages) */
-.bm-photo .rib{top:calc(var(--bw)*.12);right:calc(var(--bw)*-.035);width:calc(var(--bw)*.26);height:calc(var(--bw)*.8125);clip-path:none!important;-webkit-clip-path:none!important;background:url(marque-page-photo.jpg) center/100% 100% #fbfaf6;border-radius:1px;transform-origin:30% 92%;transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr)))) rotate(9deg);box-shadow:0 0 0 .5px rgb(0 0 0/.18)}
+.bm-photo .rib{top:calc(var(--bw)*var(--my,.12));right:calc(var(--bw)*var(--mx,-.035));width:calc(var(--bw)*.26);height:calc(var(--bw)*.8125);clip-path:none!important;-webkit-clip-path:none!important;background:url(marque-page-photo.jpg) center/100% 100% #fbfaf6;border-radius:1px;transform-origin:var(--mo,30% 92%);transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr)))) rotate(var(--ma,9deg));box-shadow:0 0 0 .5px rgb(0 0 0/.18)}
 /* l'ombre du livre sur le fond passe derrière la bande (sinon elle l'assombrit d'un rectangle) ; la bande projette sa propre ombre, de biais comme elle */
 .slot .pv.bmph::after{z-index:-1}
-.rsh{top:calc(var(--bw)*.12);right:calc(var(--bw)*-.035);width:calc(var(--bw)*.26);height:calc(var(--bw)*.8125);transform-origin:30% 92%;transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr)) - 1px)) translate(calc(var(--bw)*.035),calc(var(--bw)*.02)) rotate(9deg);background:rgb(14 6 0/.38);filter:blur(calc(var(--bw)*.018));border-radius:2px;pointer-events:none}
+.rsh{top:calc(var(--bw)*var(--my,.12));right:calc(var(--bw)*var(--mx,-.035));width:calc(var(--bw)*.26);height:calc(var(--bw)*.8125);transform-origin:var(--mo,30% 92%);transform:translateZ(calc(var(--bw)*var(--d)*(.5 - var(--pr)) - 1px)) translate(calc(var(--bw)*.035),calc(var(--bw)*.02)) rotate(var(--ma,9deg));background:rgb(14 6 0/.38);filter:blur(calc(var(--bw)*.018));border-radius:2px;pointer-events:none}
 /* sur la tranche : les pages s'écartent un peu là où la bande est glissée (fente sombre, bord de page éclairé, léger creux de chaque côté) */
 .bm-photo .pg::after{content:"";position:absolute;z-index:1;top:.8%;bottom:.8%;left:calc(var(--pr)*100% - var(--bw)*.02);width:calc(var(--bw)*.04);pointer-events:none;background:linear-gradient(90deg,rgb(70 50 30/0),rgb(70 50 30/.25) 22%,rgb(22 12 3/.9) 40%,rgb(22 12 3/.9) 58%,rgb(255 251 240/.95) 64%,rgb(70 50 30/.15) 80%,rgb(70 50 30/0));border-radius:1px}
+/* positions du photomaton, au choix par livre (« Varié » en tire une stable d'après le livre) */
+.mp-coteb{--my:.6;--mo:30% 8%;--ma:-9deg}
+.mp-haut{--my:-.15;--mx:.1;--mo:50% 100%;--ma:0deg}
+.mp-hautd{--my:-.14;--mx:.2;--mo:50% 100%;--ma:8deg}
+.mp-hautg{--my:-.13;--mx:.05;--mo:50% 100%;--ma:-6deg}
+.mp-haut .pg::after,.mp-hautd .pg::after,.mp-hautg .pg::after{opacity:.6}
 .bm-photo .rib::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 55%,rgb(0 0 0/.1) 72%,rgb(255 255 255/.12) 86%,transparent 96%)}
 .tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
 .swing{transform-origin:12px 0;animation:swing 5s ease-in-out 2}@keyframes swing{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
@@ -592,7 +598,7 @@ async function fillPages(){let ch=false;for(const b of books.filter(b=>!b.pages|
 $('#file').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';let ok=0,inS=0,bad=[];
   for(const [n,f] of fs.entries()){say(`Import ${n+1} / ${fs.length} : ${f.name}`);
-    try{const b=await parseEpub(f);const old=books.find(x=>x.id===b.id);if(old){b.pos=old.pos;b.progress=old.progress;b.last=old.last;b.fin=old.fin;b.st=old.st}
+    try{const b=await parseEpub(f);const old=books.find(x=>x.id===b.id);if(old){b.pos=old.pos;b.progress=old.progress;b.last=old.last;b.fin=old.fin;b.st=old.st;b.bmp=old.bmp}
       books=books.filter(x=>x.id!==b.id).concat(b);await putFile(b.id,f);await putBook(b);ok++;if(b.series)inS++}
     catch(err){bad.push(f.name)}}
   say(`${ok} livre${ok>1?'s':''} ajouté${ok>1?'s':''}, dont ${inS} rangé${inS>1?'s':''} dans une saga.`+(bad.length?` Illisible : ${bad.join(', ')}.`:'')+(db?'':' Attention : ce navigateur ne garde pas les livres après fermeture.'));
@@ -616,12 +622,14 @@ const fmtK=b=>(FMT[b.fmt]||FMT.std)[0];
 const fmtBtns=cur=>Object.entries(FMT).map(([k,[,l]])=>`<button type="button" data-fmt="${k}" aria-pressed="${cur===k}">${l}</button>`).join('');
 const thick=b=>{const s=fmtS(b);return Math.min(.54,Math.max(.035,((b.pages||300)*(s==='poche'?.06:.055)+2)/145))+(s==='relie'?(b.fmt==='beau'?.044:.036):0)};
 const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
+const BMP={auto:'Varié',cote:'Côté, de biais',coteb:'Côté, vers le bas',haut:'Haut, droit',hautd:'Haut, de biais',hautg:'Haut, incliné'};
+const bmpOf=b=>BMP[b.bmp]&&b.bmp!=='auto'?b.bmp:['cote','haut','hautd','coteb','hautg'][hue(b.id||b.title||'')%5];
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const pr=Math.min(.97,Math.max(.03,b.progress||0)),k=o.fmt===false?1:fmtK(b);
   /* le format agrandit ou réduit tout le livre depuis son coin bas gauche (il reste posé au même endroit) */
   const ty=o.depth?-.025*o.depth:o.back?-.07:0,sc=(o.depth?1-.035*o.depth:o.back?.93:1)*k,tf=(o.depth||k!==1)?`transform:translateX(calc(var(--bw)*${((k-1)/2).toFixed(3)})) translateY(calc(var(--bw)*${ty.toFixed(3)})) scale(${sc.toFixed(3)});`:'';
-  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?'<span class="f rsh"></span>':''}<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' mp-'+bmpOf(b):''):''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?'<span class="f rsh"></span>':''}<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
 const pct=b=>Math.round((b.progress||0)*100);
@@ -993,12 +1001,14 @@ function openEdit(id){
   $('#edit').innerHTML=`<div class="eh"><label class="pick" title="Changer la couverture">${coverHTML(b)}<span>Changer</span><input id="ec" type="file" accept="image/*"></label><div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}${b.pages?' · '+pagesTxt(b):''}</div></div></div>
   <div class="st"><div><label class="l" for="es">Saga</label><input id="es" list="sl" value="${esc(b.series)}" placeholder="Aucune" autocomplete="off"></div><div><label class="l" for="ei">Tome</label><input id="ei" inputmode="decimal" value="${b.idx??''}"></div></div>
   <label class="l">Format</label><div class="fmts" id="efmt">${fmtBtns(b.fmt||'std')}</div>
+  ${bmStyle==='photo'?`<label class="l">Position du marque-page</label><div class="fmts" id="ebmp">${Object.entries(BMP).map(([k,l])=>`<button type="button" data-bmp="${k}" aria-pressed="${(b.bmp||'auto')===k}">${l}</button>`).join('')}</div>`:''}
   <label class="l">Fichier du livre</label><label class="erf">Remplacer par une autre version (EPUB)…<input id="erf" type="file" accept=".epub,application/epub+zip"></label><p class="erh" id="erh">Ta page, ta progression, ton temps de lecture, ta note et sa place sur l’étagère sont gardés.</p>
   <datalist id="sl">${[...sagas().values()].map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
   ${others.length?`<div class="also"><p>Ranger aussi dans cette saga${b.author?' (même auteur)':''} :</p>${others.map(x=>`<label class="ar"><input type="checkbox" data-also="${esc(x.id)}" ${b.series&&x.series&&sKey(x)===sKey(b)?'checked':''}><span>${esc(x.title)}</span><input class="n" inputmode="decimal" placeholder="Tome" aria-label="Tome" data-idx="${esc(x.id)}" value="${x.idx??''}"></label>`).join('')}</div>`:''}
   <div class="row"><button type="button" class="del" data-del="${esc(b.id)}">Retirer</button><button type="button" data-finish="${esc(b.id)}">${inVit(b)?'Sa fiche':'Je l’ai fini'}</button><button type="button" data-close="#editV">Annuler</button><button class="btn primary">Enregistrer</button></div>`;
-  $('#edit').dataset.id=id;$('#edit').dataset.fmt=b.fmt||'std';$('#editV').hidden=false;
+  $('#edit').dataset.id=id;$('#edit').dataset.fmt=b.fmt||'std';$('#edit').dataset.bmp=b.bmp||'auto';$('#editV').hidden=false;
   $('#efmt').addEventListener('click',e=>{const x=e.target.closest('[data-fmt]');if(!x)return;$('#edit').dataset.fmt=x.dataset.fmt;$('#efmt').querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===x))});
+  $('#ebmp')?.addEventListener('click',e=>{const x=e.target.closest('[data-bmp]');if(!x)return;$('#edit').dataset.bmp=x.dataset.bmp;$('#ebmp').querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===x))});
   $('#es').addEventListener('input',()=>{const k=key($('#es').value);for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);cb.checked=!!(k&&x?.series&&sKey(x)===k)}});
   /* nouvelle version du fichier (ex. images retravaillées) : on garde l'identifiant du livre, donc tout ce qui y est rattaché */
   $('#erf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#erh').textContent='Lecture du nouveau fichier…';
@@ -1010,7 +1020,7 @@ function openEdit(id){
 }
 $('#edit').addEventListener('submit',async e=>{e.preventDefault();const b=books.find(x=>x.id===e.target.dataset.id);if(!b)return;
   const num=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:null};
-  b.series=$('#es').value.trim();b.idx=num($('#ei').value);const fm=e.target.dataset.fmt;b.fmt=FMT[fm]&&fm!=='std'?fm:undefined;await putBook(b);
+  b.series=$('#es').value.trim();b.idx=num($('#ei').value);const fm=e.target.dataset.fmt;b.fmt=FMT[fm]&&fm!=='std'?fm:undefined;const bp=e.target.dataset.bmp;b.bmp=BMP[bp]&&bp!=='auto'?bp:undefined;await putBook(b);
   for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);if(!x)continue;const ni=num($('#edit').querySelector(`[data-idx="${CSS.escape(x.id)}"]`).value);
     if(cb.checked&&b.series){x.series=b.series;x.idx=ni}else if(!cb.checked&&x.series&&b.series&&sKey(x)===key(b.series)){x.series=''}await putBook(x)}closeV('#editV');refresh()});
 function closeV(s){$(s).hidden=true}
