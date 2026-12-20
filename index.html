@@ -246,8 +246,8 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .mp-haut{--my:-.15;--mx:.1;--mo:50% 100%;--ma:0deg}
 .mp-hautd{--my:-.14;--mx:.2;--mo:50% 100%;--ma:8deg}
 .mp-hautg{--my:-.13;--mx:.05;--mo:50% 100%;--ma:-6deg}
-.mp-coin{--my:-.25;--mx:.29;--mo:50% 100%;--ma:38deg}
-.mp-coinb{--my:-.4;--mx:.44;--mo:50% 100%;--ma:55deg}
+.mp-coin{--my:-.2;--mx:.22;--mo:50% 100%;--ma:30deg}
+.mp-coinb{--my:-.3;--mx:.345;--mo:50% 100%;--ma:44deg}
 .mp-haut .pg::after,.mp-hautd .pg::after,.mp-hautg .pg::after,.mp-coin .pg::after,.mp-coinb .pg::after{opacity:.6}
 .bm-photo .rib::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 55%,rgb(0 0 0/.1) 72%,rgb(255 255 255/.12) 86%,transparent 96%)}
 .tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
@@ -624,7 +624,7 @@ const fmtK=b=>(FMT[b.fmt]||FMT.std)[0];
 const fmtBtns=cur=>Object.entries(FMT).map(([k,[,l]])=>`<button type="button" data-fmt="${k}" aria-pressed="${cur===k}">${l}</button>`).join('');
 const thick=b=>{const s=fmtS(b);return Math.min(.54,Math.max(.035,((b.pages||300)*(s==='poche'?.06:.055)+2)/145))+(s==='relie'?(b.fmt==='beau'?.044:.036):0)};
 const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
-const BMP={auto:'Varié',cote:'Côté, de biais',coteb:'Côté, vers le bas',haut:'Haut, droit',hautd:'Haut, de biais',hautg:'Haut, incliné',coin:'Coin du haut',coinb:'Coin, très penché'};
+const BMP={auto:'Varié',cote:'Côté, de biais',coteb:'Côté, vers le bas',haut:'Haut, droit',hautd:'Haut, de biais',hautg:'Haut, incliné',coin:'Coin du haut',coinb:'Coin, penché'};
 const bmpOf=b=>BMP[b.bmp]&&b.bmp!=='auto'?b.bmp:['cote','haut','hautd','coin','coteb','hautg','coinb'][hue(b.id||b.title||'')%7];
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
