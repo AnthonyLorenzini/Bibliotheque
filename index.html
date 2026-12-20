@@ -249,6 +249,7 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .mp-coin{--my:-.14;--mx:.115;--mo:50% 100%;--ma:22deg}
 .mp-coinb{--my:-.2;--mx:.22;--mo:50% 100%;--ma:32deg}
 .mp-haut .pg::after,.mp-hautd .pg::after,.mp-hautg .pg::after,.mp-coin .pg::after,.mp-coinb .pg::after{opacity:.6}
+.sbmp{margin:26px 0 16px}.sbmp .lb{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
 .bm-photo .rib::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 55%,rgb(0 0 0/.1) 72%,rgb(255 255 255/.12) 86%,transparent 96%)}
 .tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
 .swing{transform-origin:12px 0;animation:swing 5s ease-in-out 2}@keyframes swing{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
@@ -987,8 +988,11 @@ function openSaga(k){
   const g=sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
   const W=Math.min(980,window.innerWidth)-60,bw=Math.min(bwFor(W),130);
   $('#saga').innerHTML=`<div class="hd"><div><h2>${esc(name)}</h2><div class="au">${esc([...new Set(list.map(b=>b.author).filter(Boolean))].join(', '))}</div></div><button data-close="#sagaV">Fermer</button></div>${list.length>1?`<div class="sctl"><div><span class="lb">Espace entre les tomes sur l’étagère</span><div class="tprev" id="tprev" style="--bw:54px"></div><div class="tsr"><input id="tsp" type="range" min="10" max="130" step="2" value="${Math.round(tomOf(k)*100)}" aria-label="Espace entre les tomes"><button type="button" id="tspR"${getTomS()[k]?'':' hidden'}>Par défaut</button></div></div><div><span class="lb">Format des tomes</span><div class="fmts" id="sfmt">${fmtBtns(list.every(b=>(b.fmt||'std')===(list[0].fmt||'std'))?(list[0].fmt||'std'):'')}</div></div></div>`:''}${shelves(list.map((b,i)=>soloItem(b,i,bw,{label:b.idx!=null?'Tome '+b.idx:b.title,flat:true})),W,bw)}
+  ${bmStyle==='photo'?list.filter(b=>started(b)&&b.progress<.995).map(b=>`<div class="sbmp"><span class="lb">Position du marque-page · ${esc(b.title)}</span><div class="fmts" data-sbmp="${esc(b.id)}">${Object.entries(BMP).map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(b.bmp||'auto')===v}">${l}</button>`).join('')}</div></div>`).join(''):''}
   <ul class="tlist">${list.map(b=>`<li><span class="tn">${b.idx!=null?'Tome '+b.idx:'Tome ?'}</span><span><span class="nm" style="margin:0;display:block">${esc(b.title)}</span><span class="sub">${[pagesTxt(b),b.progress>0?pct(b)+' % lu':''].filter(Boolean).join(' · ')}</span></span><button class="edit" data-edit="${esc(b.id)}">Modifier</button></li>`).join('')}</ul>`;
   $('#sagaV').hidden=false;$('#sagaV').dataset.name=k;light($('#saga'));
+  /* marque-page du tome en cours, réglé directement depuis la fiche de la saga (enregistré tout de suite) */
+  $('#saga').querySelectorAll('[data-sbmp]').forEach(g=>g.onclick=async e=>{const x=e.target.closest('[data-v]');const b=books.find(y=>y.id===g.dataset.sbmp);if(!x||!b)return;b.bmp=x.dataset.v==='auto'?undefined:x.dataset.v;await putBook(b);g.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===x));render();if(list.length>1)$('#tprev').innerHTML=sagaItem(k,name,list,0,54,1e4,tomOf(k)).html.replace('<button class="slot"','<button class="slot" tabindex="-1" aria-hidden="true" disabled')});
   if(list.length<2)return;
   const prev=v=>{$('#tprev').innerHTML=sagaItem(k,name,list,0,54,1e4,v).html.replace('<button class="slot"','<button class="slot" tabindex="-1" aria-hidden="true" disabled')};prev(tomOf(k));
   let tT=0;const setT=v=>{const o=getTomS();if(v==null)delete o[k];else o[k]=v;ls.set('toms',JSON.stringify(o));$('#tspR').hidden=v==null;clearTimeout(tT);tT=setTimeout(render,120)};
