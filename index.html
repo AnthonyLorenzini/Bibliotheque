@@ -1208,7 +1208,9 @@ function dur(sec){const m=Math.round(sec/60);if(m<1)return "moins d'une minute";
 /* repères de pages dans tout le livre (quand le comptage est fait) */
 const hasCounts=()=>R.counts&&R.counts.length===R.b.spine.length;
 const colsOf=j=>j===R.S.i?R.S.cols:R.counts[j];
-function pageInfo(){if(!hasCounts())return null;const L=R.b.spine.length,S=R.S;let before=0,total=0;for(let j=0;j<L;j++){const v=colsOf(j);total+=v;if(j<S.i)before+=v}
+/* le chapitre réellement mis en page fait foi : si le comptage en arrière-plan (fait parfois avant que les images soient chargées) trouvait une page de moins ou de plus, on le corrige et on le garde, sinon le chapitre suivant commencerait sur un numéro déjà affiché */
+function syncCount(){const S=R.S;if(!hasCounts()||!S||!(S.cols>0)||R.counts[S.i]===S.cols)return;R.counts[S.i]=S.cols;if(R.b.pc&&R.b.pc.counts&&R.b.pc.counts!==R.counts&&R.b.pc.counts.length===R.counts.length)R.b.pc.counts[S.i]=S.cols}
+function pageInfo(){if(!hasCounts())return null;syncCount();const L=R.b.spine.length,S=R.S;let before=0,total=0;for(let j=0;j<L;j++){const v=colsOf(j);total+=v;if(j<S.i)before+=v}
   const a=before+(R.two?2*S.p:S.p)+1,z=Math.min(before+S.cols,R.two?a+1:a);return {a,z,total}}
 function startPage(j){let t=0;for(let k=0;k<j;k++)t+=colsOf(k);return t+1}
 function pageOf(i,f){const v=colsOf(i),n=R.two?Math.ceil(v/2):v,p=Math.round(f*(n-1));return startPage(i)+(R.two?2*p:p)}
@@ -1229,7 +1231,7 @@ async function countAll(){
     if(R.S&&R.S.i===i){c.push(R.S.cols);cc.push(R.S.chars);continue}
     let S;try{S=await buildSet(i)}catch(e){c.push(1);cc.push(1);continue}
     if(!R||R.tok!==tok){S&&S.st.isConnected&&dropSet(S);return}
-    await imgsReady(S);measure(S);c.push(S.cols);cc.push(S.chars);dropSet(S)}
+    await imgsReady(S,undefined,4000);measure(S);c.push(S.cols);cc.push(S.chars);dropSet(S)}
   R.counts=c;R.chars=cc;b.pc={key:k,counts:c,chars:cc};putBook(b);if(R.S)show(R.S.p);
 }
 
