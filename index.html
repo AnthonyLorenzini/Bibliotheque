@@ -245,6 +245,47 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
 .swing{transform-origin:12px 0;animation:swing 5s ease-in-out 2}@keyframes swing{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
 @media (prefers-reduced-motion:reduce){.swing{animation:none}}
+/* ===== fabrication des livres ===== */
+.fx{position:absolute;inset:0;z-index:1;pointer-events:none;display:block}
+/* POCHE : couverture fine et souple au ras des pages, plis de lecture près du dos, coins un peu frottés, aspect mat ; papier bouffant plus jaune ; la couverture se décolle à peine des pages */
+.fm-poche .fr{border-radius:1px 4px 4px 1px;box-shadow:0 0 0 .4px rgb(0 0 0/.28)}
+.fm-poche .fr::after{background:linear-gradient(90deg,rgb(0 0 0/.24),rgb(255 255 255/.1) 2.5%,rgb(0 0 0/.08) 5%,transparent 9%),linear-gradient(112deg,transparent 40%,rgb(255 255 255/.03) 50%,transparent 60%),rgb(0 0 0/var(--dim,0))}
+.fm-broche .fr::after{background:linear-gradient(90deg,rgb(0 0 0/.3),rgb(255 255 255/.14) 2.5%,rgb(0 0 0/.1) 5%,transparent 9%),linear-gradient(112deg,transparent 36%,rgb(255 255 255/.07) 48%,transparent 62%),rgb(0 0 0/var(--dim,0))}
+.fm-poche .fx{box-shadow:inset -1px 0 0 rgb(255 248 235/.32),inset 0 1px 0 rgb(255 248 235/.22),inset 0 -1px 0 rgb(255 248 235/.18)}
+.fm-poche .fx::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent calc(100% - var(--bw)*.05),rgb(255 250 240/.2) calc(100% - var(--bw)*.05),rgb(255 250 240/.06) calc(100% - var(--bw)*.035),rgb(0 0 0/.1) calc(100% - var(--bw)*.03),transparent calc(100% - var(--bw)*.022))}
+.fm-poche .fx{background:
+  linear-gradient(90deg,transparent calc(var(--bw)*.042),rgb(255 255 255/.22) calc(var(--bw)*.045),rgb(0 0 0/.14) calc(var(--bw)*.05),transparent calc(var(--bw)*.058)) 0 8%/100% 62% no-repeat,
+  linear-gradient(90deg,transparent calc(var(--bw)*.09),rgb(255 255 255/.12) calc(var(--bw)*.093),rgb(0 0 0/.08) calc(var(--bw)*.097),transparent calc(var(--bw)*.103)) 0 30%/100% 38% no-repeat,
+  radial-gradient(calc(var(--bw)*.09) calc(var(--bw)*.07) at 100% 0,rgb(255 250 240/.3),transparent),
+  radial-gradient(calc(var(--bw)*.1) calc(var(--bw)*.08) at 100% 100%,rgb(255 250 240/.26),transparent),
+  linear-gradient(rgb(235 228 215/.05),rgb(235 228 215/.05))}
+.fm-poche .pg{top:.5%;height:99%;background:
+  linear-gradient(90deg,var(--tint,#555) 0 .7px,rgb(20 10 0/.55) .7px,rgb(20 10 0/.12) calc(var(--bw)*.012),transparent calc(var(--bw)*.022)),
+  linear-gradient(270deg,var(--tint,#555) 0 .7px,rgb(20 10 0/.3) .7px,transparent calc(var(--bw)*.01)),
+  linear-gradient(180deg,rgb(120 90 40/.1),transparent 6%,transparent 94%,rgb(120 90 40/.12)),
+  repeating-linear-gradient(90deg,rgb(120 95 50/.2) 0 .5px,transparent .5px 1.4px),repeating-linear-gradient(90deg,rgb(120 95 50/.12) 0 .7px,transparent .7px 3.3px),#ecdfc2}
+/* BROCHÉ : carton plus épais replié en rabats (visibles en double trait de couleur sur la tranche), rainure de pliage près du dos, toucher mat velouté */
+.fm-broche .fx{background:
+  linear-gradient(90deg,transparent calc(var(--bw)*.05),rgb(0 0 0/.2) calc(var(--bw)*.054),rgb(255 255 255/.2) calc(var(--bw)*.059),transparent calc(var(--bw)*.066)),
+  linear-gradient(112deg,transparent 30%,rgb(255 255 255/.06) 48%,transparent 66%)}
+.fm-broche .pg{top:.7%;height:98.6%;background:
+  linear-gradient(90deg,var(--tint,#555) 0 calc(var(--bw)*.006),rgb(250 245 235/.85) calc(var(--bw)*.006) calc(var(--bw)*.0072),var(--tint,#555) calc(var(--bw)*.0072) calc(var(--bw)*.011),rgb(20 10 0/.4) calc(var(--bw)*.011),transparent calc(var(--bw)*.02)),
+  linear-gradient(270deg,var(--tint,#555) 0 calc(var(--bw)*.006),rgb(250 245 235/.85) calc(var(--bw)*.006) calc(var(--bw)*.0072),var(--tint,#555) calc(var(--bw)*.0072) calc(var(--bw)*.011),rgb(20 10 0/.35) calc(var(--bw)*.011),transparent calc(var(--bw)*.019)),
+  repeating-linear-gradient(90deg,rgb(110 90 60/.17) 0 .45px,transparent .45px 1.6px),repeating-linear-gradient(90deg,rgb(110 90 60/.1) 0 .6px,transparent .6px 2.9px),#f1e9d8}
+/* RELIÉ : plats rigides épais qui dépassent des pages (chasses), page de garde visible au fond, gorge du mors près du dos, jaquette légèrement brillante */
+.fm-relie{--bt:.018;--ch:.024}.fm-beau{--bt:.022;--ch:.028}
+.fm-relie .fr{border-radius:1.5px 2.5px 2.5px 1.5px;box-shadow:0 0 0 .5px rgb(0 0 0/.35)}
+.fm-relie .fx{background:
+  linear-gradient(90deg,transparent calc(var(--bw)*.068),rgb(255 255 255/.16) calc(var(--bw)*.072),rgb(0 0 0/.3) calc(var(--bw)*.082),rgb(0 0 0/.12) calc(var(--bw)*.092),rgb(255 255 255/.22) calc(var(--bw)*.1),transparent calc(var(--bw)*.11)),
+  linear-gradient(115deg,transparent 28%,rgb(255 255 255/.2) 42%,rgb(255 255 255/.06) 50%,transparent 60%),
+  linear-gradient(90deg,transparent 96%,rgb(255 255 255/.18) 98.6%,rgb(0 0 0/.15))}
+.fm-relie .pg{top:2.6%;height:94.8%;width:calc(var(--bw)*(var(--d) - 2*var(--bt))*.98);left:calc(100% - var(--bw)*var(--ch) - var(--bw)*(var(--d) - 2*var(--bt))*.49);
+  background:linear-gradient(90deg,rgb(20 10 0/.3),transparent 6%,transparent 94%,rgb(20 10 0/.3)),repeating-linear-gradient(90deg,rgb(110 90 60/.15) 0 .45px,transparent .45px 1.7px),repeating-linear-gradient(90deg,rgb(110 90 60/.08) 0 .6px,transparent .6px 3.1px),#f4eee2}
+.bfe,.bbe{top:0;height:100%;width:calc(var(--bw)*var(--bt));left:calc(100% - var(--bw)*var(--bt)/2);border-radius:1px;background:linear-gradient(90deg,rgb(255 255 255/.25),rgb(0 0 0/.1) 30%,rgb(0 0 0/.35)),var(--tint,#555)}
+.bfe{transform:translateZ(calc(var(--bw)*(var(--d)/2 - var(--bt)/2))) rotateY(90deg)}
+.bbe{transform:translateZ(calc(var(--bw)*(var(--bt)/2 - var(--d)/2))) rotateY(90deg)}
+.bin{top:0;height:100%;left:calc(100% - var(--bw)*var(--ch) - 1px);width:calc(var(--bw)*var(--ch) + 1px);transform:translateZ(calc(var(--bw)*(var(--bt) - var(--d)/2)));background:linear-gradient(90deg,rgb(30 18 6/.55),rgb(30 18 6/.18) 55%,rgb(30 18 6/.06)),#e8ddc6}
+.fm-relie .sp{background:linear-gradient(90deg,rgb(0 0 0/.55),rgb(255 255 255/.16) 22%,rgb(255 255 255/.05) 45%,rgb(0 0 0/.18) 75%,rgb(0 0 0/.55)),var(--tint,#555)}
 .done{position:absolute;right:5%;bottom:3.5%;width:calc(var(--bw)*.12);height:calc(var(--bw)*.12);border-radius:50%;background:rgb(15 10 8/.42);color:rgb(255 255 255/.9);font:600 calc(var(--bw)*.075)/calc(var(--bw)*.12) Figtree,sans-serif;font-style:normal;text-align:center;z-index:2}
 /* progression : un tout petit pourcentage discret en bas à droite de la couverture (plus de trait coloré sur la tranche) */
 .pc{position:absolute;right:4%;bottom:2.6%;z-index:2;font:600 max(7px,calc(var(--bw)*.058))/1 Figtree,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:rgb(255 255 255/.88);background:rgb(15 10 8/.34);padding:.22em .38em .25em;border-radius:.6em;pointer-events:none}
@@ -568,17 +609,19 @@ function coverHTML(b){
 /* commencé = on a quitté la toute première page */
 const started=b=>!!b.pos&&(b.pos.i>0||b.pos.f>0);
 /* formats : la taille du livre (même proportion de couverture), de la poche au beau livre */
-const FMT={poche:[.8,'Poche'],std:[1,'Broché'],grand:[1.15,'Grand format'],beau:[1.3,'Beau livre']};
+/* [taille, nom, fabrication] : la fabrication change l'aspect (couverture souple, carton à rabats, plats rigides) */
+const FMT={poche:[.8,'Poche','poche'],std:[1,'Broché','broche'],grand:[1.1,'Relié','relie'],beau:[1.28,'Beau livre','relie']};
+const fmtS=b=>(FMT[b.fmt]||FMT.std)[2];
 const fmtK=b=>(FMT[b.fmt]||FMT.std)[0];
 const fmtBtns=cur=>Object.entries(FMT).map(([k,[,l]])=>`<button type="button" data-fmt="${k}" aria-pressed="${cur===k}">${l}</button>`).join('');
-const thick=b=>Math.min(.5,Math.max(.035,((b.pages||300)*.055+2)/145));
+const thick=b=>{const s=fmtS(b);return Math.min(.54,Math.max(.035,((b.pages||300)*(s==='poche'?.06:.055)+2)/145))+(s==='relie'?(b.fmt==='beau'?.044:.036):0)};
 const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const pr=Math.min(.97,Math.max(.03,b.progress||0)),k=o.fmt===false?1:fmtK(b);
   /* le format agrandit ou réduit tout le livre depuis son coin bas gauche (il reste posé au même endroit) */
   const ty=o.depth?-.025*o.depth:o.back?-.07:0,sc=(o.depth?1-.035*o.depth:o.back?.93:1)*k,tf=(o.depth||k!==1)?`transform:translateX(calc(var(--bw)*${((k-1)/2).toFixed(3)})) translateY(calc(var(--bw)*${ty.toFixed(3)})) scale(${sc.toFixed(3)});`:'';
-  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span><span class="f pg"></span><span class="f tp"></span>${o.rib?`${bmStyle==='photo'?'<span class="f rsh"></span>':''}<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${o.rib?' rd bm-'+bmStyle:''}" style="--pr:${pr.toFixed(3)};--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?'<span class="f rsh"></span>':''}<span class="f rib"></span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
 const pct=b=>Math.round((b.progress||0)*100);
