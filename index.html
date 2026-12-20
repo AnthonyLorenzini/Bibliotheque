@@ -281,13 +281,13 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
   linear-gradient(270deg,var(--tint,#555) 0 calc(var(--bw)*.006),rgb(250 245 235/.85) calc(var(--bw)*.006) calc(var(--bw)*.0072),var(--tint,#555) calc(var(--bw)*.0072) calc(var(--bw)*.011),rgb(20 10 0/.35) calc(var(--bw)*.011),transparent calc(var(--bw)*.019)),
   repeating-linear-gradient(90deg,rgb(110 90 60/.17) 0 .45px,transparent .45px 1.6px),repeating-linear-gradient(90deg,rgb(110 90 60/.1) 0 .6px,transparent .6px 2.9px),#f1e9d8}
 /* RELIÉ : plats rigides épais qui dépassent des pages (chasses), page de garde visible au fond, gorge du mors près du dos, jaquette légèrement brillante */
-.fm-relie{--bt:.018;--ch:.024}.fm-beau{--bt:.022;--ch:.028}
+.fm-relie{--bt:.016;--ch:.014}.fm-beau{--bt:.019;--ch:.017}
 .fm-relie .fr{border-radius:1.5px 2.5px 2.5px 1.5px;box-shadow:0 0 0 .5px rgb(0 0 0/.35)}
 .fm-relie .fx{background:
   linear-gradient(90deg,transparent calc(var(--bw)*.068),rgb(255 255 255/.16) calc(var(--bw)*.072),rgb(0 0 0/.3) calc(var(--bw)*.082),rgb(0 0 0/.12) calc(var(--bw)*.092),rgb(255 255 255/.22) calc(var(--bw)*.1),transparent calc(var(--bw)*.11)),
   linear-gradient(115deg,transparent 28%,rgb(255 255 255/.2) 42%,rgb(255 255 255/.06) 50%,transparent 60%),
   linear-gradient(90deg,transparent 96%,rgb(255 255 255/.18) 98.6%,rgb(0 0 0/.15))}
-.fm-relie .pg{top:2.6%;height:94.8%;width:calc(var(--bw)*(var(--d) - 2*var(--bt))*.98);left:calc(100% - var(--bw)*var(--ch) - var(--bw)*(var(--d) - 2*var(--bt))*.49);
+.fm-relie .pg{top:.9%;height:98.2%;width:calc(var(--bw)*(var(--d) - 2*var(--bt))*.98);left:calc(100% - var(--bw)*var(--ch) - var(--bw)*(var(--d) - 2*var(--bt))*.49);
   background:linear-gradient(90deg,rgb(20 10 0/.3),transparent 6%,transparent 94%,rgb(20 10 0/.3)),repeating-linear-gradient(90deg,rgb(110 90 60/.15) 0 .45px,transparent .45px 1.7px),repeating-linear-gradient(90deg,rgb(110 90 60/.08) 0 .6px,transparent .6px 3.1px),#f4eee2}
 .bfe,.bbe{top:0;height:100%;width:calc(var(--bw)*var(--bt));left:calc(100% - var(--bw)*var(--bt)/2);border-radius:1px;background:linear-gradient(90deg,rgb(255 255 255/.25),rgb(0 0 0/.1) 30%,rgb(0 0 0/.35)),var(--tint,#555)}
 .bfe{transform:translateZ(calc(var(--bw)*(var(--d)/2 - var(--bt)/2))) rotateY(90deg)}
@@ -618,7 +618,7 @@ function coverHTML(b){
 const started=b=>!!b.pos&&(b.pos.i>0||b.pos.f>0);
 /* formats : la taille du livre (même proportion de couverture), de la poche au beau livre */
 /* [taille, nom, fabrication] : la fabrication change l'aspect (couverture souple, carton à rabats, plats rigides) */
-const FMT={poche:[.8,'Poche','poche'],std:[1,'Broché','broche'],grand:[1.1,'Relié','relie'],beau:[1.28,'Beau livre','relie']};
+const FMT={poche:[.8,'Poche','poche'],std:[1,'Broché','broche'],grand:[1.05,'Relié','relie'],beau:[1.14,'Beau livre','relie']};
 const fmtS=b=>(FMT[b.fmt]||FMT.std)[2];
 const fmtK=b=>(FMT[b.fmt]||FMT.std)[0];
 const fmtBtns=cur=>Object.entries(FMT).map(([k,[,l]])=>`<button type="button" data-fmt="${k}" aria-pressed="${cur===k}">${l}</button>`).join('');
