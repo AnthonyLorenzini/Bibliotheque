@@ -91,11 +91,11 @@ body{position:relative;display:flex;flex-direction:column;min-height:100vh;min-h
 .rtb{border-color:light-dark(rgb(70 66 44/.28),rgb(255 235 205/.2))!important;color:light-dark(#54513f,#c4b7a6)!important}.top~#status{color:light-dark(#54513f,#c4b7a6)}
 .tt{gap:8px 12px}.top .tt{flex-wrap:nowrap}.top h1{white-space:nowrap}
 @media(max-width:600px){.tt h1{margin-right:auto}.tt{gap:7px}}
-#mur{position:absolute;inset:0 0 186px;overflow:hidden;pointer-events:none;display:flex;gap:26px;padding:128px max(3vw,14px) 34px}
+#mur{position:absolute;inset:0 0 234px;overflow:hidden;pointer-events:none;display:flex;gap:26px;padding:128px max(3vw,14px) 34px}
 #mur i{flex:1;border-radius:2px;border:1.5px solid;border-color:var(--murH) var(--murS) var(--murS) var(--murH);box-shadow:0 0 0 4px var(--mur),0 0 0 5.5px var(--murS),inset 1px 1px 0 var(--murS),inset -1px -1px 0 var(--murH),inset 9px 9px 0 -7.5px var(--murS),inset -9px -9px 0 -7.5px var(--murH)}
 @media(max-width:1000px){#mur{padding-top:150px}}#mur i:nth-child(2){flex:2.1}@media(max-width:600px){#mur{gap:18px;padding-top:176px}#mur i:nth-child(n+3){display:none}#mur i{flex:1!important}}
 #shelf{position:relative;z-index:1;width:100%;flex:none}
-#sol{position:relative;flex:none;height:236px;margin-top:-62px;overflow:hidden;perspective:520px;perspective-origin:50% -60px;background:light-dark(#7d5a3a,#241810)}
+#sol{position:relative;flex:none;height:284px;margin-top:-62px;overflow:hidden;perspective:520px;perspective-origin:50% -60px;background:light-dark(#7d5a3a,#241810)}
 #sol .pq{position:absolute;left:-40%;right:-40%;top:50px;height:420px;transform-origin:50% 0;transform:rotateX(58deg);background:
   repeating-linear-gradient(90deg,rgb(20 8 0/.55) 0 2px,rgb(255 235 200/.16) 2px 3.5px,transparent 3.5px 92px),
   repeating-linear-gradient(90deg,rgb(20 8 0/.16) 0 92px,transparent 92px 184px,rgb(255 226 180/.09) 184px 276px,rgb(20 8 0/.07) 276px 368px),
@@ -140,7 +140,8 @@ body{position:relative;display:flex;flex-direction:column;min-height:100vh;min-h
 /* meuble de bibliothèque en chêne : textures de bois générées (cernes, fibres, pores, mailles), corniche à denticules,
    pilastres cannelés, chant arrondi des planches, socle mouluré sur pieds ; éclairage chaud sous chaque planche */
 :root{--side:clamp(20px,2.8vw,34px);--dep:clamp(16px,2.4vw,30px);--ceil:11px;--nz:url(grain.png);--oakP:url(oak-plank.jpg);--oakB:url(oak-board.jpg);--oakT:url(oak-top.jpg)}
-#shelf{max-width:1800px;margin:auto auto 0;padding:18px 18px 0}@media(max-width:600px){#shelf{padding:18px 12px 0}}
+#shelf{max-width:1800px;margin:auto auto 0;padding:0 18px}@media(max-width:600px){#shelf{padding:0 12px}}
+#shelf:not(.arr) .topz{margin-top:-14px}
 html{overflow-x:clip}
 .case{position:relative;margin:0 var(--side);background:
   linear-gradient(90deg,rgb(10 4 0/.35),transparent 5%,transparent 95%,rgb(10 4 0/.35)),
@@ -690,11 +691,11 @@ async function repairCovers(){let ch=false;for(const b of [...books,...gone]){if
   if(c instanceof Blob){try{(await createImageBitmap(c)).close?.();ok=true}catch(e){}}
   if(ok)c=await shrinkCover(c);else if(!b.customCover||!b.cover){try{c=await coverFromFile(b.id)||b.cover}catch(e){}}
   if(c!==b.cover){b.cover=c;b.tint=await tintOf(c)||b.tint;delete b.badCover;dropCover(b.id);ch=true}
-  b.cvs=1;await putBook(b)}if(ch)render()}
+  b.cvs=1;await putBook(b)}if(ch)render(true)}
 
 async function countPages(zip,spine){let n=0;for(const p of spine){const f=zf(zip,p);if(f)n+=(await f.async('text')).replace(/<head[\s\S]*?<\/head>/i,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').length}return Math.max(1,Math.round(n/1500))}
 async function tintOf(blob){try{const bm=await createImageBitmap(blob);const c=document.createElement('canvas');c.width=12;c.height=18;const x=c.getContext('2d');x.drawImage(bm,0,0,12,18);const d=x.getImageData(0,0,2,18).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}return `rgb(${r/n|0},${g/n|0},${b/n|0})`}catch(e){return null}}
-async function fillPages(){let ch=false;for(const b of books.filter(b=>!b.pages||(b.cover&&!b.tint))){try{if(b.cover&&!b.tint)b.tint=await tintOf(b.cover);if(!b.pages&&window.JSZip){const f=await getFile(b.id);if(f)b.pages=await countPages(await JSZip.loadAsync(f),b.spine)}await putBook(b);ch=true}catch(e){}}if(ch)render()}
+async function fillPages(){let ch=false;for(const b of books.filter(b=>!b.pages||(b.cover&&!b.tint))){try{if(b.cover&&!b.tint)b.tint=await tintOf(b.cover);if(!b.pages&&window.JSZip){const f=await getFile(b.id);if(f)b.pages=await countPages(await JSZip.loadAsync(f),b.spine)}await putBook(b);ch=true}catch(e){}}if(ch)render(true)}
 $('#file').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';let ok=0,inS=0,bad=[],full=[];
   for(const [n,f] of fs.entries()){say(`Import ${n+1} / ${fs.length} : ${f.name}`);
@@ -978,7 +979,7 @@ function bakeDecor(k,u,svg,w,h){bakeQ=bakeQ.then(async()=>{let v;try{await new P
   const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
   const t=document.createElement('canvas');t.width=t.height=24;const x=t.getContext('2d');x.drawImage(c,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;if(n<12)return;
   const b=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=0;if(!b)return;const p=URL.createObjectURL(b),pi=new Image();pi.src=p;await pi.decode();
-  decCache.set(k,p);document.querySelectorAll('#shelf img').forEach(e=>{if(e.src===u)e.src=p});setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){}finally{if(v)URL.revokeObjectURL(v)}})}
+  decCache.set(k,p);await Promise.all([...document.querySelectorAll('#shelf img')].filter(e=>e.src===u).map(async e=>{const c=e.cloneNode();c.src=p;await c.decode();if(e.isConnected)e.replaceWith(c)}));setTimeout(()=>URL.revokeObjectURL(u),20000)}catch(e){}finally{if(v)URL.revokeObjectURL(v)}})}
 function decorImg(t,H,L,hang=0){const D=DECOR[t];if(!D)return '';if(D.long&&L==null)L=170;const Lk=D.long?Math.round(L/10)*10:null,vw=D.vb[0],vh=vhOf(D,Lk),px=vw*.08,py=vh*.05,pb=4,k=`${t}|${Lk}`;
   let u=decCache.get(k);if(!u){const ux=++decUid,svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-px} ${-py} ${vw+2*px} ${vh+py+pb}">${D.svg(ux,Lk)}</svg>`;u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));decCache.set(k,u);bakeDecor(k,u,svg,(vw+2*px)*H/vh,(vh+py+pb)*H/vh)}
   const sc=H/vh;return `<img class="dimg" src="${u}" data-p="${(px/(vw+2*px)).toFixed(4)}" width="${((vw+2*px)*sc).toFixed(1)}" height="${((vh+py+pb)*sc).toFixed(1)}" alt="" draggable="false" style="margin:0 ${(-px*sc).toFixed(1)}px ${(-pb*sc-hang).toFixed(1)}px">`}
@@ -1158,11 +1159,12 @@ function sagaItem(k,name,list,i,bw,maxW,tfo){
   const prog=reading?`<i style="width:${Math.round(list.reduce((s,b)=>s+(b.progress||0),0)/list.length*100)}%"></i>`:'';
   return {w,k:K,html:`<button class="slot" data-saga="${esc(k)}" style="width:${w.toFixed(1)}px" aria-label="Saga ${esc(name)}">${books3}</button>`,tag:`<span class="tag">${esc(name)} · ${list.length}${prog}</span>`};
 }
-function render(){
+let lastSig='';
+function render(soft){
   const hero=$('#hero'),W=$('#shelf').clientWidth||window.innerWidth;
   hero.hidden=true;
   const sh=$('#shelf'),bw=Math.round(bwFor(W)*bsz);
-  if(!books.length){sh.innerHTML=shelves([],W,bw);sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
+  if(!books.length){lastSig='';sh.innerHTML=shelves([],W,bw);sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
   const S=sagas(),pile=pileOf(),solo=books.filter(b=>!b.series&&!pile.includes(b));
   const ord=getOrder(),pos=k=>{const i=ord.indexOf(k);return i<0?1e9:i};
   const list=[...[...S].map(([k,v])=>({k:v.name,key:'s:'+k,saga:[k,v]})),...solo.map(b=>({k:b.title,key:'b:'+b.id,b})),...(pile.length?[{k:pileName(pile),key:PKEY,pile}]:[])].sort((a,b)=>pos(a.key)-pos(b.key)||a.k.localeCompare(b.k,'fr'));
@@ -1170,10 +1172,13 @@ function render(){
   for(let k=0;k<4;k++){const items=list.map((x,i)=>({key:x.key,...(x.pile?pileItem(x.pile,b1):x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,b1,innerW(W,b1)):soloItem(x.b,i,b1))}));
     RW=rowFullW(W)*.94/b1;LY=layoutFree(items,b1,RW,decs,k===3);if(LY.lay)break;b1=Math.floor(b1/LY.need)}
   cur={bw:b1,RW,lay:LY.lay,nr:LY.nr,cmp:LY.cmp,pinned:LY.pinned,dec:LY.dec};
-  sh.classList.toggle('arr',arrange);const tpl=document.createElement('template');tpl.innerHTML=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre ou une saga où tu veux, sur n’importe quelle étagère : il se pose à l’endroit exact (et se colle à son voisin s’il en est tout près) ; pose un livre au milieu d’une saga pour l’y ranger ; touche un livre pour le modifier ; pince l’écran pour zoomer ; × retire un objet':''}</p><div id="zw">`+shelves([],W,b1,{decor:decs.map(d=>({...d,...LY.dec.get(d.id)})),lay:LY})+'</div>';
-  /* les couvertures déjà à l'écran sont reprises telles quelles : pas de nouveau décodage */
-  const had=new Map();sh.querySelectorAll('img.cv').forEach(i=>had.set(i.dataset.id+i.src,i));tpl.content.querySelectorAll('img.cv').forEach(i=>{const k=i.dataset.id+i.getAttribute('src'),o=had.get(k);if(o){had.delete(k);i.replaceWith(o)}});
-  sh.replaceChildren(tpl.content);applyZoom();if(!arrange)leanAll(sh);light(sh);
+  sh.classList.toggle('arr',arrange);const tpl=document.createElement('template'),html=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre ou une saga où tu veux, sur n’importe quelle étagère : il se pose à l’endroit exact (et se colle à son voisin s’il en est tout près) ; pose un livre au milieu d’une saga pour l’y ranger ; touche un livre pour le modifier ; pince l’écran pour zoomer ; × retire un objet':''}</p><div id="zw">`+shelves([],W,b1,{decor:decs.map(d=>({...d,...LY.dec.get(d.id)})),lay:LY})+'</div>';tpl.innerHTML=html;
+  /* rien n'a changé depuis le dernier affichage : on n'y touche pas */
+  const sig=W+'|'+innerWidth+'|'+vz+'|'+html.replace(/class="dimg" src="[^"]*"/g,'');if(soft===true&&sig===lastSig&&sh.querySelector('#zw'))return;lastSig=sig;
+  /* les images déjà à l'écran sont remises en place telles quelles (sans quitter la page, sinon le navigateur les recharge et elles clignotent) */
+  const had=new Map(),swap=[],ik=i=>i.className+i.getAttribute('src');sh.querySelectorAll('.slot img').forEach(i=>{const k=ik(i);(had.get(k)||had.set(k,[]).get(k)).push(i)});
+  tpl.content.querySelectorAll('.slot img').forEach(i=>{const o=had.get(ik(i))?.pop();if(o){for(const n of ['style','width','height'])if(i.hasAttribute(n))o.setAttribute(n,i.getAttribute(n));const m=document.createElement('i');i.replaceWith(m);swap.push([m,o])}});
+  sh.replaceChildren(tpl.content);for(const [m,o] of swap)m.replaceWith(o);applyZoom();if(!arrange)leanAll(sh);light(sh);
 }
 function openSaga(k){
   const isP=k===PILE,pl=isP?pileOf():null,g=isP?(pl.length?{name:pileName(pl),list:pl}:null):sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
@@ -1267,7 +1272,7 @@ const tp=new Map();let d0=0;
 if(!('ongesturestart' in window)){sh0.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2){const [a,b]=[...tp.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);pinchStart()}},true);
   window.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,[e.clientX,e.clientY]);if(tp.size===2&&d0){const [a,b]=[...tp.values()];pinchMove(Math.hypot(a[0]-b[0],a[1]-b[1])/d0)}});
   const up=e=>{if(!tp.delete(e.pointerId))return;if(tp.size<2&&d0){d0=0;pinchEnd()}};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
-let rT=0,lastW=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===lastW)return;lastW=w;clearTimeout(rT);rT=setTimeout(()=>{render();if(!$('#vitV').hidden)openVit()},120)}).observe(document.body);
+let rT=0,lastW=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===lastW)return;lastW=w;clearTimeout(rT);rT=setTimeout(()=>{render(true);if(!$('#vitV').hidden)openVit()},120)}).observe(document.body);
 document.addEventListener('click',async e=>{
   if(noClick){noClick=false;e.preventDefault();return}
   const ud=e.target.closest('[data-undeco]');if(ud){if(arrange){const id=ud.dataset.undeco;setDecor(getDecor().filter(d=>d.id!==id));render()}return}
@@ -1287,7 +1292,7 @@ document.addEventListener('click',async e=>{
 });
 
 /* image illisible malgré tout : couverture de remplacement plutôt qu'un « ? » */
-document.addEventListener('error',e=>{const im=e.target;if(im.localName!=='img'||!im.classList.contains('cv'))return;const b=anyB(im.dataset.id);if(b){b.badCover=true;im.outerHTML=coverHTML(b)}},true);
+document.addEventListener('error',e=>{const im=e.target;if(im.localName!=='img'||!im.classList.contains('cv'))return;const b=anyB(im.dataset.id);if(b&&im.isConnected&&im.src===covers.get(b.id)){b.badCover=true;im.outerHTML=coverHTML(b)}},true);
 
 /* ---------- déplacer à la main (mode Ranger) ---------- */
 let drag=null,noClick=false;
@@ -2048,7 +2053,7 @@ async function importBak(file){
   if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;/* jamais en pleine lecture ni pendant qu'une fiche est ouverte */const go=()=>R||arrange||document.querySelector('.veil:not([hidden])')?setTimeout(go,4000):location.reload();go()});
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
-  const all=await req('books','readonly',s=>s.getAll());books=[];gone=[];for(const b of (all||[]).map(fromRec))(b.gone?gone:books).push(b);
+  const all=await req('books','readonly',s=>s.getAll());books=[];gone=[];for(const b of (all||[]).map(fromRec)){delete b.badCover;(b.gone?gone:books).push(b)}
   /* dernière page notée juste avant une fermeture brusque */
   try{const q=JSON.parse(ls.get('lastpos','null')),b=q&&books.find(x=>x.id===q.id);if(b&&q.last>(b.last||0)){b.pos=q.pos;b.progress=q.progress;b.last=q.last;if(q.jmp==null)delete b.jmp;else b.jmp=q.jmp;if(q.fin&&!b.fin)b.fin=q.fin;await putBook(b)}}catch(e){}
   /* passage aux réglages par livre : le dernier livre lu garde les réglages actuels, les autres reviennent aux réglages standard */
@@ -2059,7 +2064,7 @@ async function importBak(file){
   /* vitrine : les livres déjà finis y entrent, datés du dernier jour où ils ont été ouverts */
   for(const b of books)if(!b.fin&&b.progress>=.995){b.fin={t:b.last||Date.now()};await putBook(b)}
   paintRT();setInterval(()=>{if(!$('#rtV').hidden||!R)paintRT()},60e3);
-  render();if(paintBakDue()&&!$('#status').textContent)say(BAKMSG);await repairCovers();fillPages();
+  render();if(paintBakDue()&&!$('#status').textContent)say(BAKMSG);await repairCovers();await fillPages();
 })();
 }
 </script>
