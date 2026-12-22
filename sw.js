@@ -1,8 +1,8 @@
 /* Bibliothèque hors connexion : la page et ses outils restent sur l'iPad.
    La page est cherchée d'abord sur le réseau (pour recevoir les mises à jour) ; s'il tarde plus d'une seconde, celle du cache
    s'affiche tout de suite et la nouvelle, reçue en arrière-plan, servira à l'ouverture suivante. */
-const V='biblio-v12',FONTS='biblio-polices',WAIT=1000;
-const CORE=['./','./index.html','./jszip.min.js','./manifest.json','./apple-touch-icon.png','./icon-512.png','./oak-plank.jpg','./oak-board.jpg','./oak-top.jpg'];
+const V='biblio-v13',FONTS='biblio-polices',WAIT=1000;
+const CORE=['./','./index.html','./jszip.min.js','./manifest.json','./apple-touch-icon.png','./icon-512.png','./oak-plank.jpg','./oak-board.jpg','./oak-top.jpg','./grain.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'no-cache'})))).then(()=>self.skipWaiting()))});
 /* la photo personnelle du marque-page n'est plus sur le site : on la met de côté avant de vider l'ancien cache, la page la reprend ensuite */
 const PERSO='biblio-perso',PH=new URL('marque-page-photo.jpg',self.location).href;
