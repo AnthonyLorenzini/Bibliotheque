@@ -716,7 +716,9 @@ function coverHTML(b){
   if(b.cover&&!b.badCover){if(!covers.has(b.id))covers.set(b.id,URL.createObjectURL(b.cover));return `<img class="cv" data-id="${esc(b.id)}" src="${covers.get(b.id)}" alt="">`}
   const h=hue(b.title);return `<div class="cv gen" style="background:linear-gradient(160deg,hsl(${h} 45% 34%),hsl(${(h+40)%360} 50% 18%))"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`;
 }
-/* épaisseur réelle : ≈ 0,055 mm par page + 2 mm de couverture, pour un livre d'environ 14,5 cm de large */
+/* épaisseur réelle, en mm : les romans courts sont imprimés sur un papier bouffant (0,065 mm par page), les pavés sur un papier plus fin (0,052), + 2 mm de couverture.
+   Ramenée à la largeur réelle du format (14,5 cm × taille) : le livre est ensuite agrandi ou réduit en entier, sans quoi un poche perdrait 20 % d'épaisseur */
+const papier=p=>.065-.013*Math.min(1,Math.max(0,(p-300)/600));
 /* commencé = on a quitté la toute première page */
 const started=b=>!!b.pos&&(b.pos.i>0||b.pos.f>0);
 /* formats : la taille du livre (même proportion de couverture), de la poche au beau livre */
@@ -725,7 +727,7 @@ const FMT={poche:[.8,'Poche','poche'],std:[1,'Broché','broche'],grand:[1.05,'Re
 const fmtS=b=>(FMT[b.fmt]||FMT.std)[2];
 const fmtK=b=>(FMT[b.fmt]||FMT.std)[0];
 const fmtBtns=cur=>Object.entries(FMT).map(([k,[,l]])=>`<button type="button" data-fmt="${k}" aria-pressed="${cur===k}">${l}</button>`).join('');
-const thick=b=>{const s=fmtS(b);return Math.min(.54,Math.max(.035,((b.pages||300)*(s==='poche'?.06:.055)+2)/145))+(s==='relie'?(b.fmt==='beau'?.044:.036):0)};
+const thick=b=>{const s=fmtS(b),p=b.pages||300;return Math.min(.6,Math.max(.035,(p*papier(p)+2)/(145*fmtK(b))))+(s==='relie'?(b.fmt==='beau'?.044:.036):0)};
 const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const BMP={auto:'Varié',cote:'Côté, de biais',coteb:'Côté, vers le bas',haut:'Haut, droit',hautd:'Haut, de biais',hautg:'Haut, incliné',coin:'Coin du haut',coinb:'Coin, penché'};
 const bmpOf=b=>BMP[b.bmp]&&b.bmp!=='auto'?b.bmp:['cote','haut','hautd','coin','coteb','hautg','coinb'][hue(b.id||b.title||'')%7];
@@ -1147,7 +1149,7 @@ const unLean=(W,H,a)=>{const c=Math.cos(a),s=Math.abs(Math.sin(a)),d=c*c-s*s;ret
 function soloItem(b,i,bw,opt={}){
   const back=!opt.flat&&i%2===1,k=fmtK(b);
   const w=Math.round(bw*k*(1+thick(b)*.4));
-  return {w,k,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}">${book3d(b,{ry:opt.flat?-25:-25+jit(b.id+'r',3),dim:back?.16:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
+  return {w,k,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}">${book3d(b,{ry:-25,dim:back?.16:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
 }
 function sagaItem(k,name,list,i,bw,maxW,tfo){
   /* en escalier : tome 1 devant, les suivants décalés à droite ; la profondeur plafonne vite pour que les derniers tomes ne reculent pas trop */
