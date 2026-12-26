@@ -732,7 +732,9 @@ const FMT={poche:[.8,'Poche','poche'],std:[1,'Broché','broche'],grand:[1.05,'Re
 const fmtS=b=>(FMT[b.fmt]||FMT.std)[2];
 const fmtK=b=>(FMT[b.fmt]||FMT.std)[0];
 const fmtBtns=cur=>Object.entries(FMT).map(([k,[,l]])=>`<button type="button" data-fmt="${k}" aria-pressed="${cur===k}">${l}</button>`).join('');
-const thick=b=>{const s=fmtS(b),p=b.pages||300;return Math.min(.6,Math.max(.035,(p*papier(p)+2)/(145*fmtK(b))))+(s==='relie'?(b.fmt==='beau'?.044:.036):0)};
+/* np = nombre de pages du livre papier, saisi à la main ; il passe avant l'estimation tirée du texte (b.pages), qui reste gardée à côté */
+const nbPg=b=>b.np||b.pages;
+const thick=b=>{const s=fmtS(b),p=nbPg(b)||300;return Math.min(.6,Math.max(.035,(p*papier(p)+2)/(145*fmtK(b))))+(s==='relie'?(b.fmt==='beau'?.044:.036):0)};
 const tintOfGen=b=>`hsl(${hue(b.title)} 45% 26%)`;
 const BMP={auto:'Varié',cote:'Côté, de biais',coteb:'Côté, vers le bas',haut:'Haut, droit',hautd:'Haut, de biais',hautg:'Haut, incliné',coin:'Coin du haut',coinb:'Coin, penché'};
 const bmpOf=b=>BMP[b.bmp]&&b.bmp!=='auto'?b.bmp:['cote','haut','hautd','coin','coteb','hautg','coinb'][hue(b.id||b.title||'')%7];
@@ -754,7 +756,7 @@ function book3d(b,o={}){
   const ty=o.depth?-.025*o.depth:o.back?-.07:0,sc=(o.depth?1-.035*o.depth:o.back?.93:1)*k,tf=(o.depth||k!==1)?`transform:translateX(calc(var(--bw)*${((k-1)/2).toFixed(3)})) translateY(calc(var(--bw)*${ty.toFixed(3)})) scale(${sc.toFixed(3)});`:'';
   return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' '+G.cls:''):''}" style="--pr:${pr.toFixed(3)};${G?G.css+';':''}--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`<span class="f rib">${bmStyle==='photo'?'<i class="rs"></i><i class="rp"></i>':''}</span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
-const pagesTxt=b=>b.pages?`≈ ${b.pages} pages`:'';
+const pagesTxt=b=>nbPg(b)?`${b.np?'':'≈ '}${nbPg(b)} page${nbPg(b)>1?'s':''}`:'';
 const pct=b=>Math.round((b.progress||0)*100);
 const tagBar=b=>b.progress>0?`<i style="width:${pct(b)}%"></i>`:'';
 const bar=b=>b.progress>0?`<div class="bar"><i style="width:${pct(b)}%"></i></div>`:'';
@@ -1228,8 +1230,9 @@ function openEdit(id){
   const b=books.find(x=>x.id===id);if(!b)return;
   const sameAu=x=>x.id!==b.id&&(!b.author||!x.author||key(x.author)===key(b.author));
   const others=books.filter(sameAu).sort((a,c)=>a.title.localeCompare(c.title,'fr'));
-  $('#edit').innerHTML=`<div class="eh"><label class="pick" title="Changer la couverture">${coverHTML(b)}<span>Changer</span><input id="ec" type="file" accept="image/*"></label><div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}${b.pages?' · '+pagesTxt(b):''}</div></div></div>
+  $('#edit').innerHTML=`<div class="eh"><label class="pick" title="Changer la couverture">${coverHTML(b)}<span>Changer</span><input id="ec" type="file" accept="image/*"></label><div><div class="nm">${esc(b.title)}</div><div class="sub">${esc(b.author)}${nbPg(b)?' · '+pagesTxt(b):''}</div></div></div>
   <div class="st"><div><label class="l" for="es">Saga</label><input id="es" list="sl" value="${esc(b.series)}" placeholder="Aucune" autocomplete="off"></div><div><label class="l" for="ei">Tome</label><input id="ei" inputmode="decimal" value="${b.idx??''}"></div></div>
+  <label class="l" for="enp">Nombre de pages</label><input id="enp" inputmode="numeric" maxlength="5" value="${b.np||''}" placeholder="${b.pages?'Estimation : '+b.pages:'Inconnu'}" autocomplete="off" aria-describedby="enph"><p class="erh" id="enph">Écris celui du livre papier. Vide = estimation de l’app.</p>
   <label class="l">Format</label><div class="fmts" id="efmt">${fmtBtns(b.fmt||'std')}</div>
   ${bmStyle==='photo'?`<label class="l">Position du marque-page</label><div class="fmts" id="ebmp">${Object.entries(BMP).map(([k,l])=>`<button type="button" data-bmp="${k}" aria-pressed="${(b.bmp||'auto')===k}">${l}</button>`).join('')}</div>`:''}
   ${b.series?'':`<label class="l">Sur l’étagère</label><div class="fmts" id="epose">${Object.entries(POSE).map(([k,l])=>`<button type="button" data-pose="${k}" aria-pressed="${poseOf(b)===k}">${l}</button>`).join('')}</div><p class="erh">Un livre penché s’appuie sur son voisin : il lui en faut un tout près, presque aussi haut que lui.</p>`}
@@ -1253,7 +1256,7 @@ function openEdit(id){
 }
 $('#edit').addEventListener('submit',async e=>{e.preventDefault();const b=books.find(x=>x.id===e.target.dataset.id);if(!b)return;
   const num=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:null};
-  b.series=$('#es').value.trim();b.idx=num($('#ei').value);const fm=e.target.dataset.fmt;b.fmt=FMT[fm]&&fm!=='std'?fm:undefined;const bp=e.target.dataset.bmp;b.bmp=BMP[bp]&&bp!=='auto'?bp:undefined;const ps=e.target.dataset.pose;b.pose=POSE[ps]&&ps!=='auto'?ps:undefined;await putBook(b);
+  b.series=$('#es').value.trim();b.idx=num($('#ei').value);const np=parseInt($('#enp').value.replace(/\D/g,''),10);b.np=np>0?np:undefined;const fm=e.target.dataset.fmt;b.fmt=FMT[fm]&&fm!=='std'?fm:undefined;const bp=e.target.dataset.bmp;b.bmp=BMP[bp]&&bp!=='auto'?bp:undefined;const ps=e.target.dataset.pose;b.pose=POSE[ps]&&ps!=='auto'?ps:undefined;await putBook(b);
   for(const cb of $('#edit').querySelectorAll('[data-also]')){const x=books.find(y=>y.id===cb.dataset.also);if(!x)continue;const ni=num($('#edit').querySelector(`[data-idx="${CSS.escape(x.id)}"]`).value);
     if(cb.checked&&b.series){x.series=b.series;x.idx=ni}else if(!cb.checked&&x.series&&b.series&&sKey(x)===key(b.series)){x.series=''}await putBook(x)}closeV('#editV');refresh()});
 function closeV(s){$(s).hidden=true}
@@ -1539,10 +1542,12 @@ function show(p,k){
   const L=R.b.spine.length,pi=pageInfo(),prog=pi?pi.z/pi.total:(R.i+(R.p+1)/R.n)/L;
   /* pages réellement à lire (une double page = 2 pages) */
   const seen=Math.min(S.cols,R.two?2*S.p+2:S.p+1),leftCh=S.cols-seen;
-  const tl=leftCh<=0?'dernière page du chapitre':`${leftCh} page${leftCh>1?'s':''} avant la fin du chapitre`;
-  $('#rfoot').textContent=pi?`${pi.z>pi.a?`Pages ${pi.a}–${pi.z}`:`Page ${pi.a}`} sur ${pi.total} · ${Math.round(prog*100)} % · ${tl}`:`${tl} · comptage des pages du livre…`;
+  const chLeft=pi&&R.b.np?Math.max(1,Math.round(leftCh*R.b.np/pi.total)):leftCh;
+  const tl=leftCh<=0?'dernière page du chapitre':`${chLeft} page${chLeft>1?'s':''} avant la fin du chapitre`;
+  const pa=pi&&pNum(pi.a,pi.total),pz=pi&&pEnd(pi.z,pi.total),pt=pi&&(R.b.np||pi.total),rest=pt-pz;
+  $('#rfoot').textContent=pi?`${pz>pa?`Pages ${pa}–${pz}`:`Page ${pa}`} sur ${pt} · ${Math.round(prog*100)} % · ${tl}`:`${tl} · comptage des pages du livre…`;
   $('#sc1').textContent=chapTitle(R.i);
-  $('#sc2').textContent=pi?(pi.total-pi.z>0?`${pi.total-pi.z} page${pi.total-pi.z>1?'s restantes':' restante'} dans le livre`:'Dernière page du livre'):'';
+  $('#sc2').textContent=pi?(rest>0?`${rest} page${rest>1?'s restantes':' restante'} dans le livre`:'Dernière page du livre'):'';
   const sc=$('#scr');if(!sc.matches(':active')){if(pi){sc.max=pi.total;sc.value=pi.a}else{sc.max=L;sc.value=R.i+1}}
   const b=R.b,raw=prog>.995||(R.i===L-1&&R.p===R.n-1)?1:prog,fwd=!R.leap&&!k&&was&&((was.S===S&&p===was.p+1)||(was.i+1===S.i&&p===0));
   /* un saut (curseur, sommaire, lien) vers la fin ne termine pas le livre : il faut ensuite tourner 3 pages, ou l'avoir déjà fini */
@@ -1558,7 +1563,7 @@ function quick(){const b=R.b;ls.set('lastpos',JSON.stringify({id:b.id,pos:b.pos,
 function flush(){if(R&&R.S){if(F)endFlip(F,F.goal);clearTimeout(saveT);clearTimeout(rsT);putBook(R.b)}if(!$('#ficheV').hidden){const b=ficheB();if(b){clearTimeout(ficT);putBook(b)}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});window.addEventListener('pagehide',flush);
 /* retour à la page d'où l'on vient, après un lien ou un déplacement du curseur */
-function paintBack(){const h=R&&R.hist[R.hist.length-1],n=$('#rret');n.hidden=!h;$('#reader').classList.toggle('hasret',!!h);if(h)n.textContent=hasCounts()?`‹ Revenir page ${pageOf(h.i,h.k.f)}`:'‹ Revenir à ma page'}
+function paintBack(){const h=R&&R.hist[R.hist.length-1],n=$('#rret');n.hidden=!h;$('#reader').classList.toggle('hasret',!!h);if(h)n.textContent=hasCounts()?`‹ Revenir page ${pNum(pageOf(h.i,h.k.f))}`:'‹ Revenir à ma page'}
 const mark0=kind=>({i:R.i,k:keep(),jmp:R.b.jmp,p:R.p,kind});
 function pushBack(h){if(!R||(R.i===h.i&&R.p===h.p))return;const t=R.hist[R.hist.length-1];if(!(h.kind==='cur'&&t&&t.kind==='cur'))R.hist.push(h);R.ht=0;paintBack()}
 $('#rret').addEventListener('click',async e=>{e.stopPropagation();const h=R&&R.hist.pop();if(!h)return;await goTo(h.i,'',h.k);if(!R)return;if(h.jmp==null)delete R.b.jmp;else R.b.jmp=h.jmp;show(R.p)});
@@ -1570,6 +1575,10 @@ const colsOf=j=>j===R.S.i?R.S.cols:R.counts[j];
 function syncCount(){const S=R.S;if(!hasCounts()||!S||!(S.cols>0)||R.counts[S.i]===S.cols)return;R.counts[S.i]=S.cols;if(R.b.pc&&R.b.pc.counts&&R.b.pc.counts!==R.counts&&R.b.pc.counts.length===R.counts.length)R.b.pc.counts[S.i]=S.cols}
 function pageInfo(){if(!hasCounts())return null;syncCount();const L=R.b.spine.length,S=R.S;let before=0,total=0;for(let j=0;j<L;j++){const v=colsOf(j);total+=v;if(j<S.i)before+=v}
   const a=before+(R.two?2*S.p:S.p)+1,z=Math.min(before+S.cols,R.two?a+1:a);return {a,z,total}}
+/* nombre de pages corrigé : les numéros affichés suivent le livre papier, la navigation reste en pages d'écran */
+const totPg=()=>R.b.spine.reduce((t,_,j)=>t+colsOf(j),0);
+const pNum=(pg,T=totPg())=>R.b.np?1+Math.floor((pg-1)*R.b.np/T):pg;
+const pEnd=(pg,T=totPg())=>R.b.np>T?Math.ceil(pg*R.b.np/T):pNum(pg,T);
 function startPage(j){let t=0;for(let k=0;k<j;k++)t+=colsOf(k);return t+1}
 function pageOf(i,f){const v=colsOf(i),n=R.two?Math.ceil(v/2):v,p=Math.round(f*(n-1));return startPage(i)+(R.two?2*p:p)}
 function locate(pg){const L=R.b.spine.length;let t=0;for(let j=0;j<L;j++){const v=colsOf(j);if(pg<=t+v){const col=pg-t-1,n=R.two?Math.ceil(v/2):v,p=R.two?Math.floor(col/2):col;return {i:j,f:n>1?p/(n-1):0}}t+=v}return {i:L-1,f:1}}
@@ -1804,7 +1813,7 @@ function openRT(){const o=getRT(),now=new Date(),today=dayKey(),T=k=>o.d[k]||0,P
     <p class="rtn" style="margin-top:4px">${pm?'Nombre de pages lues chaque jour.':'Chiffres en minutes.'}</p>
     ${td.length?`<p class="rth">Aujourd’hui</p><ul class="rtl">${td.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
     ${tot.length?`<p class="rth">Les livres où tu as passé le plus de temps</p><ul class="rtl">${tot.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
-    <p class="rtn">Le temps compte quand un livre est ouvert et que tu le lis ; il s’arrête quand l’app passe en arrière-plan, ou après 6 minutes sans toucher l’écran. Une page compte quand tu passes à la suivante après au moins 4 secondes dessus (une double page = 2 pages) ; feuilleter vite ou revenir en arrière ne compte pas. Ce sont les pages telles qu’affichées dans l’app : leur nombre dépend de la taille du texte. Les pages/h et la moyenne de pages par jour ne prennent que les jours où les pages étaient déjà comptées.</p>
+    <p class="rtn">Le temps compte quand un livre est ouvert et que tu le lis ; il s’arrête quand l’app passe en arrière-plan, ou après 6 minutes sans toucher l’écran. Une page compte quand tu passes à la suivante après au moins 4 secondes dessus (une double page = 2 pages) ; feuilleter vite ou revenir en arrière ne compte pas. Ce sont les pages tournées à l’écran : leur nombre dépend de la taille du texte, pas du nombre de pages indiqué dans la fiche du livre. Les pages/h et la moyenne de pages par jour ne prennent que les jours où les pages étaient déjà comptées.</p>
     <div class="row" style="justify-content:flex-end"><button type="button" data-close="#rtV">Fermer</button></div>`;
   $('#rtV').hidden=false}
 $('#rtB').addEventListener('click',openRT);
@@ -1853,10 +1862,10 @@ $('#markB').addEventListener('click',()=>{if(!R)return;const ms=R.b.marks||(R.b.
   if(k>=0)ms.splice(k,1);else ms.push({...keep(),i:R.i,t:Date.now()});putBook(R.b);updMark()});
 function paintNav(){const tab=R.navTab;for(const b of $('#rnav').querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);const ul=$('#rlist');
   if(tab==='toc'){const list=tocList();let cur=-1;list.forEach((e,k)=>{if(e.i<=R.i&&(cur<0||e.i>=list[cur].i))cur=k});const seen=new Set();
-    ul.innerHTML=list.map((e,k)=>{const first=!seen.has(e.i);seen.add(e.i);const pn=hasCounts()&&first?startPage(e.i):'';return `<li class="d${e.depth}${k===cur?' cur':''}"><button data-toc="${k}"><span>${esc(e.label)}</span><span class="pn">${pn}</span></button></li>`}).join('');
+    ul.innerHTML=list.map((e,k)=>{const first=!seen.has(e.i);seen.add(e.i);const pn=hasCounts()&&first?pNum(startPage(e.i)):'';return `<li class="d${e.depth}${k===cur?' cur':''}"><button data-toc="${k}"><span>${esc(e.label)}</span><span class="pn">${pn}</span></button></li>`}).join('');
     ul.querySelector('.cur')?.scrollIntoView({block:'center'})}
   else{const ms=[...(R.b.marks||[])].map((m,k)=>({...m,k})).sort((a,b)=>a.i-b.i||a.f-b.f);
-    ul.innerHTML=ms.length?ms.map(m=>`<li><button data-mark="${m.k}"><span>${esc(chapTitle(m.i))}<span class="sm">${hasCounts()?'Page '+pageOf(m.i,m.f)+' · ':''}${new Date(m.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span></span></button><button class="x" data-unmark="${m.k}" aria-label="Supprimer ce marque-page">×</button></li>`).join(''):'<li class="none">Aucun marque-page pour l’instant. Touche le ruban en haut de l’écran pour marquer la page où tu es.</li>'}}
+    ul.innerHTML=ms.length?ms.map(m=>`<li><button data-mark="${m.k}"><span>${esc(chapTitle(m.i))}<span class="sm">${hasCounts()?'Page '+pNum(pageOf(m.i,m.f))+' · ':''}${new Date(m.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span></span></button><button class="x" data-unmark="${m.k}" aria-label="Supprimer ce marque-page">×</button></li>`).join(''):'<li class="none">Aucun marque-page pour l’instant. Touche le ruban en haut de l’écran pour marquer la page où tu es.</li>'}}
 $('#navB').addEventListener('click',()=>{if(!R)return;closeSet();R.navTab=R.navTab||'toc';paintNav();$('#rnavV').hidden=false});
 $('#rnavV').addEventListener('click',async e=>{const v=$('#rnavV');if(e.target===v||e.target.closest('[data-navclose]')){v.hidden=true;return}
   const t=e.target.closest('[data-tab],[data-toc],[data-mark],[data-unmark]');if(!t)return;
@@ -1865,7 +1874,7 @@ $('#rnavV').addEventListener('click',async e=>{const v=$('#rnavV');if(e.target==
   else if(t.dataset.mark){const m=R.b.marks[+t.dataset.mark];v.hidden=true;calm();await goTo(m.i,'',m)}
   else if(t.dataset.unmark){R.b.marks.splice(+t.dataset.unmark,1);putBook(R.b);updMark();paintNav()}});
 /* curseur : glisser pour choisir la page, lâcher pour y aller */
-$('#scr').addEventListener('input',e=>{if(!R)return;const v=+e.target.value;if(hasCounts()){const l=locate(v);$('#sc1').textContent=chapTitle(l.i);$('#sc2').textContent=`Page ${v} sur ${e.target.max}`}else{$('#sc1').textContent=chapTitle(v-1);$('#sc2').textContent=`Partie ${v} / ${e.target.max}`}});
+$('#scr').addEventListener('input',e=>{if(!R)return;const v=+e.target.value;if(hasCounts()){const l=locate(v);$('#sc1').textContent=chapTitle(l.i);$('#sc2').textContent=`Page ${pNum(v)} sur ${R.b.np||e.target.max}`}else{$('#sc1').textContent=chapTitle(v-1);$('#sc2').textContent=`Partie ${v} / ${e.target.max}`}});
 $('#scr').addEventListener('change',async e=>{if(!R)return;const v=+e.target.value,h=mark0('cur');e.target.blur();if(hasCounts()){const l=locate(v);await goTo(l.i,'',l.f)}else await goTo(v-1,'',0);pushBack(h)});
 /* une police arrivée après coup (réseau lent) change la mise en page : on se recale sur le même mot et on recompte */
 document.fonts?.addEventListener?.('loadingdone',function re(){if(!R||!R.S)return;if(F||R.busy)return void setTimeout(re,300);const c=R.S.cols;layout(keep());if(R.S.cols!==c){R.b.pc=null;R.ckey=null;countSoon()}});
@@ -1925,12 +1934,12 @@ function bilan(list,all,yrs){
   const an=vitY!=='all',now=new Date(),pl=(n,a,b)=>n>1?b:a,nb=n=>Math.round(n).toLocaleString('fr-FR');
   const o=getRT(),pre=an?vitY+'-':'',sum=g=>{let s=0;for(const k in o[g])if(k.startsWith(pre))s+=o[g][k];return s};
   const T=sum('d'),P=Math.round(sum('pd')),rated=list.filter(b=>b.fin?.note),avg=rated.length?rated.reduce((a,b)=>a+b.fin.note,0)/rated.length:0,crs=list.filter(b=>b.fin?.cr).length;
-  const big=list.length>1?list.filter(b=>b.pages).sort((a,c)=>c.pages-a.pages)[0]:null;
+  const big=list.length>1?list.filter(nbPg).sort((a,c)=>nbPg(c)-nbPg(a))[0]:null;
   const fav=list.filter(b=>b.fin?.note||b.fin?.cr).sort((a,c)=>(c.fin.note||0)-(a.fin.note||0)||(c.fin.cr?1:0)-(a.fin.cr?1:0)||(c.fin.t||0)-(a.fin.t||0))[0];
   const n=list.length,l1=`J’ai lu <b><mark>${n} ${pl(n,'livre','livres')}</mark></b>${crs?n===1?', un coup de cœur':`, dont <b>${crs} ${pl(crs,'coup','coups')} de cœur</b>`:''}.`;
   const tps=T>=60?`<b>${fmtT(T).replace(/ /g,' ')}</b> de lecture`:'',pgs=P?`<b>${nb(P)} ${pl(P,'page','pages')}</b>`:'';
   const l2=tps&&pgs?`${tps} et ${pgs} ${pl(P,'tournée','tournées')}.`:tps?tps+'.':pgs?`${pgs} ${pl(P,'tournée','tournées')}.`:'';
-  const l3=[rated.length>1?`Ma note moyenne : <b>${n5(+avg.toFixed(1))} sur 5</b>.`:'',big?`Le plus gros : <i>${esc(big.title)}</i>, environ ${nb(big.pages)} pages.`:''].filter(Boolean).join(' ');
+  const l3=[rated.length>1?`Ma note moyenne : <b>${n5(+avg.toFixed(1))} sur 5</b>.`:'',big?`Le plus gros : <i>${esc(big.title)}</i>, ${big.np?'':'environ '}${nb(nbPg(big))} pages.`:''].filter(Boolean).join(' ');
   const bars=an?[...'JFMAMJJASOND'].map((l,i)=>({l,v:list.filter(b=>new Date(b.fin?.t||b.last||Date.now()).getMonth()===i).length,cur:+vitY===now.getFullYear()&&i===now.getMonth()}))
     :yrs.length>1?[...yrs].reverse().slice(-8).map(y=>({l:String(y),v:all.filter(b=>yearOf(b)===y).length,cur:y===now.getFullYear()})):null;
   return `<div class="cpg cbil"><h3 aria-label="${an?'Mon année '+vitY:'Toutes mes lectures'}">${an?'Mon année '+vitY:'Toutes mes lectures'}<svg viewBox="0 0 210 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5C40 1 72 7 108 4s66-2 99 0M30 8c40-2 84-2 128-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></h3>
