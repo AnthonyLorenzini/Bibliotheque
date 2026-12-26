@@ -227,7 +227,7 @@ html{overflow-x:clip}
 .slot .pv::before,.slot .pv::after{content:"";position:absolute;pointer-events:none}
 /* (plus de filtre d'ombre par livre : trop coûteux à l'affichage) — ombre portée sur le voisin de droite et contact avec l'étagère, en simples dégradés.
    L'ombre sur le voisin commence exactement où finit la tranche vue en perspective (≈ 0,163 × épaisseur − 0,03 largeur de livre, mesuré pour l'angle de −25°) : elle ne mord plus sur les pages. */
-.slot .pv::after{left:calc(100% + var(--bw)*(var(--d,.1)*.163 - .03) + 1px);top:2%;bottom:0;width:var(--sw,calc(var(--bw)*.11));background:linear-gradient(90deg,rgb(14 6 0/.42),rgb(14 6 0/.14) 45%,transparent);z-index:3}
+.slot .pv::after{left:calc(100% + var(--bw)*(var(--d,.1)*.163 - .03) + 1px);top:2%;bottom:0;width:var(--sw,calc(var(--bw)*.11));background:linear-gradient(90deg,rgb(14 6 0/.42),rgb(14 6 0/.14) 45%,transparent);-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%);z-index:3}
 .slot .pv::before{left:-2%;right:-8%;bottom:-3px;height:7px;background:radial-gradient(closest-side,rgb(10 4 0/.55),rgb(10 4 0/.2) 60%,transparent);z-index:-1}#hero .pv{filter:drop-shadow(12px 16px 16px rgb(30 15 0/.32))}
 .dv::before,.dv::after{content:"";position:absolute;pointer-events:none;z-index:-1}
 .dv::before{left:calc(var(--b0,.2)*100% - 7%);width:calc((var(--b1,.8) - var(--b0,.2))*100% + 14%);bottom:-5px;height:12px;background:radial-gradient(closest-side,rgb(14 6 0/.5),rgb(14 6 0/.18) 60%,transparent)}
@@ -310,21 +310,25 @@ html{overflow-x:clip}
 .bm-cuir .rib{top:calc(var(--bw)*-.17);width:calc(var(--bw)*.1);height:calc(var(--bw)*.36);clip-path:none!important;-webkit-clip-path:none!important;border-radius:calc(var(--bw)*.05) calc(var(--bw)*.05) 1px 1px;background:linear-gradient(90deg,#331a09,#7d4f2b 30%,#a87444 50%,#6f4220 72%,#2e1707)}
 .bm-cuir .rib::after{content:"";position:absolute;inset:7% 14% 0;border:1px dashed rgb(240 207 150/.75);border-bottom:0;border-radius:inherit}
 .bm-pompon .rib{top:calc(var(--bw)*-.14);width:calc(var(--bw)*.13);height:calc(var(--bw)*.34);clip-path:none!important;-webkit-clip-path:none!important;border-radius:1px;background:radial-gradient(circle at 50% 12%,#6a5034 0 calc(var(--bw)*.011),transparent calc(var(--bw)*.013)),linear-gradient(180deg,#fbf5e6,#e6d6b4);box-shadow:inset 0 0 0 1px #b8955a,inset 0 0 0 3px #fbf5e6,inset 0 0 0 3.6px #c9a560}
-/* photomaton : .rib est une feuille à plat posée à la profondeur exacte de la page lue ; elle est découpée au ras des pages (en haut et sur la tranche),
-   si bien que la bande ne traverse jamais le livre : seul ce qui dépasse vraiment est dessiné. Position et angle calculés par ribOf(). */
-.bm-photo .rib{left:0;right:auto;top:calc(var(--bw)*-.5);width:calc(var(--bw)*1.6);height:calc(var(--bw)*2);border-radius:0;background:none;pointer-events:none;transform:translateZ(calc(var(--bw)*var(--rz)));
-  --cx:calc(var(--bw)*var(--rx));--cy:calc(var(--bw)*.515);-webkit-clip-path:polygon(0 0,100% 0,100% 100%,var(--cx) 100%,var(--cx) var(--cy),0 var(--cy));clip-path:polygon(0 0,100% 0,100% 100%,var(--cx) 100%,var(--cx) var(--cy),0 var(--cy))}
-.rib>i{position:absolute;display:block;left:calc(var(--bw)*var(--bl));top:calc(var(--bw)*(var(--bt0) + .5));width:calc(var(--bw)*.26);height:calc(var(--bw)*.8125);transform-origin:50% var(--bo);transform:rotate(var(--ba));border-radius:1px;background:var(--bmp,linear-gradient(#efe8da,#ddd3c0)) center/100% 100% #fbfaf6;box-shadow:0 0 0 .5px rgb(0 0 0/.18)}
+/* photomaton : deux feuilles à plat, à la profondeur exacte de la page lue, montrent chacune un morceau de la bande : .ra ce qui dépasse au-dessus du livre,
+   .rb ce qui dépasse devant la tranche. Aucune ne traverse le livre, sinon le navigateur se trompe d'ordre et les pages passent devant la bande. Position et angle : ribOf(). */
+.bm-photo .rib{right:auto;border-radius:0;background:none;pointer-events:none;overflow:hidden;clip-path:none;-webkit-clip-path:none;left:calc(var(--bw)*var(--ox));top:calc(var(--bw)*var(--oy));transform:translateZ(calc(var(--bw)*var(--rz)))}
+.bm-photo .ra{--ox:0;--oy:-.5;width:calc(var(--bw)*1.6);height:calc(var(--bw)*.515 + .5px)}
+.bm-photo .rb{--ox:var(--rx);--oy:-.003;width:calc(var(--bw)*.6);height:calc(var(--bw)*1.503)}
+.bm-photo:not(.gt) .ra,.bm-photo.gh .rb{display:none}
+.rib>i{position:absolute;display:block;left:calc(var(--bw)*(var(--bl) - var(--ox)));top:calc(var(--bw)*(var(--bt0) - var(--oy)));width:calc(var(--bw)*.26);height:calc(var(--bw)*.8125);transform-origin:50% var(--bo);transform:rotate(var(--ba));border-radius:1px;background:var(--bmp,linear-gradient(#efe8da,#ddd3c0)) center/100% 100% #fbfaf6;box-shadow:0 0 0 .5px rgb(0 0 0/.18)}
 .rib>i.rs{transform:translate(calc(var(--bw)*.03),calc(var(--bw)*.02)) rotate(var(--ba));background:rgb(14 6 0/.28);box-shadow:0 0 calc(var(--bw)*.036) rgb(14 6 0/.36)}
 .rib>i.rp::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 55%,rgb(0 0 0/.1) 72%,rgb(255 255 255/.12) 86%,transparent 96%)}
 /* l'ombre du livre sur le fond passe derrière la bande (sinon elle l'assombrit d'un rectangle) */
 .slot .pv.bmph::after{z-index:-1}
-/* la marque dans les pages : elles s'entrouvrent là où la bande sort, et seulement là (--g0 → --g1), à la même profondeur qu'elle */
-.bm-photo .pg::after{content:"";position:absolute;pointer-events:none;left:calc(var(--pr)*100% - var(--bw)*.022);width:calc(var(--bw)*.044);top:calc(var(--bw)*var(--g0));height:calc(var(--bw)*(var(--g1) - var(--g0)));
-  background:radial-gradient(50% 50%,rgb(22 12 3/.92) 0 22%,rgb(40 24 8/.6) 45%,rgb(70 50 30/.22) 72%,transparent)}
+/* la marque dans les pages : elles s'entrouvrent là où la bande sort, et seulement là (--g0 → --g1), à la même profondeur qu'elle ;
+   trait fin, fondu aux deux bouts, qui ne déborde jamais de la tranche */
+.bm-photo .pg{overflow:hidden}
+.bm-photo .pg::after{content:"";position:absolute;pointer-events:none;left:calc(var(--pr)*100% - var(--bw)*.015);width:calc(var(--bw)*.03);top:calc(var(--bw)*var(--g0));height:calc(var(--bw)*(var(--g1) - var(--g0)));
+  background:radial-gradient(50% 50%,rgb(40 24 8/.7) 0 18%,rgb(60 40 18/.36) 50%,transparent)}
 /* bande sortie par le haut ou le coin : la fente part du haut des pages et se referme en descendant */
-.bm-photo.gt .pg::after{background:radial-gradient(50% 100% at 50% 0,rgb(22 12 3/.92) 0 22%,rgb(40 24 8/.6) 45%,rgb(70 50 30/.22) 72%,transparent)}
-.bm-photo.gh .pg::after{opacity:.5}
+.bm-photo.gt .pg::after{background:radial-gradient(50% 100% at 50% 0,rgb(40 24 8/.62) 0 18%,rgb(60 40 18/.32) 50%,transparent)}
+.bm-photo.gh .pg::after{opacity:.55}
 .sbmp{margin:26px 0 16px}.sbmp .lb{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
 .tas{top:calc(var(--bw)*-.11);right:calc(var(--bw)*.015);width:calc(var(--bw)*.1);height:calc(var(--bw)*.42);transform:translateZ(calc(var(--bw)*var(--d)*.5 + 1px));pointer-events:none}.tas svg{display:block;overflow:visible}
 .swing{transform-origin:12px 0;animation:swing 5s ease-in-out 2}@keyframes swing{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
@@ -749,14 +753,14 @@ function ribOf(b,p){const s=fmtS(b),d=thick(b),rel=s==='relie',bt=b.fmt==='beau'
   /* hauteurs où le contour de la bande coupe le bord des pages */
   const P=[[-w/2,0],[w/2,0],[w/2,h],[-w/2,h]].map(([u,v])=>{if(low)v-=h;return [x+u*c-v*n,y+u*n+v*c]}),Y=[];
   P.forEach((A,i)=>{const B=P[(i+1)%4];if((A[0]<0)!==(B[0]<0))Y.push(A[1]+(B[1]-A[1])*A[0]/(A[0]-B[0]))});
-  const g=top?(a>20?[0,Math.max(.12,...Y)+.12,'gt']:[0,.22,'gt gh']):[Math.min(...Y)-.1,Math.min(1.46,Math.max(...Y)+.1),''];
+  const g=top?(a>20?[0,Math.max(.08,...Y)+.04,'gt']:[0,.22,'gt gh']):[Math.max(0,Math.min(...Y)-.03),Math.min(1.46,Math.max(...Y)+.03),''];
   return {pr,cls:g[2],css:`--rz:${z.toFixed(4)};--rx:${X.toFixed(3)};--bl:${(X+x-w/2).toFixed(3)};--bt0:${(low?y-h:y).toFixed(3)};--bo:${low?100:0}%;--ba:${a}deg;--g0:${g[0].toFixed(3)};--g1:${g[1].toFixed(3)}`}}
 const jit=(s,a)=>((hue(s)%97)/97-.5)*2*a;
 function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const G=o.rib?ribOf(b,b.progress||0):null,pr=G?G.pr:.5,k=o.fmt===false?1:fmtK(b);
   /* le format agrandit ou réduit tout le livre depuis son coin bas gauche (il reste posé au même endroit) */
   const ty=o.depth?-.025*o.depth:o.back?-.07:0,sc=(o.depth?1-.035*o.depth:o.back?.93:1)*k,tf=(o.depth||k!==1)?`transform:translateX(calc(var(--bw)*${((k-1)/2).toFixed(3)})) translateY(calc(var(--bw)*${ty.toFixed(3)})) scale(${sc.toFixed(3)});`:'';
-  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' '+G.cls:''):''}" style="--pr:${pr.toFixed(3)};${G?G.css+';':''}--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`<span class="f rib">${bmStyle==='photo'?'<i class="rs"></i><i class="rp"></i>':''}</span>${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' '+G.cls:''):''}" style="--pr:${pr.toFixed(3)};${G?G.css+';':''}--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?['ra','rb'].map(c=>`<span class="f rib ${c}"><i class="rs"></i><i class="rp"></i></span>`).join(''):'<span class="f rib"></span>'}${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>nbPg(b)?`${b.np?'':'≈ '}${nbPg(b)} page${nbPg(b)>1?'s':''}`:'';
 const pct=b=>Math.round((b.progress||0)*100);
