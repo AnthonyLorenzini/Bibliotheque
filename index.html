@@ -79,7 +79,7 @@ body:has(#shelf .empty) .top .imp{width:auto;margin-right:0;padding:0 16px 0 10p
 <p id="status" aria-live="polite"></p>
 <div id="layb" hidden>
   <label class="lb" for="zr">Zoom <input id="zr" type="range" min="35" max="100" step="5"><span id="zv"></span></label>
-  <label class="lb" for="mlr">Longueur du meuble <input id="mlr" type="range" min="40" max="100" step="5"><span id="mlv"></span></label>
+  <label class="lb" for="mlr">Longueur du meuble <input id="mlr" type="range" min="40" max="250" step="5"><span id="mlv"></span></label>
   <label class="lb" for="szr">Taille des livres <input id="szr" type="range" min="55" max="115" step="5"><span id="szv"></span></label>
   <span class="lb">Tomes des sagas <span class="sg" data-set="tom"><button type="button" data-v="ecart">Écartés</button><button type="button" data-v="normal">Normaux</button><button type="button" data-v="serre">Serrés</button></span></span>
   <span class="lb">Étagères <span class="sg" data-set="rows"><button type="button" data-v="-1" aria-label="Retirer la dernière étagère">−</button><button type="button" data-v="1" aria-label="Ajouter une étagère">+</button></span></span>
@@ -263,7 +263,9 @@ html{overflow-x:clip}
 #layb .sg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #layb input[type=range]{width:150px;accent-color:var(--acc)}#szv{min-width:42px;font-variant-numeric:tabular-nums;color:var(--ink)}
 /* placement libre : chaque livre ou saga est posé à une position précise de son étagère */
-#shelf{touch-action:pan-x pan-y}#zw{transform-origin:50% 0}
+#shelf{touch-action:pan-x pan-y}#zw{transform-origin:0 0}
+/* meuble plus large que l'écran : on le parcourt d'un glissement ; les marges laissent la place aux objets du dessus et aux ombres */
+#zs.sc{overflow-x:auto;overflow-y:hidden;margin:-170px calc(-1*var(--zp)) -90px;padding:170px var(--zp) 90px;scrollbar-width:none;overscroll-behavior-x:contain;--zp:18px}#zs.sc::-webkit-scrollbar{display:none}@media(max-width:600px){#zs.sc{--zp:12px}}
 .row.free{display:block;padding:0}.row.free>.slot:not(.dslot){position:absolute;bottom:0}
 .tags.free{display:block;padding:0}.tags.free>span{position:absolute;top:0;bottom:0;align-items:center}
 .row.drop-in{outline:2px dashed rgb(201 165 96/.75);outline-offset:-2px;border-radius:6px}
@@ -1057,7 +1059,9 @@ const setBrk=st=>ls.set('brk',JSON.stringify([...st]));
 /* placement libre : pour chaque livre ou saga, son étagère et sa position (en largeurs de livre depuis le bord gauche) */
 const getPlace=()=>{try{return JSON.parse(ls.get('place','null'))}catch(e){return null}};
 const setPlace=o=>ls.set('place',JSON.stringify(o));
-let mlen=Math.min(1,Math.max(.4,+ls.get('mlen',1)||1));
+/* longueur : 1 = tout l'écran ; au-delà, le meuble est plus large que l'écran (à dézoomer ou à parcourir) */
+const MLX=2.5;let mlen=Math.min(MLX,Math.max(.4,+ls.get('mlen',1)||1));
+const shPad=()=>window.innerWidth>600?36:24,longW=(W,L=mlen)=>L>1?(W-shPad())*L+shPad():W;
 function applyLen(){$('#shelf').style.width=mlen<.999?`calc(min(100%, 1800px) * ${mlen})`:''}
 applyLen();
 let nRows=Math.max(1,+ls.get('nrows',1)||1),vz=Math.min(1,Math.max(.35,+ls.get('vz',1)||1)),cur={bw:120,RW:8,lay:new Map(),dec:new Map(),nr:1};
@@ -1119,7 +1123,9 @@ function layoutFree(items,bw,RW,decs,last){let P=getPlace(),ch=false;const seq=i
 function pinC(){if(!cur.cmp||cur.pinned)return;const P={};for(const v of cur.lay.values())P[v.key]=[v.r,+v.x.toFixed(3)];setC({P,rows:cur.nr});setDecor(getDecor().map(d=>({...d,c:cur.dec.get(d.id)})));cur.pinned=true}
 const workPlace=()=>{if(!cur.cmp)return getPlace()||{};pinC();return getC().P};
 const keepPlace=(P,rows)=>{if(!cur.cmp)return setPlace(P);setC({P,rows:rows??getC()?.rows??1})};
-function applyZoom(){const zw=$('#zw');if(!zw)return;zw.style.transform=vz<.999?`scale(${vz})`:'';zw.style.marginBottom=vz<.999?`${(-zw.offsetHeight*(1-vz)).toFixed(0)}px`:''}
+function applyZoom(){const zw=$('#zw'),zs=$('#zs');if(!zw)return;const w0=$('#shelf').clientWidth-shPad(),w=w0*Math.max(1,mlen),sc=w*vz>w0+1,was=zs.classList.contains('sc'),c=was?(zs.scrollLeft+zs.clientWidth/2)/zs.scrollWidth:.5;
+  zs.classList.toggle('sc',sc);zw.style.width=w.toFixed(1)+'px';zw.style.transform=vz<.999?`scale(${vz})`:'';zw.style.marginLeft=Math.max(0,(w0-w*vz)/2).toFixed(1)+'px';zw.style.marginRight=(-w*(1-vz)).toFixed(1)+'px';
+  zw.style.marginBottom=vz<.999?`${(-zw.offsetHeight*(1-vz)).toFixed(0)}px`:'';if(sc)zs.scrollLeft=c*zs.scrollWidth-zs.clientWidth/2}
 const innerW=(W,bw)=>rowFullW(W)*.94-bw*.25;
 function shelves(items,W,bw,opt={}){
   /* sans placement enregistré (fiche d'une saga) : rangement automatique, réparti */
@@ -1187,6 +1193,12 @@ function sagaItem(k,name,list,i,bw,maxW,tfo){
   const prog=reading?`<i style="width:${Math.round(list.reduce((s,b)=>s+(b.progress||0),0)/list.length*100)}%"></i>`:'';
   return {w,k:K,html:`<button class="slot" data-saga="${esc(k)}" style="width:${w.toFixed(1)}px" aria-label="Saga ${esc(name)}">${books3}</button>`,tag:`<span class="tag">${esc(name)} · ${list.length}${prog}</span>`};
 }
+/* ce qu'il y a à ranger (sagas, livres seuls, pile), dans l'ordre */
+function listOf(){const S=sagas(),pile=pileOf(),solo=books.filter(b=>!b.series&&!pile.includes(b));
+  const ord=getOrder(),pos=k=>{const i=ord.indexOf(k);return i<0?1e9:i};
+  const list=[...[...S].map(([k,v])=>({k:v.name,key:'s:'+k,saga:[k,v]})),...solo.map(b=>({k:b.title,key:'b:'+b.id,b})),...(pile.length?[{k:pileName(pile),key:PKEY,pile}]:[])].sort((a,b)=>pos(a.key)-pos(b.key)||a.k.localeCompare(b.k,'fr'));
+  return {S,list}}
+const itemsOf=(list,b1,WL)=>list.map((x,i)=>({key:x.key,...(x.pile?pileItem(x.pile,b1):x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,b1,innerW(WL,b1)):soloItem(x.b,i,b1))}));
 let lastSig='',ready=false;
 function render(soft){
   /* les livres ne sont pas encore lus : ne pas afficher un meuble vide */
@@ -1195,20 +1207,18 @@ function render(soft){
   hero.hidden=true;
   const sh=$('#shelf'),bw=Math.round(bwFor(W)*bsz);
   if(!books.length){lastSig='';sh.innerHTML=shelves([],W,bw);sh.querySelector('.row').innerHTML=`<div class="empty"><h3>Tes étagères sont vides</h3><p>Touche <b>Importer</b> et choisis tes EPUB dans Fichiers. Les tomes d'une même saga se rangent ensemble.</p></div>`;return}
-  const S=sagas(),pile=pileOf(),solo=books.filter(b=>!b.series&&!pile.includes(b));
-  const ord=getOrder(),pos=k=>{const i=ord.indexOf(k);return i<0?1e9:i};
-  const list=[...[...S].map(([k,v])=>({k:v.name,key:'s:'+k,saga:[k,v]})),...solo.map(b=>({k:b.title,key:'b:'+b.id,b})),...(pile.length?[{k:pileName(pile),key:PKEY,pile}]:[])].sort((a,b)=>pos(a.key)-pos(b.key)||a.k.localeCompare(b.k,'fr'));
+  const {S,list}=listOf(),WL=longW(W);
   const decs=getDecor().filter(d=>DECOR[d.t]);let b1=bw,RW,LY;
-  for(let k=0;k<4;k++){const items=list.map((x,i)=>({key:x.key,...(x.pile?pileItem(x.pile,b1):x.saga?sagaItem(x.saga[0],x.saga[1].name,x.saga[1].list,i,b1,innerW(W,b1)):soloItem(x.b,i,b1))}));
-    RW=rowFullW(W)*.94/b1;LY=layoutFree(items,b1,RW,decs,k===3);if(LY.lay)break;b1=Math.floor(b1/LY.need)}
+  for(let k=0;k<4;k++){const items=itemsOf(list,b1,WL);
+    RW=rowFullW(WL)*.94/b1;LY=layoutFree(items,b1,RW,decs,k===3);if(LY.lay)break;b1=Math.floor(b1/LY.need)}
   cur={bw:b1,RW,lay:LY.lay,nr:LY.nr,cmp:LY.cmp,pinned:LY.pinned,dec:LY.dec};
-  sh.classList.toggle('arr',arrange);const tpl=document.createElement('template'),html=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre ou une saga où tu veux, sur n’importe quelle étagère : il se pose à l’endroit exact (et se colle à son voisin s’il en est tout près) ; pose un livre au milieu d’une saga pour l’y ranger ; touche un livre pour le modifier ; pince l’écran pour zoomer ; × retire un objet':''}</p><div id="zw">`+shelves([],W,b1,{decor:decs.map(d=>({...d,...LY.dec.get(d.id)})),lay:LY})+'</div>';tpl.innerHTML=html;
+  sh.classList.toggle('arr',arrange);const tpl=document.createElement('template'),html=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre ou une saga où tu veux, sur n’importe quelle étagère : il se pose à l’endroit exact (et se colle à son voisin s’il en est tout près) ; pose un livre au milieu d’une saga pour l’y ranger ; touche un livre pour le modifier ; pince l’écran pour zoomer ; × retire un objet':''}</p><div id="zs"><div id="zw">`+shelves([],W,b1,{decor:decs.map(d=>({...d,...LY.dec.get(d.id)})),lay:LY})+'</div></div>';tpl.innerHTML=html;
   /* rien n'a changé depuis le dernier affichage : on n'y touche pas */
-  const sig=W+'|'+innerWidth+'|'+vz+'|'+html.replace(/class="dimg" src="[^"]*"/g,'');if(soft===true&&sig===lastSig&&sh.querySelector('#zw'))return;lastSig=sig;
+  const sig=W+'|'+innerWidth+'|'+vz+'|'+mlen+'|'+html.replace(/class="dimg" src="[^"]*"/g,'');if(soft===true&&sig===lastSig&&sh.querySelector('#zw'))return;lastSig=sig;
   /* les images déjà à l'écran sont remises en place telles quelles (sans quitter la page, sinon le navigateur les recharge et elles clignotent) */
   const had=new Map(),swap=[],ik=i=>i.className+i.getAttribute('src');sh.querySelectorAll('.slot img').forEach(i=>{const k=ik(i);(had.get(k)||had.set(k,[]).get(k)).push(i)});
   tpl.content.querySelectorAll('.slot img').forEach(i=>{const o=had.get(ik(i))?.pop();if(o){for(const n of ['style','width','height'])if(i.hasAttribute(n))o.setAttribute(n,i.getAttribute(n));const m=document.createElement('i');i.replaceWith(m);swap.push([m,o])}});
-  sh.replaceChildren(tpl.content);for(const [m,o] of swap)m.replaceWith(o);applyZoom();if(!arrange)leanAll(sh);light(sh);
+  const sx=$('#zs')?.scrollLeft||0;sh.replaceChildren(tpl.content);for(const [m,o] of swap)m.replaceWith(o);applyZoom();$('#zs').scrollLeft=sx;if(!arrange)leanAll(sh);light(sh);
 }
 function openSaga(k){
   const isP=k===PILE,pl=isP?pileOf():null,g=isP?(pl.length?{name:pileName(pl),list:pl}:null):sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
@@ -1282,15 +1292,36 @@ $('#arr').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttri
   $('#shelf').addEventListener('contextmenu',e=>e.preventDefault());
   document.addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<1500){eatClick=0;e.stopPropagation();e.preventDefault()}},true)}
 let szT=0;$('#szr').addEventListener('input',e=>{bsz=+e.target.value/100;ls.set('bsz',bsz);$('#szv').textContent=e.target.value+' %';clearTimeout(szT);szT=setTimeout(render,70)});
-$('#mlr').addEventListener('input',e=>{mlen=+e.target.value/100;ls.set('mlen',mlen);$('#mlv').textContent=e.target.value+' %';applyLen();clearTimeout(szT);szT=setTimeout(render,90)});
+/* quand la longueur change, les objets restent à côté des mêmes livres (leur place est notée en fraction d'étagère) ; ceux du dessus gardent leur proportion */
+const moveDecor=(D,k)=>D.map(d=>{const f=o=>o.row<0?o:{...o,x:Math.max(.02,Math.min(.98,.03+(o.x-.03)*k))};return {...f(d),...(d.c?{c:f(d.c)}:{})}});
+const fitZ=L=>Math.max(.35,Math.floor(20/L+1e-6)/20);
+let ml0=null;const rwOf=L=>{const W=Math.min(document.body.clientWidth,1800)*Math.min(1,L);return rowFullW(longW(W,L))*.94/Math.round(bwFor(W)*bsz)};
+/* allonger dézoome juste assez pour voir tout le meuble */
+function setLen(L,z){mlen=L;ls.set('mlen',mlen);if(L>1){vz=Math.min(z,fitZ(L));ls.set('vz',vz)}applyLen();paintLay()}
+$('#mlr').addEventListener('input',e=>{ml0||={D:getDecor(),rw:rwOf(mlen),z:vz};const L=+e.target.value/100;setLen(L,ml0.z);setDecor(moveDecor(ml0.D,ml0.rw/rwOf(L)));clearTimeout(szT);szT=setTimeout(render,90)});
+$('#mlr').addEventListener('change',()=>{ml0=null});
+/* retirer une étagère encore pleine : ses livres et objets vont au bout des autres, là où il y a le plus de place ; rien d'autre ne bouge. null = ça ne tient pas */
+function packLast(L){const last=cur.nr-1,rw0=rwOf(mlen),RW=rwOf(L),W=Math.min(document.body.clientWidth,1800)*Math.min(1,L),bw=Math.round(bwFor(W)*bsz),g=.1,P={},D=new Map(),mv=[],end=Array(last).fill(0),add=Array.from({length:last},()=>[]);
+  const wOf=new Map(itemsOf(listOf().list,bw,longW(W,L)).map(i=>[i.key,i.w/bw]));
+  for(const v of [...cur.lay.values()].sort((a,b)=>a.x-b.x)){const w=wOf.get(v.key)??v.w;if(v.r===last){mv.push({k:v.key,w,c:v.x+v.w/2});continue}const x=Math.max(v.x,end[v.r]);P[v.key]=[v.r,+x.toFixed(3)];end[v.r]=x+w}
+  for(const d of getDecor()){const o=cur.dec.get(d.id),T=DECOR[d.t];if(!o||!T||o.row<0)continue;const w=1.5*T.h*T.vb[0]/(T.gy||T.vb[1]),c=(o.x-.03)/.94*rw0;if(o.row>=last)mv.push({d:d.id,w,c});else end[o.row]=Math.max(end[o.row],c+w/2)}
+  if(end.some(e=>e>RW+.01))return null;const used=[...end];
+  for(const m of mv.sort((a,b)=>a.c-b.c)){let r=0;for(let i=1;i<last;i++)if(used[i]<used[r]-.01)r=i;if(used[r]+g+m.w>RW)return null;used[r]+=g+m.w;add[r].push(m)}
+  add.forEach((A,r)=>{const sp=(RW-end[r]-A.reduce((a,m)=>a+m.w,0))/(A.length+1);let x=end[r]+sp;for(const m of A){if(m.k)P[m.k]=[r,+x.toFixed(3)];else D.set(m.d,{row:r,x:.03+(x+m.w/2)/RW*.94});x+=m.w+sp}});
+  return {P,D,k:rw0/RW}}
+function dropRow(){let L=mlen,f=packLast(L);while(!f&&L<MLX-.001){L=Math.min(MLX,Math.round((L+.05)*100)/100);f=packLast(L)}
+  if(!f)return say('Pas assez de place, même avec un meuble plus long : réduis la taille des livres, puis réessaie.');
+  const n=cur.nr-1,long=L>mlen,cmp=cur.cmp;pinC();setDecor(moveDecor(getDecor(),f.k).map(d=>{const o=f.D.get(d.id);return !o?d:cmp?{...d,c:o}:{...d,...o}}));
+  if(cmp)setC({P:f.P,rows:n});else{setPlace(f.P);nRows=n;ls.set('nrows',nRows)}
+  if(long)setLen(L,vz);render();say(long?'Étagère retirée : le meuble s’est allongé pour accueillir ses livres. Écarte deux doigts pour t’approcher, puis glisse sur le côté.':'Étagère retirée : ses livres sont au bout des autres étagères.')}
 $('#zr').addEventListener('input',e=>{vz=+e.target.value/100;ls.set('vz',vz);$('#zv').textContent=e.target.value+' %';applyZoom()});
 function realign(mode){const seq=[...cur.lay.values()].sort((a,b)=>a.r-b.r||a.x-b.x).map(v=>({key:v.key,w:v.w})),f=flowPlace(seq,cur.RW,mode);
-  if(cur.cmp){pinC();keepPlace(f.P,f.rows)}else setPlace(f.P);esp=mode;ls.set('esp',mode);render();say('Tout est réaligné, étagère après étagère. Tu peux de nouveau déplacer chaque livre où tu veux.')}
+  if(cur.cmp){pinC();keepPlace(f.P,f.rows)}else{setPlace(f.P);nRows=Math.max(f.rows,...getDecor().map(d=>d.row+1));ls.set('nrows',nRows)}esp=mode;ls.set('esp',mode);render();say('Tout est réaligné, étagère après étagère. Tu peux de nouveau déplacer chaque livre où tu veux.')}
 let reArm=null,reT=0;const reReset=()=>{reArm=null;document.querySelectorAll('#layb [data-set=re] button').forEach(x=>{x.textContent=x.dataset.l;x.removeAttribute('aria-pressed')})};
 $('#layb').addEventListener('click',e=>{const b=e.target.closest('.sg button');if(!b)return;const k=b.closest('.sg').dataset.set;
   if(k==='tom'){tom=b.dataset.v;ls.set('tom',tom);paintLay();render();return}
   if(k==='rows'){let used=-1;for(const v of cur.lay.values())used=Math.max(used,v.r);for(const d of cur.dec.values())used=Math.max(used,d.row);const nr=Math.max(cur.nr,used+1,1);let n1;
-    if(b.dataset.v==='1'){n1=nr+1;say('Étagère ajoutée en bas du meuble.')}else{if(nr<=1||nr-1<=used){say('La dernière étagère n’est pas vide : déplace d’abord ce qu’elle contient.');return}n1=nr-1;say('Dernière étagère retirée.')}
+    if(b.dataset.v==='1'){n1=nr+1;say('Étagère ajoutée en bas du meuble.')}else{if(nr<=1){say('C’est la seule étagère du meuble.');return}if(nr-1<=used){dropRow();return}n1=nr-1;say('Dernière étagère retirée.')}
     if(cur.cmp){pinC();keepPlace(getC().P,n1)}else{nRows=n1;ls.set('nrows',nRows)}render();return}
   if(k==='re'){clearTimeout(reT);if(reArm!==b){reReset();reArm=b;b.textContent='Confirmer ?';b.setAttribute('aria-pressed','true');say('Touche encore pour tout réaligner : tes placements à la main seront remplacés.');reT=setTimeout(reReset,4000);return}
     reReset();realign(b.dataset.v)}});
@@ -2076,7 +2107,7 @@ async function importBak(file){
     const ph=z.file('marque-page.jpg');if(ph&&!photoRec)await savePhoto({buf:await ph.async('arraybuffer'),type:'image/jpeg'});
     const all=data.settings||{},lay=!had||confirm('Reprendre aussi le rangement de l’étagère, les décors et les réglages de la sauvegarde ? « Annuler » garde ceux d’aujourd’hui.');
     if(lay&&Array.isArray(data.order))setOrder(data.order);
-    const st=lay?all:{rtime:all.rtime};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);if(Array.isArray(st.brk))setBrk(new Set(st.brk));if(st.place&&typeof st.place==='object')setPlace(st.place);if(st.placeC&&st.placeC.P)setC(st.placeC);if(st.rtime&&st.rtime.d){const o=getRT();for(const g of ['d','b','pd','pb']){const src=st.rtime[g]||{};for(const k in src)o[g][k]=Math.max(o[g][k]||0,src[k])}for(const g of ['db','dbp'])for(const k in st.rtime[g]||{})o[g][k]={...(st.rtime[g][k]),...(o[g][k]||{})};ls.set('rtime',JSON.stringify(o));paintRT()}if(st.nrows){nRows=Math.max(1,+st.nrows||1);ls.set('nrows',nRows)}if(st.vz){vz=Math.min(1,Math.max(.35,+st.vz||1));ls.set('vz',vz)}if(st.bsz)bsz=Math.min(1.15,Math.max(.55,+st.bsz||1));ls.set('bsz',bsz);if(ESP[st.esp]){esp=st.esp;ls.set('esp',esp)}if(TOM[st.tom]){tom=st.tom;ls.set('tom',tom)}if(st.toms&&typeof st.toms==='object')ls.set('toms',JSON.stringify(st.toms));if(st.mlen){mlen=Math.min(1,Math.max(.4,+st.mlen||1));ls.set('mlen',mlen);applyLen()}if(st.bm&&BM[st.bm]){bmStyle=st.bm;ls.set('bm',bmStyle);applyBM()}
+    const st=lay?all:{rtime:all.rtime};const set=(k,v)=>{if(v!=null)ls.set(k,v)};set('fs',st.fs);set('font',st.font);set('fx',st.fx);set('theme',st.theme);set('lh',st.lh);set('mg',st.mg);set('cps',st.cps);if(Array.isArray(st.decor))setDecor(st.decor);if(Array.isArray(st.brk))setBrk(new Set(st.brk));if(st.place&&typeof st.place==='object')setPlace(st.place);if(st.placeC&&st.placeC.P)setC(st.placeC);if(st.rtime&&st.rtime.d){const o=getRT();for(const g of ['d','b','pd','pb']){const src=st.rtime[g]||{};for(const k in src)o[g][k]=Math.max(o[g][k]||0,src[k])}for(const g of ['db','dbp'])for(const k in st.rtime[g]||{})o[g][k]={...(st.rtime[g][k]),...(o[g][k]||{})};ls.set('rtime',JSON.stringify(o));paintRT()}if(st.nrows){nRows=Math.max(1,+st.nrows||1);ls.set('nrows',nRows)}if(st.vz){vz=Math.min(1,Math.max(.35,+st.vz||1));ls.set('vz',vz)}if(st.bsz)bsz=Math.min(1.15,Math.max(.55,+st.bsz||1));ls.set('bsz',bsz);if(ESP[st.esp]){esp=st.esp;ls.set('esp',esp)}if(TOM[st.tom]){tom=st.tom;ls.set('tom',tom)}if(st.toms&&typeof st.toms==='object')ls.set('toms',JSON.stringify(st.toms));if(st.mlen){mlen=Math.min(MLX,Math.max(.4,+st.mlen||1));ls.set('mlen',mlen);applyLen()}if(st.bm&&BM[st.bm]){bmStyle=st.bm;ls.set('bm',bmStyle);applyBM()}
     fs=+ls.get('fs',19);fontId=ls.get('font','orig');fxMode=ls.get('fx','curl');theme=ls.get('theme','day');lhId=ls.get('lh','n');mgId=ls.get('mg','n');cps=+ls.get('cps',0)||0;applyTheme();
     const nr=n-full.length;render();paintBakDue();bakSay(`${nr} livre${nr>1?'s':''} restauré${nr>1?'s':''}.`+(kept?` Pour ${kept}, ta lecture sur cet appareil était au moins aussi récente : elle a été gardée.`:'')+(full.length?` Pas assez de place pour : ${full.join(', ')}.`:''),!full.length);await repairCovers();
   }catch(e){bakSay('Restauration impossible : '+(e.message||e))}}
