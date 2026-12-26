@@ -298,10 +298,17 @@ html{overflow-x:clip}
 .f{position:absolute;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .fr{inset:0;transform:translateZ(calc(var(--bw)*var(--d)/2));border-radius:1px 3px 3px 1px;overflow:hidden;box-shadow:0 0 0 .5px rgb(0 0 0/.3)}
 .fr .cv{width:100%;height:100%;border-radius:0;box-shadow:none}
-.fr::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgb(255 232 190/.2),transparent 38%,rgb(20 8 0/.1) 75%,rgb(20 8 0/.28));opacity:var(--lit,.7)}
+/* couverture : la lumière vient du spot de l'étagère. Le reflet (--gx, posé par light()) glisse donc d'un livre à l'autre au lieu d'être le même partout ;
+   --gl = brillance de la matière. Le bas s'assombrit doucement. */
+.fr::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
+  radial-gradient(62% 58% at var(--gx,60%) -6%,rgb(255 243 218/var(--gl,.3)),rgb(255 240 212/calc(var(--gl,.3)*.42)) 45%,transparent),
+  linear-gradient(180deg,rgb(255 232 190/.1),transparent 34%,rgb(20 8 0/.1) 72%,rgb(20 8 0/.3));opacity:var(--lit,.7)}
 .fr::after{z-index:1}
 
-.fr::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.32),rgb(255 255 255/.16) 2.5%,rgb(0 0 0/.12) 5%,transparent 9%),linear-gradient(112deg,transparent 35%,rgb(255 255 255/.13) 48%,transparent 62%),rgb(0 0 0/var(--dim,0))}
+/* papier : grain très fin, encre un peu moins noire et moins blanche qu'à l'écran, couverture légèrement bombée (plus claire au milieu, plus sombre vers les bords) */
+.fr::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgb(12 5 0/.2),transparent 16%,rgb(255 246 230/.05) 46%,transparent 74%,rgb(12 5 0/.13)),
+  var(--nz) 0 0/calc(var(--bw)*1.1) auto,linear-gradient(rgb(196 176 148/.045),rgb(196 176 148/.045)),rgb(24 10 0/var(--dim,0))}
 .sp{top:0;height:100%;width:calc(var(--bw)*var(--d));left:calc(var(--bw)*var(--d)/-2);transform:rotateY(-90deg);background:linear-gradient(90deg,rgb(0 0 0/.45),rgb(255 255 255/.1) 30%,rgb(0 0 0/.15) 70%,rgb(0 0 0/.5)),var(--tint,#555)}
 /* tranche des pages : papier crème, fines lignes irrégulières (deux trames qui ne tombent pas juste) */
 .pg{top:1.2%;height:97.6%;width:calc(var(--bw)*var(--d)*.96);left:calc(100% - var(--bw)*var(--d)*.48);transform:rotateY(90deg);background:repeating-linear-gradient(90deg,rgb(110 90 60/.17) 0 .45px,transparent .45px 1.6px),repeating-linear-gradient(90deg,rgb(110 90 60/.1) 0 .6px,transparent .6px 2.9px),#f1e9d8}
@@ -337,25 +344,31 @@ html{overflow-x:clip}
 .fx{position:absolute;inset:0;z-index:1;pointer-events:none;display:block}
 /* POCHE : couverture fine et souple au ras des pages, plis de lecture près du dos, coins un peu frottés, aspect mat ; papier bouffant plus jaune ; la couverture se décolle à peine des pages */
 .fm-poche .fr{border-radius:1px 4px 4px 1px;box-shadow:0 0 0 .4px rgb(0 0 0/.28)}
-.fm-poche .fr::after{background:linear-gradient(90deg,rgb(0 0 0/.24),rgb(255 255 255/.1) 2.5%,rgb(0 0 0/.08) 5%,transparent 9%),linear-gradient(112deg,transparent 40%,rgb(255 255 255/.03) 50%,transparent 60%),rgb(0 0 0/var(--dim,0))}
-.fm-broche .fr::after{background:linear-gradient(90deg,rgb(0 0 0/.3),rgb(255 255 255/.14) 2.5%,rgb(0 0 0/.1) 5%,transparent 9%),linear-gradient(112deg,transparent 36%,rgb(255 255 255/.07) 48%,transparent 62%),rgb(0 0 0/var(--dim,0))}
-.fm-poche .fx{box-shadow:inset -1px 0 0 rgb(255 248 235/.32),inset 0 1px 0 rgb(255 248 235/.22),inset 0 -1px 0 rgb(255 248 235/.18)}
+.fm-poche{--gl:.3}.fm-broche{--gl:.46}.fm-relie{--gl:.62}
+/* la tranche des pages reçoit la même lumière que la couverture : plus sombre en bas et au ras du dos de l'étagère */
+.pg::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 12%,rgb(44 24 6/.24)),linear-gradient(90deg,transparent 40%,rgb(44 24 6/.13)),rgb(24 10 0/var(--dim,0))}
+/* tranche blanche du carton coupé, visible au ras des bords */
+.fm-poche .fx{box-shadow:inset calc(var(--bw)*-.006) 0 0 -.2px rgb(250 242 226/.5),inset 0 calc(var(--bw)*.004) 0 -.2px rgb(250 242 226/.34),inset 0 calc(var(--bw)*-.005) 0 -.2px rgb(250 242 226/.3)}
 .fm-poche .fx::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent calc(100% - var(--bw)*.05),rgb(255 250 240/.2) calc(100% - var(--bw)*.05),rgb(255 250 240/.06) calc(100% - var(--bw)*.035),rgb(0 0 0/.1) calc(100% - var(--bw)*.03),transparent calc(100% - var(--bw)*.022))}
 .fm-poche .fx{background:
-  linear-gradient(90deg,transparent calc(var(--bw)*.042),rgb(255 255 255/.22) calc(var(--bw)*.045),rgb(0 0 0/.14) calc(var(--bw)*.05),transparent calc(var(--bw)*.058)) 0 8%/100% 62% no-repeat,
-  linear-gradient(90deg,transparent calc(var(--bw)*.09),rgb(255 255 255/.12) calc(var(--bw)*.093),rgb(0 0 0/.08) calc(var(--bw)*.097),transparent calc(var(--bw)*.103)) 0 30%/100% 38% no-repeat,
-  radial-gradient(calc(var(--bw)*.09) calc(var(--bw)*.07) at 100% 0,rgb(255 250 240/.3),transparent),
-  radial-gradient(calc(var(--bw)*.1) calc(var(--bw)*.08) at 100% 100%,rgb(255 250 240/.26),transparent),
-  linear-gradient(rgb(235 228 215/.05),rgb(235 228 215/.05))}
+  linear-gradient(90deg,rgb(10 4 0/.42),rgb(255 246 230/.24) 1.3%,rgb(255 246 230/.05) 3%,transparent 4.5%),
+  linear-gradient(90deg,transparent 5.4%,rgb(10 4 0/.2) 6%,rgb(255 246 230/.2) 6.7%,transparent 7.8%),
+  radial-gradient(calc(var(--bw)*.05) calc(var(--bw)*.04) at 100% 0,rgb(250 242 226/.62),rgb(250 242 226/.2) 45%,transparent),
+  radial-gradient(calc(var(--bw)*.06) calc(var(--bw)*.045) at 100% 100%,rgb(250 242 226/.58),rgb(250 242 226/.18) 45%,transparent)}
+/* poche déjà ouvert : les plis de lecture près du dos (un poche jamais lu n'en a pas) */
+.fm-poche.lu .fx::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(90.6deg,transparent 9.2%,rgb(10 4 0/.16) 9.7%,rgb(255 248 235/.3) 10.2%,transparent 11%) 0 12%/100% 58% no-repeat,
+  linear-gradient(89.5deg,transparent 12.6%,rgb(255 248 235/.2) 13.1%,rgb(10 4 0/.1) 13.6%,transparent 14.2%) 0 74%/100% 36% no-repeat}
 .fm-poche .pg{top:.5%;height:99%;background:
   linear-gradient(90deg,var(--tint,#555) 0 .7px,rgb(20 10 0/.55) .7px,rgb(20 10 0/.12) calc(var(--bw)*.012),transparent calc(var(--bw)*.022)),
   linear-gradient(270deg,var(--tint,#555) 0 .7px,rgb(20 10 0/.3) .7px,transparent calc(var(--bw)*.01)),
   linear-gradient(180deg,rgb(120 90 40/.1),transparent 6%,transparent 94%,rgb(120 90 40/.12)),
   repeating-linear-gradient(90deg,rgb(120 95 50/.2) 0 .5px,transparent .5px 1.4px),repeating-linear-gradient(90deg,rgb(120 95 50/.12) 0 .7px,transparent .7px 3.3px),#ecdfc2}
 /* BROCHÉ : carton plus épais replié en rabats (visibles en double trait de couleur sur la tranche), rainure de pliage près du dos, toucher mat velouté */
-.fm-broche .fx{background:
-  linear-gradient(90deg,transparent calc(var(--bw)*.05),rgb(0 0 0/.2) calc(var(--bw)*.054),rgb(255 255 255/.2) calc(var(--bw)*.059),transparent calc(var(--bw)*.066)),
-  linear-gradient(112deg,transparent 30%,rgb(255 255 255/.06) 48%,transparent 66%)}
+.fm-broche .fx{box-shadow:inset calc(var(--bw)*-.005) 0 0 -.2px rgb(255 248 235/.34),inset 0 calc(var(--bw)*.0035) 0 -.2px rgb(255 248 235/.26),inset 0 calc(var(--bw)*-.005) 0 -.2px rgb(10 4 0/.3);background:
+  linear-gradient(90deg,rgb(10 4 0/.46),rgb(255 246 230/.26) 1.4%,rgb(255 246 230/.06) 3%,transparent 4.4%),
+  linear-gradient(90deg,transparent 5.2%,rgb(10 4 0/.3) 6.2%,rgb(10 4 0/.12) 6.8%,rgb(255 246 230/.24) 7.5%,rgb(255 246 230/.05) 9%,transparent 11%),
+  linear-gradient(98deg,transparent calc(var(--gx,60%) - 26%),rgb(255 246 230/.09) var(--gx,60%),transparent calc(var(--gx,60%) + 22%))}
 .fm-broche .pg{top:.7%;height:98.6%;background:
   linear-gradient(90deg,var(--tint,#555) 0 calc(var(--bw)*.006),rgb(250 245 235/.85) calc(var(--bw)*.006) calc(var(--bw)*.0072),var(--tint,#555) calc(var(--bw)*.0072) calc(var(--bw)*.011),rgb(20 10 0/.4) calc(var(--bw)*.011),transparent calc(var(--bw)*.02)),
   linear-gradient(270deg,var(--tint,#555) 0 calc(var(--bw)*.006),rgb(250 245 235/.85) calc(var(--bw)*.006) calc(var(--bw)*.0072),var(--tint,#555) calc(var(--bw)*.0072) calc(var(--bw)*.011),rgb(20 10 0/.35) calc(var(--bw)*.011),transparent calc(var(--bw)*.019)),
@@ -363,10 +376,12 @@ html{overflow-x:clip}
 /* RELIÉ : plats rigides épais qui dépassent des pages (chasses), page de garde visible au fond, gorge du mors près du dos, jaquette légèrement brillante */
 .fm-relie{--bt:.016;--ch:.014}.fm-beau{--bt:.019;--ch:.017}
 .fm-relie .fr{border-radius:1.5px 2.5px 2.5px 1.5px;box-shadow:0 0 0 .5px rgb(0 0 0/.35)}
-.fm-relie .fx{background:
-  linear-gradient(90deg,transparent calc(var(--bw)*.068),rgb(255 255 255/.16) calc(var(--bw)*.072),rgb(0 0 0/.3) calc(var(--bw)*.082),rgb(0 0 0/.12) calc(var(--bw)*.092),rgb(255 255 255/.22) calc(var(--bw)*.1),transparent calc(var(--bw)*.11)),
-  linear-gradient(115deg,transparent 28%,rgb(255 255 255/.2) 42%,rgb(255 255 255/.06) 50%,transparent 60%),
-  linear-gradient(90deg,transparent 96%,rgb(255 255 255/.18) 98.6%,rgb(0 0 0/.15))}
+/* jaquette : gorge du mors plus large et creuse, arêtes du plat arrondies, reflet satiné plus net que sur un broché, papier qui ondule à peine */
+.fm-relie .fx{box-shadow:inset 0 calc(var(--bw)*.007) calc(var(--bw)*.006) calc(var(--bw)*-.003) rgb(255 248 235/.5),inset calc(var(--bw)*-.009) 0 calc(var(--bw)*.008) calc(var(--bw)*-.003) rgb(255 248 235/.3),inset 0 calc(var(--bw)*-.009) calc(var(--bw)*.009) calc(var(--bw)*-.002) rgb(10 4 0/.5);background:
+  linear-gradient(90deg,rgb(10 4 0/.5),rgb(255 246 230/.3) 1.8%,rgb(255 246 230/.08) 4%,transparent 6%),
+  linear-gradient(90deg,transparent 6%,rgb(10 4 0/.14) 7.2%,rgb(10 4 0/.42) 8.6%,rgb(10 4 0/.2) 9.8%,rgb(255 246 230/.34) 11%,rgb(255 246 230/.08) 13%,transparent 16%),
+  linear-gradient(97deg,transparent calc(var(--gx,60%) - 22%),rgb(255 246 230/.19) calc(var(--gx,60%) - 3%),rgb(255 246 230/.03) calc(var(--gx,60%) + 7%),rgb(255 246 230/.08) calc(var(--gx,60%) + 13%),transparent calc(var(--gx,60%) + 30%)),
+  linear-gradient(180deg,transparent 55%,rgb(255 246 230/.035) 66%,transparent 78%)}
 .fm-relie .pg{top:.9%;height:98.2%;width:calc(var(--bw)*(var(--d) - 2*var(--bt))*.98);left:calc(100% - var(--bw)*var(--ch) - var(--bw)*(var(--d) - 2*var(--bt))*.49);
   background:linear-gradient(90deg,rgb(20 10 0/.3),transparent 6%,transparent 94%,rgb(20 10 0/.3)),repeating-linear-gradient(90deg,rgb(110 90 60/.15) 0 .45px,transparent .45px 1.7px),repeating-linear-gradient(90deg,rgb(110 90 60/.08) 0 .6px,transparent .6px 3.1px),#f4eee2}
 .bfe,.bbe{top:0;height:100%;width:calc(var(--bw)*var(--bt));left:calc(100% - var(--bw)*var(--bt)/2);border-radius:1px;background:linear-gradient(90deg,rgb(255 255 255/.25),rgb(0 0 0/.1) 30%,rgb(0 0 0/.35)),var(--tint,#555)}
@@ -763,7 +778,7 @@ function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const G=o.rib?ribOf(b,b.progress||0):null,pr=G?G.pr:.5,k=o.fmt===false?1:fmtK(b);
   /* le format agrandit ou réduit tout le livre depuis son coin bas gauche (il reste posé au même endroit) */
   const ty=o.depth?-.025*o.depth:o.back?-.07:0,sc=(o.depth?1-.035*o.depth:o.back?.93:1)*k,tf=(o.depth||k!==1)?`transform:translateX(calc(var(--bw)*${((k-1)/2).toFixed(3)})) translateY(calc(var(--bw)*${ty.toFixed(3)})) scale(${sc.toFixed(3)});`:'';
-  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' '+G.cls:''):''}" style="--pr:${pr.toFixed(3)};${G?G.css+';':''}--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?['ra','rb'].map(c=>`<span class="f rib ${c}"><i class="rs"></i><i class="rp"></i></span>`).join(''):'<span class="f rib"></span>'}${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
+  return `<span class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${b.progress>.03?' lu':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' '+G.cls:''):''}" style="--pr:${pr.toFixed(3)};${G?G.css+';':''}--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?['ra','rb'].map(c=>`<span class="f rib ${c}"><i class="rs"></i><i class="rp"></i></span>`).join(''):'<span class="f rib"></span>'}${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>nbPg(b)?`${b.np?'':'≈ '}${nbPg(b)} page${nbPg(b)>1?'s':''}`:'';
 const pct=b=>Math.round((b.progress||0)*100);
@@ -1041,7 +1056,7 @@ function light(scope){const todo=[];
       else{const s=el.querySelector('img,svg').getBoundingClientRect();r={left:s.left,right:s.right,top:s.top,bottom:s.bottom}}
       const c=((r.left+r.right)/2-rr.left)/rr.width,spot=c<.5?.25:.75,dx=top?.25:c-spot,dist=top?.25:Math.abs(dx);
       const sx=Math.max(-1,Math.min(1,dx*4))*bw*(top?.05:.16),sy=bw*(top?.03:.06+dist*.1),sb=bw*(top?.07:.03+dist*.1),so=top?.28:.72-dist*.55;
-      todo.push(()=>{el.style.setProperty('--lit',(top?.75:Math.max(.15,1-dist*3)).toFixed(2));el.style.setProperty('--sx',(sx*.3).toFixed(1)+'px');el.style.setProperty('--fsk',(top?0:-Math.max(-1,Math.min(1,dx*4))*34).toFixed(1)+'deg');el.style.setProperty('--fso',(.55+so*.5).toFixed(2));});
+      todo.push(()=>{el.style.setProperty('--lit',(top?.75:Math.max(.15,1-dist*3)).toFixed(2));el.style.setProperty('--gx',(62-Math.max(-1,Math.min(1,dx*4))*48).toFixed(0)+'%');el.style.setProperty('--sx',(sx*.3).toFixed(1)+'px');el.style.setProperty('--fsk',(top?0:-Math.max(-1,Math.min(1,dx*4))*34).toFixed(1)+'deg');el.style.setProperty('--fso',(.55+so*.5).toFixed(2));});
       const x=(r.left-wr.left)/z,y=(r.top-wr.top)/z,w=(r.right-r.left)/z,h=(r.bottom-r.top)/z;
       const rot=ln?`;transform:rotate(${ln.toFixed(3)}rad)`:'';
       if(el.classList.contains('pv'))wall+=soft(x+sx*1.5-w*.03,y+sy*1.3,w*1.06,h,sb*2.6,so*.42,rot)+soft(x+sx-w*.01,y+sy,w*1.02,h,sb,so,rot);
@@ -1190,7 +1205,7 @@ const ANG=35;
 function soloItem(b,i,bw,opt={}){
   const back=!opt.flat&&i%2===1,k=fmtK(b);
   const w=Math.round(bw*k*(1+thick(b)*.4));
-  return {w,k,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}">${book3d(b,{ry:-ANG,dim:back?.16:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
+  return {w,k,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}">${book3d(b,{ry:-ANG,dim:back?.07:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
 }
 function sagaItem(k,name,list,i,bw,maxW,tfo){
   /* en escalier : tome 1 devant, les suivants décalés à droite ; la profondeur plafonne vite pour que les derniers tomes ne reculent pas trop */
