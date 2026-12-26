@@ -226,8 +226,8 @@ html{overflow-x:clip}
 /* l'ombre principale est dessinée sur le fond par light() ; ici seulement l'ombre d'un livre sur son voisin */
 .slot .pv::before,.slot .pv::after{content:"";position:absolute;pointer-events:none}
 /* (plus de filtre d'ombre par livre : trop coûteux à l'affichage) — ombre portée sur le voisin de droite et contact avec l'étagère, en simples dégradés.
-   L'ombre sur le voisin commence exactement où finit la tranche vue en perspective (≈ 0,163 × épaisseur − 0,03 largeur de livre, mesuré pour l'angle de −25°) : elle ne mord plus sur les pages. */
-.slot .pv::after{left:calc(100% + var(--bw)*(var(--d,.1)*.163 - .03) + 1px);top:2%;bottom:0;width:var(--sw,calc(var(--bw)*.11));background:linear-gradient(90deg,rgb(14 6 0/.42),rgb(14 6 0/.14) 45%,transparent);-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%);z-index:3}
+   L'ombre sur le voisin commence exactement où finit la tranche vue en perspective (≈ 0,268 × épaisseur − 0,073 largeur de livre, calculé pour l'angle de −35°) : elle ne mord plus sur les pages. */
+.slot .pv::after{left:calc(100% + var(--bw)*(var(--d,.1)*.268 - .073) + 1px);top:2%;bottom:0;width:var(--sw,calc(var(--bw)*.11));background:linear-gradient(90deg,rgb(14 6 0/.42),rgb(14 6 0/.14) 45%,transparent);-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%);z-index:3}
 .slot .pv::before{left:-2%;right:-8%;bottom:-3px;height:7px;background:radial-gradient(closest-side,rgb(10 4 0/.55),rgb(10 4 0/.2) 60%,transparent);z-index:-1}#hero .pv{filter:drop-shadow(12px 16px 16px rgb(30 15 0/.32))}
 .dv::before,.dv::after{content:"";position:absolute;pointer-events:none;z-index:-1}
 .dv::before{left:calc(var(--b0,.2)*100% - 7%);width:calc((var(--b1,.8) - var(--b0,.2))*100% + 14%);bottom:-5px;height:12px;background:radial-gradient(closest-side,rgb(14 6 0/.5),rgb(14 6 0/.18) 60%,transparent)}
@@ -728,9 +728,9 @@ function coverHTML(b){
   const h=hue(b.title);return `<div class="cv gen" style="background:linear-gradient(160deg,hsl(${h} 45% 34%),hsl(${(h+40)%360} 50% 18%))"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`;
 }
 /* épaisseur réelle, en mm, calée sur des livres du commerce (épaisseur annoncée → calculée) :
-   poche 360 p. 18 à 23 → 21, 913 p. 35 → 36, 1027 p. 40 → 40 ; broché 285 p. 20 → 20, 953 p. 48 → 48 ; relié (plats compris) 752 p. 56 à 61 → 57, 985 p. 67 → 65.
-   [couverture, mm par page, au-delà de ce nombre de pages, mm par page : les pavés sont imprimés sur un papier plus fin] */
-const EPA={poche:[1.5,.053,360,.0287],broche:[2,.063,300,.0415],relie:[5.5,.068,750,.035]};
+   poche 349 p. 15 → 15, 542 p. 23 → 22, 660 p. 27 → 27, 913 p. 35 → 37, 1027 p. 40 → 41 ; broché 285 p. 20 → 21, 392 p. 31 → 29, 480 p. 35 → 35, 666 p. 43 → 41, 953 p. 48 → 50 ;
+   relié (plats compris) 752 p. 56 à 61 → 57, 985 p. 67 → 65. [couverture, mm par page, au-delà de ce nombre de pages, mm par page : les pavés sont imprimés sur un papier plus fin] */
+const EPA={poche:[1.5,.0385,1e4,.0385],broche:[2,.068,500,.03],relie:[5.5,.068,750,.035]};
 const mmOf=(fab,p)=>{const [c,a,n,z]=EPA[fab];return c+a*Math.min(p,n)+z*Math.max(0,p-n)};
 /* commencé = on a quitté la toute première page */
 const started=b=>!!b.pos&&(b.pos.i>0||b.pos.f>0);
@@ -1185,18 +1185,20 @@ function leanAll(scope){const todo=[];
       if(tags[o.i])tags[o.i].style.marginLeft=(mv+o.dir*bw/vz*.04).toFixed(1)+'px'})}});for(const f of todo)f()}
 /* taille d'un livre penché, retrouvée d'après le rectangle qui l'entoure */
 const unLean=(W,H,a)=>{const c=Math.cos(a),s=Math.abs(Math.sin(a)),d=c*c-s*s;return [(W*c-H*s)/d,(H*c-W*s)/d]};
+/* angle des livres sur l'étagère : assez de biais pour que la tranche se voie. S'il change, refaire les décalages d'ombre (.pv::after et swOf) */
+const ANG=35;
 function soloItem(b,i,bw,opt={}){
   const back=!opt.flat&&i%2===1,k=fmtK(b);
   const w=Math.round(bw*k*(1+thick(b)*.4));
-  return {w,k,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}">${book3d(b,{ry:-25,dim:back?.16:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
+  return {w,k,html:`<button class="slot" data-open="${esc(b.id)}" style="width:${w}px" aria-label="${esc(b.title)}">${book3d(b,{ry:-ANG,dim:back?.16:0,back})}</button>`,tag:`<span class="tag">${esc(opt.label||b.title)}${tagBar(b)}</span>`};
 }
 function sagaItem(k,name,list,i,bw,maxW,tfo){
   /* en escalier : tome 1 devant, les suivants décalés à droite ; la profondeur plafonne vite pour que les derniers tomes ne reculent pas trop */
   const tf=tfo??tomOf(k),n=list.length,K=Math.max(...list.map(fmtK)),B=bw*K,step=n>1?Math.max(B*tf*.64,Math.min(B*tf,(maxW-B)/(n-1))):0,w=B+(n-1)*step+B*thick(list[n-1])*.4,reading=list.find(b=>b.progress>0&&b.progress<.995);
   const dep=j=>1.4*(1-Math.pow(.5,j));
   /* ombre d'un tome sur le suivant : seulement sur la partie visible de sa couverture, entre la fin de la tranche du tome devant et le bord de la couverture du tome derrière */
-  const swOf=j=>{if(j>=n-1)return null;const e1=1+thick(list[j])*.163-.03,s2=1-.035*dep(j+1),c2=step/B+1-(1-s2)/2-.033-thick(list[j+1])*.166;return Math.max(0,Math.min(.11,c2-e1-.01))*bw};
-  const books3=list.map((b,j)=>book3d(b,{x:j*step,zi:n-j,depth:dep(j),ry:-25,dim:.12*(1-Math.pow(.55,j)),sw:swOf(j)})).join('');
+  const swOf=j=>{if(j>=n-1)return null;const e1=1+thick(list[j])*.268-.073,s2=1-.035*dep(j+1),c2=step/B+1-(1-s2)/2-.073-thick(list[j+1])*.278;return Math.max(0,Math.min(.11,c2-e1-.01))*bw};
+  const books3=list.map((b,j)=>book3d(b,{x:j*step,zi:n-j,depth:dep(j),ry:-ANG,dim:.12*(1-Math.pow(.55,j)),sw:swOf(j)})).join('');
   const prog=reading?`<i style="width:${Math.round(list.reduce((s,b)=>s+(b.progress||0),0)/list.length*100)}%"></i>`:'';
   return {w,k:K,html:`<button class="slot" data-saga="${esc(k)}" style="width:${w.toFixed(1)}px" aria-label="Saga ${esc(name)}">${books3}</button>`,tag:`<span class="tag">${esc(name)} · ${list.length}${prog}</span>`};
 }
@@ -1940,7 +1942,7 @@ async function openAnim(b,t){
     dim.animate([{opacity:0},{opacity:1,offset:.3},{opacity:1,offset:.8},{opacity:0}],{duration:T,fill:'both'});
     /* trajet : sortie de l'étagère (vers toi), redressement, puis centrage de la double page et plongée dans la page */
     bk.animate([
-      {transform:`translate(${cx}px,${cy}px) scale(${s0}) rotate(${ln.toFixed(3)}rad) rotateY(-25deg)`,easing:'cubic-bezier(.3,.6,.3,1)'},
+      {transform:`translate(${cx}px,${cy}px) scale(${s0}) rotate(${ln.toFixed(3)}rad) rotateY(${-ANG}deg)`,easing:'cubic-bezier(.3,.6,.3,1)'},
       {transform:`translate(${cx*.55}px,${cy*.55-th*.06}px) scale(${s0*1.12+.12}) translateZ(60px) rotateY(-18deg) rotateX(4deg)`,offset:at(260),easing:'cubic-bezier(.3,.7,.25,1)'},
       {transform:'translate(0,0) scale(1) rotateY(-4deg) rotateX(2deg)',offset:at(600),easing:ez},
       {transform:`translate(${tw/2}px,0) scale(1) rotateY(0deg) rotateX(0deg)`,offset:at(1150),easing:'cubic-bezier(.6,0,.4,1)'},
