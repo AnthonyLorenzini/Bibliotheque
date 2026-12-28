@@ -1592,8 +1592,10 @@ const TC=document.querySelector('meta[name=theme-color]'),AMBC={light:'#d9dbcd',
 const eve=d=>{const m=d.getMonth();return m<2||m>9?17.5:m<4||m>7?19.5:21},MORN=7.5;
 const ambAuto=d=>{const h=d.getHours()+d.getMinutes()/60;return h>=eve(d)||h<MORN?'dark':'light'};
 const ambNext=d=>{const h=d.getHours()+d.getMinutes()/60,e=eve(d),t=h<MORN?MORN:h<e?e:24+MORN,n=new Date(d);n.setHours(0,Math.round(t*60),0,0);return n.getTime()};
-/* couleur de la barre d'état : l'élément est remplacé à chaque changement, sinon iPadOS garde l'ancienne teinte */
-const setEdge=c=>{const o=$('#edge');if(!o||o.dataset.c===c)return;const n=o.cloneNode();n.dataset.c=c;n.style.backgroundColor=c;o.replaceWith(n)};
+/* couleur de la barre d'état. Ne JAMAIS remplacer ni cacher #edge : après le premier toucher, WebKit ne relit plus le haut de la page
+   (canSampleTopFixedContainerEdge) ; s'il perd l'élément repéré au lancement, il remet son flou jusqu'à la fermeture de l'app.
+   Contrepartie : la barre peut garder sa teinte du lancement. */
+const setEdge=c=>{const o=$('#edge');if(o)o.style.backgroundColor=c};
 let amb='';function setAmb(){const now=new Date();let o=null;try{o=JSON.parse(ls.get('amb','null'))}catch(e){}const a=o&&o.t>now.getTime()&&AMBC[o.v]?o.v:ambAuto(now);if(a===amb)return;amb=a;if(thInit&&thPref==='auto')applyTheme();
   document.documentElement.dataset.theme=a;if(!R)setEdge(AMBC[a]);if(TC&&!R)TC.content=AMBC[a];const n=$('#ambB'),l=a==='dark'?'Passer en ambiance de jour':'Passer en ambiance du soir';n.title=l;n.setAttribute('aria-label',l);
   n.innerHTML=a==='dark'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z"/></svg>'}
@@ -1860,7 +1862,9 @@ function release(d){const st=d.st;if(!st||st.ended)return;const P=clampP(dragP(d
   const ok=d.dir>0?(q>.22||vx<-.35)&&vx<.35:(q<.78||vx>.35)&&vx>-.35;
   const to=(d.dir>0)===ok?st.C2:st.C,rem=Math.hypot(to[0]-P[0],to[1]-P[1])/full;st.goal=ok;
   play(st,P,to,170+430*rem,0,easeOut,()=>endFlip(st,ok))}
-page.addEventListener('pointerdown',e=>{if(!R||e.button>0||!$('#rset').hidden)return;D={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,on:false,st:null,hist:[]}});
+page.addEventListener('pointerdown',e=>{if(!R||e.button>0||!$('#rset').hidden)return;
+  /* une paume ou un autre doigt se pose pendant qu'une page tourne : elle continue de suivre le premier doigt */
+  if(D&&D.on&&page.hasPointerCapture(D.id))return;D={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId,on:false,st:null,hist:[]}});
 page.addEventListener('pointermove',e=>{
   const d=D;if(!d||e.pointerId!==d.id)return;d.lx=e.clientX;d.ly=e.clientY;d.hist.push({x:e.clientX,t:performance.now()});if(d.hist.length>8)d.hist.shift();
   if(!d.on){const dx=d.lx-d.x,dy=d.ly-d.y;if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy))return;d.on=true;d.dir=dx<0?1:-1;calm();try{page.setPointerCapture(e.pointerId)}catch(err){}
@@ -2040,15 +2044,15 @@ function pageWords(){const S=R.S,o=S.L[0].querySelector('x-tx').getBoundingClien
 const nearW=(W,x,y)=>{let b=-1,d=1e9;W.forEach((w,i)=>{for(const r of w.r){const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),q=dx+dy*4;if(q<d){d=q;b=i}}});return [b,d]};
 const cmpP=(p,q)=>p[0]-q[0]||p[1]-q[1];
 const hlOf=w=>(R.b.hl||[]).find(h=>{if(h.i!==R.S.i)return false;const p=hlAt0(R.S,h);return p&&cmpP(p[0],[w.k,w.e-1])<=0&&cmpP(p[1],[w.k,w.s+1])>=0});
-let HS=null,lpT=0;
+let HS=null,lpT=0;const dn=new Set();for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>dn.delete(e.pointerId),true);
 const selOf=()=>{const [i,j]=HS.i0<=HS.i1?[HS.i0,HS.i1]:[HS.i1,HS.i0],W=HS.W;return {a:[W[i].k,W[i].s],b:[W[j].k,W[j].e],q:W.slice(i,j+1).map((w,n)=>(n&&!w.j?' ':'')+w.t).join(''),w0:W[i],w1:W[j]}};
 function hideHl(){const b=$('#hlb');if(!b||b.hidden)return;b.hidden=true;HS=null;if(R?.S)paintHl(R.S)}
 function hlBar(r0,r1,h){const b=$('#hlb');HS.h=h||null;b.innerHTML=HLC.map((n,i)=>`<button type="button" data-hc="${i}" class="hc hk${i}" aria-label="${h?'Passer en':'Surligner en'} ${n.toLowerCase()}" aria-pressed="${!!h&&(h.c||0)===i}"></button>`).join('')+`<button type="button" data-hcopy>Copier</button>${h?'<button type="button" data-hdel>Effacer</button>':''}`;b.hidden=false;
   const w=b.offsetWidth,x=Math.max(10,Math.min(innerWidth-w-10,(r0.left+r1.right)/2-w/2)),up=Math.min(r0.top,r1.top)-60;b.style.left=x+'px';b.style.top=(up>8?up:Math.min(innerHeight-60,Math.max(r0.bottom,r1.bottom)+12))+'px'}
 function hlOpen(h,W){const p=hlAt0(R.S,h);if(!p)return;const V=W.filter(w=>cmpP([w.k,w.s],p[0])>=0&&cmpP([w.k,w.e],p[1])<=0);if(!V.length)return;HS={W,h};hlBar(V[0].r[0],V[V.length-1].r[V[V.length-1].r.length-1],h)}
-page.addEventListener('pointerdown',e=>{clearTimeout(lpT);if(!R||F||e.button>0||!$('#rset').hidden)return;if(!$('#hlb').hidden){hideHl();noTap=Date.now()+400;D=null;return}
-  const x=e.clientX,y=e.clientY,id=e.pointerId;lpT=setTimeout(()=>{if(!R||F||R.busy||!D||D.on||D.id!==id)return;const W=pageWords(),[i,d]=nearW(W,x,y);if(i<0||d>40)return;D=null;noTap=Date.now()+1e6;try{page.setPointerCapture(id)}catch(err){}
-    const h=hlOf(W[i]);if(h){HS={W,id,old:h};return}HS={W,id,i0:i,i1:i};const s=selOf();paintHl(R.S,[s.a,s.b])},430)});
+page.addEventListener('pointerdown',e=>{clearTimeout(lpT);dn.add(e.pointerId);if(dn.size>1)return;if(!R||F||e.button>0||!$('#rset').hidden)return;if(!$('#hlb').hidden){hideHl();noTap=Date.now()+400;D=null;return}
+  const x=e.clientX,y=e.clientY,id=e.pointerId;lpT=setTimeout(()=>{if(!R||F||R.busy||!D||D.on||D.id!==id)return;const W=pageWords(),[i,d]=nearW(W,x,y);if(i<0||d>12)return;D=null;noTap=Date.now()+1e6;try{page.setPointerCapture(id)}catch(err){}
+    const h=hlOf(W[i]);if(h){HS={W,id,old:h};return}HS={W,id,i0:i,i1:i};const s=selOf();paintHl(R.S,[s.a,s.b])},550)});
 page.addEventListener('pointermove',e=>{if(D&&Math.hypot(e.clientX-D.x,e.clientY-D.y)>9)clearTimeout(lpT);if(!HS||HS.id!==e.pointerId||HS.old)return;const [i]=nearW(HS.W,e.clientX,e.clientY);if(i<0||i===HS.i1)return;HS.i1=i;const s=selOf();paintHl(R.S,[s.a,s.b])});
 const hlUp=e=>{clearTimeout(lpT);if(!HS||HS.id!==e.pointerId)return;noTap=Date.now();HS.id=null;if(e.type==='pointercancel'){HS=null;paintHl(R.S);return}
   if(HS.old)return hlOpen(HS.old,HS.W);const s=selOf();hlBar(s.w0.r[0],s.w1.r[s.w1.r.length-1])};
