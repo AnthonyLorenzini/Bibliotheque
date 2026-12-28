@@ -13,6 +13,17 @@
 <script>/* ambiance posée avant le tout premier affichage (même règle que plus bas), et meuble caché tant que tout n'est pas prêt */
 (function(){var h=document.documentElement,d=new Date(),m=d.getMonth(),t=d.getHours()+d.getMinutes()/60,e=m<2||m>9?17.5:m<4||m>7?19.5:21,a=t>=e||t<7.5?'dark':'light';
 try{var o=JSON.parse(localStorage.getItem('amb'));if(o&&o.t>d.getTime()&&(o.v==='dark'||o.v==='light'))a=o.v}catch(x){}h.dataset.theme=a;h.classList.add('boot');setTimeout(function(){h.classList.remove('boot')},6000)})()</script>
+<script>/* barre d'état d'iPadOS : elle ne reprend la couleur du haut de la page qu'avant le premier toucher, OU tant que le document est en cours d'analyse
+   (WebKit, canSampleTopFixedContainerEdge). App installée seulement : le reste du fichier est mis de côté en texte, puis réécrit par document.write
+   sans jamais appeler document.close() ; la barre suit alors le mur ou le papier, sans flou. « load » et « DOMContentLoaded » n'arrivent donc jamais.
+   Sécurité : si l'app n'a pas démarré 9 s après, on recharge une fois sans cette astuce (barre fixe, voir setEdge). */
+(function(){if(window.__live||!navigator.standalone)return;var K='barre0';try{if(sessionStorage.getItem(K)||localStorage.getItem(K)==='30')return}catch(x){return}
+  var pre='<!DOCTYPE html><html lang="fr"><head>'+document.head.innerHTML,h=document.documentElement;h.style.background=h.dataset.theme==='dark'?'#222b28':'#cdd0c0';
+  /* après la toute fin du premier chargement, sinon c'est lui qui clôt le nouveau document */
+  window.addEventListener('load',function(){setTimeout(function(){var t=document.querySelector('plaintext').textContent;window.__live=1;
+    setTimeout(function(){if(window.__live!==2){try{sessionStorage.setItem(K,'1');localStorage.setItem(K,'30')}catch(x){}location.reload()}},9000);
+    document.open();document.write(pre+t)},0)});
+  document.write('<plaintext style="display:none">')})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Figtree:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&family=Caveat:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Figtree:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&family=Caveat:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
@@ -1594,8 +1605,9 @@ const ambAuto=d=>{const h=d.getHours()+d.getMinutes()/60;return h>=eve(d)||h<MOR
 const ambNext=d=>{const h=d.getHours()+d.getMinutes()/60,e=eve(d),t=h<MORN?MORN:h<e?e:24+MORN,n=new Date(d);n.setHours(0,Math.round(t*60),0,0);return n.getTime()};
 /* couleur de la barre d'état. Ne JAMAIS remplacer ni cacher #edge : après le premier toucher, WebKit ne relit plus le haut de la page
    (canSampleTopFixedContainerEdge) ; s'il perd l'élément repéré au lancement, il remet son flou jusqu'à la fermeture de l'app.
-   Contrepartie : la barre peut garder sa teinte du lancement. */
-const setEdge=c=>{const o=$('#edge');if(o)o.style.backgroundColor=c};
+   Contrepartie : la barre garde alors sa teinte du lancement. Exception : avec l'astuce du <head> (window.__live), WebKit relit toujours le haut ;
+   là, un élément neuf l'oblige à reprendre la couleur. */
+const setEdge=c=>{const o=$('#edge');if(!o||o.dataset.c===c)return;const n=window.__live?o.cloneNode():o;n.dataset.c=c;n.style.backgroundColor=c;if(n!==o)o.replaceWith(n)};
 let amb='';function setAmb(){const now=new Date();let o=null;try{o=JSON.parse(ls.get('amb','null'))}catch(e){}const a=o&&o.t>now.getTime()&&AMBC[o.v]?o.v:ambAuto(now);if(a===amb)return;amb=a;if(thInit&&thPref==='auto')applyTheme();
   document.documentElement.dataset.theme=a;if(!R)setEdge(AMBC[a]);if(TC&&!R)TC.content=AMBC[a];const n=$('#ambB'),l=a==='dark'?'Passer en ambiance de jour':'Passer en ambiance du soir';n.title=l;n.setAttribute('aria-label',l);
   n.innerHTML=a==='dark'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z"/></svg>'}
@@ -2524,7 +2536,7 @@ async function reveal(){const im=u=>{const i=new Image();i.src=u;return i.decode
   /* vitrine : les livres déjà finis y entrent, datés du dernier jour où ils ont été ouverts */
   for(const b of books)if(!b.fin&&b.progress>=.995){b.fin={t:b.last||Date.now()};await putBook(b)}
   paintRT();setInterval(()=>{if(!$('#rtV').hidden||!R)paintRT()},60e3);
-  if(paintBakDue()&&!$('#status').textContent)say(BAKMSG);ready=true;render();await reveal();await repairCovers();await fillPages();
+  if(paintBakDue()&&!$('#status').textContent)say(BAKMSG);ready=true;if(window.__live)window.__live=2;render();await reveal();await repairCovers();await fillPages();
 })();
 }
 </script>
