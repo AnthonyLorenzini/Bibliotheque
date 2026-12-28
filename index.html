@@ -65,7 +65,7 @@ body:has(#shelf .empty) .top .imp{width:auto;margin-right:0;padding:0 16px 0 10p
 .rth{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 6px}
 .rtl{list-style:none;margin:0;padding:0}.rtl li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rtl li span:last-child{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rtn{font-size:12px;color:var(--mute);margin:14px 0 10px;line-height:1.45}
-#arr[aria-pressed="false"]{display:none}
+body:has(#shelf .empty) #arr[aria-pressed="false"]{display:none}
 #shelf{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #shelf:not(.arr)>.count{display:none}
 #status:empty{min-height:0}
@@ -76,7 +76,7 @@ body:has(#shelf .empty) .top .imp{width:auto;margin-right:0;padding:0 16px 0 10p
 <div id="mur" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="top">
   <div class="tt"><h1>Ma bibliothèque</h1><button id="rtB" class="rtb" aria-label="Temps de lecture"></button></div>
-  <div class="acts"><button id="arr" class="primary" aria-pressed="false">Terminé</button><button id="ambB" class="ic"></button><button id="vitB" class="ic" title="Carnet de lecture" aria-label="Carnet de lecture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M3.8 8h3.4M3.8 12h3.4M3.8 16h3.4M10.5 8.5h5M10.5 12h3.4"/></svg></button><button id="bakB" class="ic" title="Sauvegarde" aria-label="Sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 18.5H7a4.4 4.4 0 0 1-.7-8.75 5.9 5.9 0 0 1 11.35-.95A4.9 4.9 0 0 1 17.3 18.5h-.9"/><path d="M12 20.5v-8.3M8.9 15l3.1-3.1 3.1 3.1"/></svg></button><button id="decoB" class="ic" title="Décorer" aria-label="Décorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14.5h10l-1.1 5.2a1 1 0 0 1-1 .8H9.1a1 1 0 0 1-1-.8z"/><path d="M12 14.5V8.5M12 11.5c-3.6 0-5.6-1.7-5.9-5 3.5 0 5.6 1.6 5.9 5zM12 9.2c.2-3.3 2.2-5.3 5.9-5.7.1 3.6-2 5.7-5.9 5.7z"/></svg></button><label class="ic imp" title="Importer des EPUB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lg">Importer</span><input id="file" type="file" aria-label="Importer des EPUB" accept=".epub,application/epub+zip" multiple></label></div>
+  <div class="acts"><button id="arr" aria-pressed="false">Ranger</button><button id="ambB" class="ic"></button><button id="vitB" class="ic" title="Carnet de lecture" aria-label="Carnet de lecture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M3.8 8h3.4M3.8 12h3.4M3.8 16h3.4M10.5 8.5h5M10.5 12h3.4"/></svg></button><button id="bakB" class="ic" title="Sauvegarde" aria-label="Sauvegarde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 18.5H7a4.4 4.4 0 0 1-.7-8.75 5.9 5.9 0 0 1 11.35-.95A4.9 4.9 0 0 1 17.3 18.5h-.9"/><path d="M12 20.5v-8.3M8.9 15l3.1-3.1 3.1 3.1"/></svg></button><button id="decoB" class="ic" title="Décorer" aria-label="Décorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14.5h10l-1.1 5.2a1 1 0 0 1-1 .8H9.1a1 1 0 0 1-1-.8z"/><path d="M12 14.5V8.5M12 11.5c-3.6 0-5.6-1.7-5.9-5 3.5 0 5.6 1.6 5.9 5zM12 9.2c.2-3.3 2.2-5.3 5.9-5.7.1 3.6-2 5.7-5.9 5.7z"/></svg></button><label class="ic imp" title="Importer des EPUB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lg">Importer</span><input id="file" type="file" aria-label="Importer des EPUB" accept=".epub,application/epub+zip" multiple></label></div>
 </header>
 <p id="status" aria-live="polite"></p>
 <div id="layb" hidden>
@@ -86,6 +86,7 @@ body:has(#shelf .empty) .top .imp{width:auto;margin-right:0;padding:0 16px 0 10p
   <span class="lb">Tomes des sagas <span class="sg" data-set="tom"><button type="button" data-v="ecart">Écartés</button><button type="button" data-v="normal">Normaux</button><button type="button" data-v="serre">Serrés</button></span></span>
   <span class="lb">Étagères <span class="sg" data-set="rows"><button type="button" data-v="-1" aria-label="Retirer la dernière étagère">−</button><button type="button" data-v="1" aria-label="Ajouter une étagère">+</button></span></span>
   <span class="lb">Tout réaligner <span class="sg" data-set="re"><button type="button" data-v="rep" data-l="Réparti">Réparti</button><button type="button" data-v="serre" data-l="Serré">Serré</button><button type="button" data-v="colle" data-l="Collé">Collé</button></span></span>
+  <span class="lb">Marque-page <span class="sg" data-set="bm"><button type="button" id="bmB" aria-haspopup="dialog"></button></span></span>
 </div>
 
 <style>
@@ -93,7 +94,8 @@ body:has(#shelf .empty) .top .imp{width:auto;margin-right:0;padding:0 16px 0 10p
 :root{--mur:light-dark(#cdd0c0,#222b28);--murH:light-dark(rgb(255 255 250/.62),rgb(255 226 180/.09));--murS:light-dark(rgb(58 62 44/.3),rgb(0 0 0/.55));--pli:light-dark(#e6e4d8,#2d3733)}
 /* l'app fait exactement la taille de l'écran : la page ne défile jamais, seul le meuble défile dedans s'il est plus haut que l'écran */
 html{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--mur);touch-action:manipulation}
-#room{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}#rin{position:relative;display:flex;flex-direction:column;min-height:100%}.top,#status{flex:none}
+#room{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}/* rin coupe ce qui dépasse : sinon un meuble dézoomé (réduit par transform) laisse défiler sa hauteur d'origine, vide, sous le parquet */
+#rin{position:relative;display:flex;flex-direction:column;min-height:100%;overflow:hidden}#room.fit{overflow:hidden}.top,#status{flex:none}
 /* bande invisible tout en haut : iPadOS y prend la couleur de sa barre d'état au lieu d'y poser son flou (fond réservé au texte, donc rien à l'écran) */
 #edge{position:fixed;top:0;left:0;right:0;height:12px;z-index:200;pointer-events:none;background-color:light-dark(#d9dbcd,#222b28);-webkit-background-clip:text;background-clip:text}
 body{position:fixed;inset:0;overflow:hidden;background:radial-gradient(130% 720px at 50% -120px,light-dark(rgb(255 252 240/.62),rgb(255 190 110/.05)),transparent 75%) no-repeat,var(--nz) 0 0/200px 200px,var(--mur)}
@@ -399,8 +401,10 @@ html{overflow-x:clip}
 .bin{top:0;height:100%;left:calc(100% - var(--bw)*var(--ch) - 1px);width:calc(var(--bw)*var(--ch) + 1px);transform:translateZ(calc(var(--bw)*(var(--bt) - var(--d)/2)));background:linear-gradient(90deg,rgb(30 18 6/.55),rgb(30 18 6/.18) 55%,rgb(30 18 6/.06)),#e8ddc6}
 .fm-relie .sp{background:linear-gradient(90deg,rgb(0 0 0/.55),rgb(255 255 255/.16) 22%,rgb(255 255 255/.05) 45%,rgb(0 0 0/.18) 75%,rgb(0 0 0/.55)),var(--tint,#555)}
 .done{position:absolute;right:5%;bottom:3.5%;width:calc(var(--bw)*.12);height:calc(var(--bw)*.12);border-radius:50%;background:rgb(15 10 8/.42);color:rgb(255 255 255/.9);font:600 calc(var(--bw)*.075)/calc(var(--bw)*.12) Figtree,sans-serif;font-style:normal;text-align:center;z-index:2}
-/* progression : un tout petit pourcentage discret en bas à droite de la couverture (plus de trait coloré sur la tranche) */
-.pc{position:absolute;right:4%;bottom:2.6%;z-index:2;font:600 max(7px,calc(var(--bw)*.058))/1 Figtree,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:rgb(255 255 255/.88);background:rgb(15 10 8/.34);padding:.22em .38em .25em;border-radius:.6em;pointer-events:none}
+/* tome placé derrière un autre : pastille plus petite, pour tenir dans la partie visible */
+.pv.dp{--pcm:.115}
+/* progression : pastille en bas à droite de la couverture, jamais plus petite que 12 px à l'écran, même meuble dézoomé (--vz) */
+.pc{position:absolute;right:4%;bottom:2.6%;z-index:2;font:700 min(calc(var(--bw)*var(--pcm,.17)),max(calc(12.5px/var(--vz,1)),calc(var(--bw)*.105)))/1 Figtree,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff;background:rgb(15 10 8/.8);box-shadow:0 0 0 1px rgb(255 255 255/.22);padding:.24em .42em .27em;border-radius:.5em;pointer-events:none}
 .tp{display:none;left:.8%;width:98%;height:calc(var(--bw)*var(--d)*.96);top:calc(var(--bw)*var(--d)*-.48 + 1.2%);transform:rotateX(90deg);background:linear-gradient(0deg,rgb(0 0 0/.12),transparent 40%),repeating-linear-gradient(0deg,#f7f1e6 0 1.2px,#ddd3c2 1.2px 2.1px)}
 /* ombres au sol dessinées dans l'espace 3D du livre : elles suivent exactement son empreinte en perspective.
    ft3 = contact (sombre, serré, avec un halo d'occlusion) ; fc3 = ombre portée vers l'arrière, déviée à l'opposé du spot */
@@ -414,8 +418,10 @@ html{overflow-x:clip}
 .nm{font-weight:600;line-height:1.25;margin-top:10px;overflow-wrap:anywhere}
 .sub{font-size:13.5px;color:var(--mute);margin-top:2px}
 .count{font-size:15px;color:var(--mute);margin:6px 2px 14px}
-#arr{min-height:44px}
-#arr[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* « Ranger » : toujours visible ; devient « Terminé » pendant le rangement */
+#arr{min-height:40px;padding:0 16px;border-radius:20px;font-weight:600;font-size:15px;white-space:nowrap;background:none;border:1px solid light-dark(rgb(70 66 44/.38),rgb(255 235 205/.3));color:light-dark(#54513f,#e0d5c5)}
+#arr[aria-pressed=true]{background:var(--acc);color:#fff;border-color:transparent}[data-theme=dark] #arr[aria-pressed=true]{background:#c43c66}
+@media(max-width:360px){#arr{padding:0 11px;margin-right:0}}
 /* formats de livre, réglages d'une saga */
 .erf{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:14px;cursor:pointer;text-align:center}.erf input{position:absolute;inset:0;opacity:0;cursor:pointer}.erh{margin:6px 2px 0;font-size:12px;line-height:1.35;color:var(--mute)}
 .fmts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fmts button{min-height:40px;padding:0 6px;font-size:14px;border-radius:10px}.fmts [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -463,8 +469,8 @@ html{overflow-x:clip}
 .ar input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
 .ar input.n{min-height:36px;padding:0 8px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
-#decoBox h3{font-size:24px;margin:2px 0 6px}#decoBox>p{margin:0 0 14px;color:var(--mute);line-height:1.45}
-.bmgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#decoBox h3,#bmBox h3{font-size:24px;margin:2px 0 6px}:is(#decoBox,#bmBox)>p:not(.erh){margin:0 0 14px;color:var(--mute);line-height:1.45}
+.bmgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:480px){.bmgrid{grid-template-columns:repeat(2,1fr)}}
 .bmgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 6px 10px;min-height:0;height:auto;background:#fbf8f2;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;overflow:hidden}
 .bmgrid [aria-pressed=true]{border:2px solid var(--acc)}.bmp{display:block;height:104px;overflow:hidden;line-height:0;filter:drop-shadow(1px 3px 2px rgb(0 0 0/.3))}.bmp svg{transform-origin:top center;transform:scale(.8)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -496,9 +502,10 @@ body:has(#fanV:not([hidden])) :is(.top,#status){opacity:0}
 .op-in::after{content:"";position:absolute;inset:3% 3% 3% 6%;background:linear-gradient(90deg,rgb(0 0 0/.08),transparent 20%),linear-gradient(rgb(90 60 20/.05),rgb(90 60 20/.05)),var(--paper);border-radius:1px}
 </style>
 <div id="fanV" role="dialog" aria-modal="true" hidden></div>
-<div class="veil" id="sagaV" hidden><div class="sheet" role="dialog" aria-modal="true" id="saga"></div></div>
+<div class="veil" id="sagaV" hidden><div class="box pap" role="dialog" aria-modal="true" id="saga"></div></div>
 <div class="veil" id="decoV" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="decoT" id="decoBox" style="width:min(620px,100%)"></div></div>
-<div class="veil" id="rtV" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="rtT" id="rtBox" style="width:min(540px,100%)"></div></div>
+<div class="veil" id="bmV" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="bmT" id="bmBox" style="width:min(520px,100%)"></div></div>
+<div class="veil" id="rtV" hidden><div class="box pap" role="dialog" aria-modal="true" aria-labelledby="rtT" id="rtBox"></div></div>
 <div class="veil" id="bakV" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="bakT" id="bak"></div></div>
 <div class="veil" id="editV" hidden><form class="box" role="dialog" aria-modal="true" id="edit"></form></div>
 <style>
@@ -543,6 +550,29 @@ body:has(#fanV:not([hidden])) :is(.top,#status){opacity:0}
 .cbook.turn-n .cpg{animation:pgN .45s cubic-bezier(.3,.7,.3,1)}.cbook.turn-p .cpg{animation:pgP .45s cubic-bezier(.3,.7,.3,1)}
 @keyframes pgN{from{opacity:0;transform:perspective(900px) rotateY(-10deg) translateX(18px)}}@keyframes pgP{from{opacity:0;transform:perspective(900px) rotateY(10deg) translateX(-18px)}}
 
+/* fenêtres « papier » : une page du carnet de lecture dans sa couverture de cuir (temps de lecture, réglages d'une saga).
+   La page reste claire même le soir, comme celles du carnet ; les lignes font 28 px et tout est calé dessus. */
+.box.pap{color-scheme:light;--ink:#1d2b55;--mute:#625b69;--acc:#b0224a;--line:rgb(90 80 60/.3);--bg:#fbf6ea;--bg2:rgb(255 255 255/.55);display:flex;padding:12px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#6b3b20,#3e1f0e);box-shadow:0 18px 30px -12px rgb(0 0 0/.6),inset 0 0 0 2px rgb(255 210 160/.15);color:#2c2a3a}
+#rtBox{width:min(560px,100%)}#saga{width:min(720px,100%)}
+.psc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:4px;background:#fbf6ea}
+.ppg{padding:28px 24px;font:400 21px/28px Caveat,'Bradley Hand','Segoe Print',cursive;background:repeating-linear-gradient(180deg,transparent 0 27px,rgb(90 130 170/.2) 27px 28px),linear-gradient(90deg,#f3ead7,#fbf6ea 26px);box-shadow:inset 0 0 24px -12px rgb(0 0 0/.3);min-height:100%}
+.pth{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:28px}.pth h2{font:700 34px/42px Caveat,'Bradley Hand','Segoe Print',cursive;color:#1d2b55;padding-bottom:0;overflow-wrap:anywhere}.pth h2::after{content:"";display:block;width:min(180px,100%);height:3px;margin-top:-1px;border-radius:50%;background:rgb(194 38 79/.6);transform:rotate(-.8deg)}
+.pau{margin:11px 0 0;color:var(--mute)}
+.pap button{font-family:Figtree,system-ui,sans-serif}.pap .pth>button,.pap .edit{flex:none;background:rgb(255 255 255/.5);border-color:rgb(29 43 85/.35);color:#1d2b55;font-size:15px;font-weight:600}
+#rtBox .rtt{margin:0 0 28px;font-size:23px;line-height:28px;color:#2b355c}#rtBox .rtt b{font-size:36px;line-height:1;color:#b0224a}#rtBox .rtt .rtp{font-size:30px}
+#rtBox .rts{gap:28px 14px;margin:0 0 28px}#rtBox .rts div{background:none;border-radius:0;padding:0 0 0 10px;border-left:2px solid rgb(194 38 79/.35)}
+#rtBox .rts b{font-size:26px;line-height:28px;color:#1d2b55}#rtBox .rts :is(em,span){display:block;font-size:19px;font-weight:400;line-height:28px;margin:0;opacity:1;color:var(--mute)}#rtBox .rts em{color:#2b355c}
+#rtBox .rth{margin:28px 0 0;font-size:25px;font-weight:700;line-height:28px;color:#1d2b55}#rtBox .rtx{display:flex;justify-content:space-between;align-items:center;gap:10px;height:28px}
+#rtBox .rtm{background:#fbf6ea;border-color:rgb(29 43 85/.35)}#rtBox .rtm button{font:600 13.5px/20px Figtree,sans-serif;padding:8px 12px;color:#1d2b55}#rtBox .rtm [aria-pressed=true]{background:#1d2b55;color:#fbf6ea}
+#rtBox .rtc{height:168px;margin:14px 0 0;gap:3px}#rtBox .rtd .v{font-size:18px;height:20px;line-height:20px;margin:0;color:#2b355c}#rtBox .rtd .l{font-size:16px;line-height:20px;margin-top:3px;white-space:nowrap}#rtBox .rtd.td .l{color:#b0224a}
+#rtBox .rtd i{border-radius:3px 4px 0 0;background:repeating-linear-gradient(-52deg,rgb(29 43 85/.62) 0 1.6px,rgb(29 43 85/.16) 1.6px 5px);box-shadow:inset 0 0 0 1.4px rgb(29 43 85/.7)}#rtBox .rtd.td i{background:repeating-linear-gradient(-52deg,rgb(176 34 74/.75) 0 1.6px,rgb(176 34 74/.2) 1.6px 5px);box-shadow:inset 0 0 0 1.4px #b0224a}#rtBox .rtd.z i{background:rgb(29 43 85/.25);box-shadow:none}
+#rtBox .rtl li{padding:0;border:0;font-size:21px;line-height:28px}#rtBox .rtl li span:first-child{padding-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pde{margin-top:28px;color:#2b355c}.pde summary{cursor:pointer;min-height:44px;line-height:44px;margin:-8px 0;color:#b0224a;font-size:21px}.pde ul{margin:8px 0 0;padding:0 0 0 18px}.pde li{margin:0}
+#saga .sctl{background:none!important;border:0;padding:0;margin:0 0 28px;gap:28px}#saga .lb:not(.tprev .lb){font:700 23px/28px Caveat,'Bradley Hand','Segoe Print',cursive;color:#1d2b55;margin:0 0 8px}
+#saga .fmts button{background:rgb(255 255 255/.5);color:#1d2b55}#saga .fmts [aria-pressed=true]{background:#1d2b55;color:#fbf6ea;border-color:#1d2b55}#saga .sbmp{background:none!important;margin:0 0 28px;padding:0}
+#saga .tlist{margin:0;gap:0}#saga .tlist li{min-height:56px;border:0}#saga .tlist .tn{font-size:21px;font-weight:700}#saga .tlist .nm{font-weight:700;font-size:23px;line-height:28px;color:#1d2b55}#saga .tlist .sub{display:block;font-size:19px;line-height:28px}
+.pap input[type=range]{min-height:0;border:0;padding:0;background:none}.pap #tsp{height:34px}
+@media(max-width:600px){.box.pap{margin:auto 8px;padding:8px}.ppg{padding:28px 16px}#rtBox .rts{grid-template-columns:repeat(2,1fr)}#rtBox .rtd:nth-child(odd) .l{visibility:hidden}#rtBox .rtd .v{font-size:16px}#rtBox .rtx{font-size:22px;white-space:nowrap}#rtBox .rtm button{padding:8px 9px}#saga .tlist li{grid-template-columns:62px minmax(0,1fr) auto;gap:8px}}
 .fcv{flex:none;width:54px}.fcv .cv{box-shadow:0 4px 10px -4px rgb(0 0 0/.5)}
 </style>
 <div class="veil" id="vitV" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vitT" id="vit"></div></div>
@@ -565,7 +595,8 @@ body:has(#fanV:not([hidden])) :is(.top,#status){opacity:0}
 #rlit{position:absolute;inset:0;z-index:5;pointer-events:none;display:none;background:radial-gradient(75% 85% at 50% 32%,rgb(255 206 120/.1),transparent 45%,rgb(48 20 0/.2) 82%,rgb(30 10 0/.38))}#reader.lamp #rlit{display:block}
 #reader[hidden]{display:none}
 html.reading,html.reading body{background:var(--rpaper,#fbf8f2)!important;overflow:hidden}
-html.reading body>:not(#reader):not(.opening){visibility:hidden}
+/* #edge doit rester visible : caché, iPadOS remet son flou en haut du livre */
+html.reading body>:not(#reader):not(.opening):not(#edge){visibility:hidden}
 #reader #rbar{padding-top:max(8px,env(safe-area-inset-top))}
 #reader:not(.ph) .rch{left:calc(var(--pl)*1px);right:calc(var(--pr)*1px)}#reader:not(.ph) #rbar{top:calc(var(--pt)*1px)}#reader:not(.ph) #rscrub{bottom:calc(var(--pb)*1px)}#reader:not(.ph) #rfoot{bottom:calc(var(--pb)*1px)}#reader:not(.ph) #rmark{top:calc(var(--pt)*1px - 3px)}#reader:not(.ph) #rret{bottom:calc(var(--pb)*1px + 4px)}#reader #rset{top:calc(62px + env(safe-area-inset-top))}#reader .rch{box-shadow:0 0 18px rgb(40 20 0/.18)}
 /* zoom sur une image du livre */
@@ -676,7 +707,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sayT=0;const say=t=>{$('#status').textContent=t;clearTimeout(sayT);if(t&&!/…$/.test(t))sayT=setTimeout(()=>{$('#status').textContent='';fitRoom()},9000);fitRoom()};
 /* le parquet prend la place qui reste sous le meuble, pour que tout tienne dans l'écran dès que c'est possible */
-function fitRoom(){const rm=$('#room'),so=$('#sol');if(!rm||!rm.clientHeight)return;let h=0;for(const n of $('#rin').children)if(n!==so&&n.localName!=='style'&&n.id!=='mur')h+=n.offsetHeight;const w=rm.clientHeight-h+62;$('#rin').style.setProperty('--sol',Math.round(Math.min(284,w>=58?w:130))+'px')}
+function fitRoom(){const rm=$('#room'),so=$('#sol');if(!rm||!rm.clientHeight)return;let h=0;for(const n of $('#rin').children)if(n!==so&&n.localName!=='style'&&n.id!=='mur')h+=n.offsetHeight;const w=rm.clientHeight-h+62;$('#rin').style.setProperty('--sol',Math.round(Math.min(284,w>=58?w:130))+'px');/* tout tient dans l'écran : la page ne défile pas du tout */const fit=w>=58;rm.classList.toggle('fit',fit);if(fit)rm.scrollTop=0}
 window.addEventListener('resize',()=>setTimeout(fitRoom,60));
 /* gone : livres retirés de l'étagère mais gardés dans le carnet (sans leur fichier) */
 let books=[],gone=[],db=null;const anyB=id=>books.find(b=>b.id===id)||gone.find(b=>b.id===id);
@@ -814,7 +845,7 @@ function book3d(b,o={}){
   o.done??=b.progress>=.995;o.rib??=!o.done&&started(b);const G=o.rib?ribOf(b,b.progress||0):null,pr=G?G.pr:.5,k=o.fmt===false?1:fmtK(b);
   /* le format agrandit ou réduit tout le livre depuis son coin bas gauche (il reste posé au même endroit) */
   const ty=o.depth?-.025*o.depth:o.back?-.07:0,sc=(o.depth?1-.035*o.depth:o.back?.93:1)*k,tf=(o.depth||k!==1)?`transform:translateX(calc(var(--bw)*${((k-1)/2).toFixed(3)})) translateY(calc(var(--bw)*${ty.toFixed(3)})) scale(${sc.toFixed(3)});`:'';
-  return `<span data-b="${esc(b.id)}" class="pv${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${b.progress>.03?' lu':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' '+G.cls:''):''}" style="--pr:${pr.toFixed(3)};${G?G.css+';':''}--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?['ra','rb'].map(c=>`<span class="f rib ${c}"><i class="rs"></i><i class="rp"></i></span>`).join(''):'<span class="f rib"></span>'}${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
+  return `<span data-b="${esc(b.id)}" class="pv${o.depth?' dp':''}${o.back?' back':''}${o.rib&&bmStyle==='photo'?' bmph':''}" style="--d:${thick(b).toFixed(3)};${tf}${o.x!=null?`left:${o.x.toFixed(1)}px;`:''}${o.zi!=null?`z-index:${o.zi};`:''}${o.sw!=null?`--sw:${o.sw.toFixed(1)}px;`:''}"><span class="bk3 fm-${fmtS(b)}${b.fmt==='beau'?' fm-beau':''}${b.progress>.03?' lu':''}${o.rib?' rd bm-'+bmStyle+(bmStyle==='photo'?' '+G.cls:''):''}" style="--pr:${pr.toFixed(3)};${G?G.css+';':''}--d:${thick(b).toFixed(3)};--ry:${(o.ry??16).toFixed(1)}deg;--dim:${o.dim||0};--tint:${b.tint||tintOfGen(b)}"><span class="ft3"></span><span class="fc3"></span><span class="f sp"></span>${fmtS(b)==='relie'?'<span class="f bin"></span><span class="f bbe"></span>':''}<span class="f pg"></span><span class="f tp"></span>${fmtS(b)==='relie'?'<span class="f bfe"></span>':''}${o.rib?`${bmStyle==='photo'?['ra','rb'].map(c=>`<span class="f rib ${c}"><i class="rs"></i><i class="rp"></i></span>`).join(''):'<span class="f rib"></span>'}${bmStyle==='pompon'?`<span class="f tas">${tasselSVG(++decUid,'100%','100%')}</span>`:''}`:''}<span class="f fr">${coverHTML(b)}<i class="fx"></i>${o.rib&&o.pct!==false?`<i class="pc">${pct(b)} %</i>`:''}${o.done?(b.fin?.cr?'<i class="done cr" aria-label="Lu, coup de cœur">♥</i>':'<i class="done" aria-label="Lu">✓</i>'):''}</span></span></span>`;
 }
 const pagesTxt=b=>nbPg(b)?`${b.np?'':'≈ '}${nbPg(b)} page${nbPg(b)>1?'s':''}`:'';
 const pct=b=>Math.round((b.progress||0)*100);
@@ -1204,7 +1235,7 @@ function pinC(){if(!cur.cmp||cur.pinned)return;const P={};for(const v of cur.lay
 const workPlace=()=>{if(!cur.cmp)return getPlace()||{};pinC();return getC().P};
 const keepPlace=(P,rows)=>{if(!cur.cmp)return setPlace(P);setC({P,rows:rows??getC()?.rows??1})};
 function applyZoom(){const zw=$('#zw'),zs=$('#zs');if(!zw)return;const w0=$('#shelf').clientWidth-shPad(),w=w0*Math.max(1,mlen),sc=w*vz>w0+1,was=zs.classList.contains('sc'),c=was?(zs.scrollLeft+zs.clientWidth/2)/zs.scrollWidth:.5;
-  zs.classList.toggle('sc',sc);zw.style.width=w.toFixed(1)+'px';zw.style.transform=vz<.999?`scale(${vz})`:'';zw.style.marginLeft=Math.max(0,(w0-w*vz)/2).toFixed(1)+'px';zw.style.marginRight=(-w*(1-vz)).toFixed(1)+'px';
+  zs.classList.toggle('sc',sc);zw.style.setProperty('--vz',vz);zw.style.width=w.toFixed(1)+'px';zw.style.transform=vz<.999?`scale(${vz})`:'';zw.style.marginLeft=Math.max(0,(w0-w*vz)/2).toFixed(1)+'px';zw.style.marginRight=(-w*(1-vz)).toFixed(1)+'px';
   zw.style.marginBottom=vz<.999?`${(-zw.offsetHeight*(1-vz)).toFixed(0)}px`:'';if(sc)zs.scrollLeft=c*zs.scrollWidth-zs.clientWidth/2}
 const innerW=(W,bw)=>rowFullW(W)*.94-bw*.25;
 function shelves(items,W,bw,opt={}){
@@ -1305,7 +1336,7 @@ function render(soft){
   for(let k=0;k<4;k++){const items=itemsOf(list,b1,WL);
     RW=rowFullW(WL)*.94/b1;LY=layoutFree(items,b1,RW,decs,k===3);if(LY.lay)break;b1=Math.floor(b1/LY.need)}
   cur={bw:b1,RW,lay:LY.lay,nr:LY.nr,cmp:LY.cmp,pinned:LY.pinned,dec:LY.dec};
-  sh.classList.toggle('arr',arrange);const tpl=document.createElement('template'),html=`<p class="count">${S.size} saga${S.size>1?'s':''} · ${books.length} livre${books.length>1?'s':''}${arrange?' — fais glisser un livre ou une saga où tu veux, sur n’importe quelle étagère : il se pose à l’endroit exact (et se colle à son voisin s’il en est tout près) ; pose un livre au milieu d’une saga pour l’y ranger ; touche un livre pour le modifier ; pince l’écran pour zoomer ; × retire un objet':''}</p><div id="zs"><div id="zw">`+shelves([],W,b1,{decor:decs.map(d=>({...d,...LY.dec.get(d.id)})),lay:LY})+'</div></div>';tpl.innerHTML=html;
+  sh.classList.toggle('arr',arrange);const tpl=document.createElement('template'),html=`<p class="count">Fais glisser un livre ou un objet pour le déplacer, touche un livre pour le modifier.</p><div id="zs"><div id="zw">`+shelves([],W,b1,{decor:decs.map(d=>({...d,...LY.dec.get(d.id)})),lay:LY})+'</div></div>';tpl.innerHTML=html;
   /* rien n'a changé depuis le dernier affichage : on n'y touche pas */
   const sig=W+'|'+innerWidth+'|'+vz+'|'+mlen+'|'+html.replace(/class="dimg" src="[^"]*"/g,'');if(soft===true&&sig===lastSig&&sh.querySelector('#zw'))return;lastSig=sig;
   const raw=slotsOf(tpl.content);
@@ -1317,10 +1348,10 @@ function render(soft){
 }
 function openSaga(k){
   const isP=k===PILE,pl=isP?pileOf():null,g=isP?(pl.length?{name:pileName(pl),list:pl}:null):sagas().get(k);if(!g)return closeV('#sagaV');const {name,list}=g;
-  $('#saga').innerHTML=`<div class="hd"><div><h2>${esc(name)}</h2><div class="au">${esc([...new Set(list.map(b=>b.author).filter(Boolean))].join(', '))}</div></div><button data-close="#sagaV">Fermer</button></div>${list.length>1&&!isP?`<div class="sctl"><div><span class="lb">Espace entre les tomes sur l’étagère</span><div class="tprev" id="tprev" style="--bw:54px"></div><div class="tsr"><input id="tsp" type="range" min="10" max="130" step="2" value="${Math.round(tomOf(k)*100)}" aria-label="Espace entre les tomes"><button type="button" id="tspR"${getTomS()[k]?'':' hidden'}>Par défaut</button></div></div><div><span class="lb">Format des tomes</span><div class="fmts" id="sfmt">${fmtBtns(list.every(b=>(b.fmt||'std')===(list[0].fmt||'std'))?(list[0].fmt||'std'):'')}</div></div></div>`:''}
+  $('#saga').setAttribute('aria-label','Réglages : '+name);const sst=$('#sagaV').dataset.name===k&&!$('#sagaV').hidden?$('#saga .psc')?.scrollTop||0:0;$('#saga').innerHTML=`<div class="psc"><div class="ppg"><div class="pth"><div><h2>${esc(name)}</h2><p class="pau">${esc([...new Set(list.map(b=>b.author).filter(Boolean))].join(', '))}</p></div><button data-close="#sagaV">Fermer</button></div>${list.length>1&&!isP?`<div class="sctl"><div><span class="lb">Espace entre les tomes sur l’étagère</span><div class="tprev" id="tprev" style="--bw:54px"></div><div class="tsr"><input id="tsp" type="range" min="10" max="130" step="2" value="${Math.round(tomOf(k)*100)}" aria-label="Espace entre les tomes"><button type="button" id="tspR"${getTomS()[k]?'':' hidden'}>Par défaut</button></div></div><div><span class="lb">Format des tomes</span><div class="fmts" id="sfmt">${fmtBtns(list.every(b=>(b.fmt||'std')===(list[0].fmt||'std'))?(list[0].fmt||'std'):'')}</div></div></div>`:''}
   ${bmStyle==='photo'?list.filter(b=>started(b)&&b.progress<.995).map(b=>`<div class="sbmp"><span class="lb">Position du marque-page · ${esc(b.title)}</span><div class="fmts" data-sbmp="${esc(b.id)}">${Object.entries(BMP).map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${(b.bmp||'auto')===v}">${l}</button>`).join('')}</div></div>`).join(''):''}
-  <ul class="tlist">${list.map(b=>`<li><span class="tn">${isP?(b.progress>=.995?'Lu':''):b.idx!=null?'Tome '+b.idx:'Tome ?'}</span><span><span class="nm" style="margin:0;display:block">${esc(b.title)}</span><span class="sub">${[pagesTxt(b),b.progress>0?pct(b)+' % lu':''].filter(Boolean).join(' · ')}</span></span><button class="edit" data-edit="${esc(b.id)}">Modifier</button></li>`).join('')}</ul>`;
-  $('#sagaV').hidden=false;$('#sagaV').dataset.name=k;
+  <ul class="tlist">${list.map(b=>`<li><span class="tn">${isP?(b.progress>=.995?'Lu':''):b.idx!=null?'Tome '+b.idx:'Tome ?'}</span><span><span class="nm" style="margin:0;display:block">${esc(b.title)}</span><span class="sub">${[pagesTxt(b),b.progress>0?pct(b)+' % lu':''].filter(Boolean).join(' · ')}</span></span><button class="edit" data-edit="${esc(b.id)}">Modifier</button></li>`).join('')}</ul></div></div>`;
+  $('#sagaV').hidden=false;$('#saga .psc').scrollTop=sst;$('#sagaV').dataset.name=k;
   /* marque-page du tome en cours, réglé directement depuis la fiche de la saga (enregistré tout de suite) */
   $('#saga').querySelectorAll('[data-sbmp]').forEach(g=>g.onclick=async e=>{const x=e.target.closest('[data-v]');const b=books.find(y=>y.id===g.dataset.sbmp);if(!x||!b)return;b.bmp=x.dataset.v==='auto'?undefined:x.dataset.v;await putBook(b);g.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',n===x));render();if(list.length>1&&!isP)$('#tprev').innerHTML=sagaItem(k,name,list,0,54,1e4,tomOf(k)).html.replace('<button class="slot"','<button class="slot" tabindex="-1" aria-hidden="true" disabled')});
   if(list.length<2||isP)return;
@@ -1370,18 +1401,19 @@ function refresh(){render();if(!$('#fanV').hidden)openFan($('#fanV').dataset.k,t
 let delArm=null;
 function addDecor(t){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),n=getDecor().length;
   setDecor([...getDecor(),{id,t,row:-1,x:Math.min(.88,.14+(n%5)*.18)}]);closeV('#decoV');
-  if(!arrange){arrange=true;$('#arr').setAttribute('aria-pressed','true');paintLay()}render();say(`${DECOR[t].name} posé sur le meuble : fais-le glisser où tu veux, puis touche « Terminé » pour terminer.`);
+  if(!arrange){arrange=true;paintLay()}render();say(`${DECOR[t].name} : c’est sur le dessus du meuble.`);
   setTimeout(()=>document.querySelector(`[data-deco="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),80)}
-$('#decoB').addEventListener('click',()=>{$('#decoBox').innerHTML=`<h3 id="decoT">Ajouter une décoration</h3><p>L’objet se pose sur le dessus du meuble : fais-le ensuite glisser où tu veux, sur n’importe quelle étagère. Le × le retire.</p><p class="rs-l" style="margin:4px 0 8px;font-weight:700">Marque-page</p><div class="bmgrid">${Object.entries(BM).map(([k,n])=>`<button type="button" data-bm="${k}" aria-pressed="${k===bmStyle}"><span class="bmp">${bmReaderSVG(k)}</span><span>${n}</span></button>`).join('')}</div><label class="erf" style="margin-top:10px">Choisir la photo du Photomaton…<input id="bmFile" type="file" accept="image/*"></label><p class="erh" id="bmSt">Elle reste sur cet appareil et dans ta sauvegarde.</p><p class="rs-l" style="margin:16px 0 8px;font-weight:700">Objets</p><div class="dgrid">${Object.entries(DECOR).map(([k,D])=>`<button type="button" data-adddeco="${k}">${decorSVG(k,Math.min(100,96*Math.min(1,D.h/.8)+20))}<span>${esc(D.name)}</span></button>`).join('')}</div><div class="row" style="margin-top:14px;display:flex;justify-content:flex-end"><button type="button" data-close="#decoV">Fermer</button></div>`;$('#decoV').hidden=false;
+$('#decoB').addEventListener('click',()=>{$('#decoBox').innerHTML=`<h3 id="decoT">Ajouter une décoration</h3><p>L’objet se pose sur le dessus du meuble : fais-le ensuite glisser où tu veux, sur n’importe quelle étagère. Le × le retire.</p><div class="dgrid">${Object.entries(DECOR).map(([k,D])=>`<button type="button" data-adddeco="${k}">${decorSVG(k,Math.min(100,96*Math.min(1,D.h/.8)+20))}<span>${esc(D.name)}</span></button>`).join('')}</div><div class="row" style="margin-top:14px;display:flex;justify-content:flex-end"><button type="button" data-close="#decoV">Fermer</button></div>`;$('#decoV').hidden=false;});
+/* marque-page : sa propre fenêtre, ouverte depuis la barre de rangement */
+function openBM(){$('#bmBox').innerHTML=`<h3 id="bmT">Marque-page</h3><p>Le même pour tous les livres en cours, sur l’étagère et dans le lecteur.</p><div class="bmgrid">${Object.entries(BM).map(([k,n])=>`<button type="button" data-bm="${k}" aria-pressed="${k===bmStyle}"><span class="bmp">${bmReaderSVG(k)}</span><span>${n}</span></button>`).join('')}</div><label class="erf" style="margin-top:10px">Choisir la photo du Photomaton…<input id="bmFile" type="file" accept="image/*"></label><p class="erh" id="bmSt">Elle reste sur cet appareil et dans ta sauvegarde.</p><div class="row"><button type="button" data-close="#bmV">Fermer</button></div>`;$('#bmV').hidden=false;
   $('#bmFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let ok=false;try{ok=await pickPhoto(f)}catch(err){return $('#bmSt').textContent='Cette image est illisible.'}
-    bmStyle='photo';ls.set('bm','photo');applyBM();const g=$('#decoBox [data-bm=photo]');document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b===g));g.querySelector('.bmp').innerHTML=bmReaderSVG('photo');render();$('#bmSt').textContent=ok?'C’est fait : ta photo sert de marque-page.':FULL})});
-function paintLay(){$('#layb').hidden=!arrange;$('#szr').value=Math.round(bsz*100);$('#szv').textContent=Math.round(bsz*100)+' %';$('#zr').value=Math.round(vz*100);$('#mlr').value=Math.round(mlen*100);$('#mlv').textContent=Math.round(mlen*100)+' %';$('#zv').textContent=Math.round(vz*100)+' %';
+    bmStyle='photo';ls.set('bm','photo');applyBM();const g=$('#bmBox [data-bm=photo]');document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b===g));g.querySelector('.bmp').innerHTML=bmReaderSVG('photo');paintLay();render();$('#bmSt').textContent=ok?'C’est fait : ta photo sert de marque-page.':FULL})}
+function paintLay(){$('#layb').hidden=!arrange;$('#arr').setAttribute('aria-pressed',arrange);$('#arr').textContent=arrange?'Terminé':'Ranger';$('#bmB').textContent=BM[bmStyle];$('#szr').value=Math.round(bsz*100);$('#szv').textContent=Math.round(bsz*100)+' %';$('#zr').value=Math.round(vz*100);$('#mlr').value=Math.round(mlen*100);$('#mlv').textContent=Math.round(mlen*100)+' %';$('#zv').textContent=Math.round(vz*100)+' %';
   document.querySelectorAll('#layb [data-set=tom] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tom))}
-$('#arr').addEventListener('click',e=>{arrange=!arrange;e.currentTarget.setAttribute('aria-pressed',arrange);paintLay();render();if(!arrange)say('')});
-/* appui long sur le meuble = passer en mode rangement (remplace le bouton « Ranger ») ; le toucher qui suit est ignoré pour ne pas ouvrir le livre */
+$('#arr').addEventListener('click',()=>{arrange=!arrange;paintLay();render();if(!arrange)say('')});
+/* appui long sur le meuble = passer en mode rangement (raccourci du bouton « Ranger ») ; le toucher qui suit est ignoré pour ne pas ouvrir le livre */
 {let lp=null,eatClick=0;const lpEnd=()=>{if(lp){clearTimeout(lp.t);lp=null}};
-  $('#shelf').addEventListener('pointerdown',e=>{if(arrange||e.button>0||tp.size>1){lpEnd();return}lpEnd();lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;arrange=true;eatClick=Date.now();$('#arr').setAttribute('aria-pressed','true');paintLay();render();
-    say('Mode rangement : fais glisser les livres et les décors, touche un livre pour sa fiche. Touche « Terminé » pour finir.')},550)}});
+  $('#shelf').addEventListener('pointerdown',e=>{if(arrange||e.button>0||tp.size>1){lpEnd();return}lpEnd();lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;arrange=true;eatClick=Date.now();paintLay();render()},550)}});
   $('#shelf').addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)lpEnd()});
   for(const ev of ['pointerup','pointercancel','pointerleave'])$('#shelf').addEventListener(ev,()=>{lpEnd();if(eatClick)setTimeout(()=>{eatClick=0},400)});
   $('#shelf').addEventListener('contextmenu',e=>e.preventDefault());
@@ -1414,6 +1446,7 @@ function realign(mode){const seq=[...cur.lay.values()].sort((a,b)=>a.r-b.r||a.x-
   if(cur.cmp){pinC();keepPlace(f.P,f.rows)}else{setPlace(f.P);nRows=Math.max(f.rows,...getDecor().map(d=>d.row+1));ls.set('nrows',nRows)}esp=mode;ls.set('esp',mode);render();say('Tout est réaligné, étagère après étagère. Tu peux de nouveau déplacer chaque livre où tu veux.')}
 let reArm=null,reT=0;const reReset=()=>{reArm=null;document.querySelectorAll('#layb [data-set=re] button').forEach(x=>{x.textContent=x.dataset.l;x.removeAttribute('aria-pressed')})};
 $('#layb').addEventListener('click',e=>{const b=e.target.closest('.sg button');if(!b)return;const k=b.closest('.sg').dataset.set;
+  if(k==='bm'){openBM();return}
   if(k==='tom'){tom=b.dataset.v;ls.set('tom',tom);paintLay();render();return}
   if(k==='rows'){let used=-1;for(const v of cur.lay.values())used=Math.max(used,v.r);for(const d of cur.dec.values())used=Math.max(used,d.row);const nr=Math.max(cur.nr,used+1,1);let n1;
     if(b.dataset.v==='1'){n1=nr+1;say('Étagère ajoutée en bas du meuble.')}else{if(nr<=1){say('C’est la seule étagère du meuble.');return}if(nr-1<=used){dropRow();return}n1=nr-1;say('Dernière étagère retirée.')}
@@ -1436,7 +1469,7 @@ document.addEventListener('click',async e=>{
   const ad=e.target.closest('[data-adddeco]');if(ad){addDecor(ad.dataset.adddeco);return}
   const bk=e.target.closest('[data-brk]');if(bk){const st=getBrk(),k=bk.dataset.brk;if(st.has(k)){st.delete(k);say('Fin d’étagère libérée : les livres suivants remontent s’il y a de la place.')}else{st.add(k);say('Fin d’étagère fixée : ce qui suit commence toujours l’étagère du dessous.')}setBrk(st);render();return}
   if(e.target.closest('#shelf .dslot')&&!arrange)return;
-  const bmb=e.target.closest('[data-bm]');if(bmb){bmStyle=bmb.dataset.bm;ls.set('bm',bmStyle);applyBM();document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===bmStyle));render();return}
+  const bmb=e.target.closest('[data-bm]');if(bmb){bmStyle=bmb.dataset.bm;ls.set('bm',bmStyle);applyBM();document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===bmStyle));paintLay();render();return}
   const t=e.target.closest('[data-open],[data-saga],[data-edit],[data-close],[data-del],[data-fanset],[data-fanx]');
   if(!t){if(e.target.closest('#fanV'))return void closeFan();if(e.target.classList.contains('veil')){if(e.target.id==='sagaV')closeV('#sagaV');else e.target.hidden=true}return}
   if(t.dataset.open){if(arrange&&t.closest('#shelf')){openEdit(t.dataset.open);return}openAnim(books.find(b=>b.id===t.dataset.open),t)}
@@ -1953,16 +1986,14 @@ function openRT(){const o=getRT(),now=new Date(),today=dayKey(),T=k=>o.d[k]||0,P
   const tot=[...new Set([...Object.keys(o.b),...Object.keys(o.pb)])].filter(id=>title(id)&&((o.b[id]||0)>=60||o.pb[id])).map(id=>[id,o.b[id]||0,o.pb[id]||0]).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const both=(t,p)=>`${fmtT(t)||'0 min'} · ${fmtP(p)}`,tw=tWithP(o),spd=tw>=600&&totP?Math.round(totP/(tw/3600)):0,nP=pDays(o,30);
   const bd=k=>new Date(k+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-  $('#rtBox').innerHTML=`<h3 id="rtT">Temps de lecture</h3><p class="rtt"><b>${fmtT(T(today))||'0 min'}</b>aujourd’hui · <b class="rtp">${Math.round(P(today))}</b>page${P(today)>1?'s':''}</p>
+  const rop=$('#rtBox details')?.open;$('#rtBox').innerHTML=`<div class="psc"><div class="ppg"><div class="pth"><h2 id="rtT">Temps de lecture</h2><button type="button" data-close="#rtV">Fermer</button></div><p class="rtt"><b>${fmtT(T(today))||'0 min'}</b>aujourd’hui · <b class="rtp">${Math.round(P(today))}</b>page${P(today)>1?'s':''}</p>
     <div class="rts"><div><b>${fmtT(week)||'0 min'}</b><em>${fmtP(weekP)}</em><span>cette semaine</span></div><div><b>${fmtT(month)||'0 min'}</b><em>${fmtP(monthP)}</em><span>ce mois-ci</span></div><div><b>${fmtT(s30/30)||'0 min'}</b><em>${fmtP(p30/nP)}${nP<30?` (sur ${nP} j)`:''}</em><span>par jour (30 j)</span></div>
-      <div><b>${streak} jour${streak>1?'s':''}</b><span>de suite</span></div><div><b>${best?fmtT(best):'—'}</b><span>record${best?' · '+bd(bestK):''}</span></div><div><b>${fmtT(totT)||'0 min'}</b><em>${fmtP(totP)}${spd?` · ${spd} pages/h`:''}</em><span>au total</span></div></div>
-    <div class="rth" style="display:flex;justify-content:space-between;align-items:center">Les 14 derniers jours<span class="rtm"><button type="button" data-rtm="t" aria-pressed="${!pm}">Temps</button><button type="button" data-rtm="p" aria-pressed="${pm}">Pages</button></span></div>
+      <div><b>${streak} jour${streak>1?'s':''}</b><span>de suite</span></div><div><b>${best?fmtT(best):'—'}</b><span>record${best?' · '+bd(bestK):''}</span></div><div><b>${fmtT(totT)||'0 min'}</b><em>${fmtP(totP)}${spd?` · ${spd} pages/h`:''}</em><span>au total</span></div></div>
+    <div class="rth rtx">Les 14 derniers jours<span class="rtm"><button type="button" data-rtm="t" aria-pressed="${!pm}">Minutes</button><button type="button" data-rtm="p" aria-pressed="${pm}">Pages</button></span></div>
     <div class="rtc">${days.map(d=>`<div class="rtd${d.k===today?' td':''}${d.v<1?' z':''}" title="${bd(d.k)} : ${both(d.s,d.n)}"><span class="v">${d.v>=1?Math.round(d.v):''}</span><i style="height:${Math.max(1.5,d.v/mx*100).toFixed(1)}%"></i><span class="l">${d.l}</span></div>`).join('')}</div>
-    <p class="rtn" style="margin-top:4px">${pm?'Nombre de pages lues chaque jour.':'Chiffres en minutes.'}</p>
     ${td.length?`<p class="rth">Aujourd’hui</p><ul class="rtl">${td.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
     ${tot.length?`<p class="rth">Les livres où tu as passé le plus de temps</p><ul class="rtl">${tot.map(([id,s,p])=>`<li><span>${esc(title(id))}</span><span>${both(s,p)}</span></li>`).join('')}</ul>`:''}
-    <p class="rtn">Le temps compte quand un livre est ouvert et que tu le lis ; il s’arrête quand l’app passe en arrière-plan, ou après 6 minutes sans toucher l’écran. Une page compte quand tu passes à la suivante après au moins 4 secondes dessus (une double page = 2 pages) ; feuilleter vite ou revenir en arrière ne compte pas. Ce sont les pages tournées à l’écran : leur nombre dépend de la taille du texte, pas du nombre de pages indiqué dans la fiche du livre. Les pages/h et la moyenne de pages par jour ne prennent que les jours où les pages étaient déjà comptées.</p>
-    <div class="row" style="justify-content:flex-end"><button type="button" data-close="#rtV">Fermer</button></div>`;
+    <details class="pde"${rop?' open':''}><summary>Comment c’est compté ?</summary><ul><li>Le temps compte quand un livre est ouvert ; il s’arrête après 6 minutes sans toucher l’écran, ou si tu quittes l’app.</li><li>Une page compte après au moins 4 secondes dessus (une double page = 2 pages). Feuilleter ou revenir en arrière ne compte pas.</li><li>Ce sont les pages de l’écran : leur nombre dépend de la taille du texte.</li><li>Les pages/h et les pages par jour ne prennent que les jours où les pages étaient déjà comptées.</li></ul></details></div></div>`;
   $('#rtV').hidden=false}
 $('#rtB').addEventListener('click',openRT);
 $('#rtBox').addEventListener('click',e=>{const b=e.target.closest('[data-rtm]');if(b){rtMode=b.dataset.rtm;openRT()}});
@@ -2343,7 +2374,7 @@ function openVit(){
   const cits=[...books,...gone].flatMap(b=>(b.hl||[]).map(h=>({b,h}))).filter(o=>vitY==='all'||new Date(o.h.t).getFullYear()===+vitY).sort((a,c)=>c.h.t-a.h.t),body=carnet(ord,list.length?bilan(list,all,yrs):'',cits);
   $('#vit').innerHTML=`<div class="hd"><div><h2 id="vitT">Carnet de lecture</h2><div class="au">${all.length?'Touche un livre pour le noter ou écrire ce que tu en as pensé':'Les livres que tu as finis'}</div></div><button data-close="#vitV">Fermer</button></div>
   ${all.length||cits.length?`<div class="yrs" role="group" aria-label="Période">${['all',...yrs].map(y=>`<button type="button" data-vy="${y}" aria-pressed="${String(y)===String(vitY)}">${y==='all'?'Tout':y}</button>`).join('')}</div>${body}`
-    :`<p class="vhint">Aucun livre fini pour l’instant. Quand tu arrives à la dernière page d’un livre, il entre dans le carnet et tu peux le noter. Pour un livre déjà fini, fais un appui long sur l’étagère, touche-le puis « Je l’ai fini ».</p>`}`;
+    :`<p class="vhint">Aucun livre fini pour l’instant. Quand tu arrives à la dernière page d’un livre, il entre dans le carnet et tu peux le noter. Pour un livre déjà fini, touche « Ranger » au-dessus de l’étagère, puis le livre, puis « Je l’ai fini ».</p>`}`;
   $('#vitV').hidden=false;
 }
 $('#vitB').addEventListener('click',()=>openVit());
