@@ -603,6 +603,10 @@ body:has(#fanV:not([hidden])) :is(.top,#status){opacity:0}
 #rbk .l{left:calc((var(--pl) - var(--pe))*1px);transform-origin:100% 50%;transform:scaleX(var(--pg,.1))}#rbk .r{right:calc((var(--pr) - var(--pe))*1px);transform-origin:0 50%;transform:scaleX(calc(1.04 - var(--pg,.1)))}
 #reader.night #rbk .st{background:repeating-linear-gradient(90deg,rgb(255 240 220/.13) 0 .6px,transparent .6px 2px),var(--paper)}
 #reader.one #rbk .l,#reader.ph #rbk{display:none}
+/* raccord avec la barre d'état (couleur unie imposée par iPadOS, --ptop = teinte moyenne réelle du haut de la page) :
+   grain, pli central et tranches naissent dans la marge au-dessus du texte, qui n'est pas touché */
+#rtop{position:absolute;left:0;right:0;top:0;height:40px;z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(var(--ptop),color-mix(in srgb,var(--ptop) 88%,transparent) 18%,color-mix(in srgb,var(--ptop) 62%,transparent) 38%,color-mix(in srgb,var(--ptop) 30%,transparent) 60%,color-mix(in srgb,var(--ptop) 8%,transparent) 80%,transparent)}
+html.reading #rtop{opacity:1}#reader #rbar{background:var(--ptop,var(--paper))}
 #rlit{position:absolute;inset:0;z-index:5;pointer-events:none;display:none;background:radial-gradient(75% 85% at 50% 32%,rgb(255 206 120/.1),transparent 45%,rgb(48 20 0/.2) 82%,rgb(30 10 0/.38))}#reader.lamp #rlit{display:block}
 #reader[hidden]{display:none}
 html.reading,html.reading body{background:var(--rpaper,#fbf8f2)!important;overflow:hidden}
@@ -682,6 +686,7 @@ html.reading body>:not(#reader):not(.opening):not(#edge){visibility:hidden}
 #rnav .none{padding:22px 14px;opacity:.7;line-height:1.5}
 </style>
 <div id="reader" hidden>
+  <div id="rtop" aria-hidden="true"></div>
   <div id="rbk" aria-hidden="true"><i class="bd"></i><i class="st l"></i><i class="st r"></i></div>
   <div id="page"></div>
   <div id="rlit" aria-hidden="true"></div>
@@ -1595,7 +1600,7 @@ const curTypo=()=>({fs,font:fontId,lh:lhId,mg:mgId});
 function useTypo(t){fs=t.fs;fontId=t.font;lhId=t.lh;mgId=t.mg}
 let rsT=0;function saveTypo(){if(!R)return;R.b.rs=curTypo();clearTimeout(rsT);rsT=setTimeout(()=>putBook(R.b),400);noteTypo()}
 function noteTypo(){const n=$('#rsNote');if(n&&R)n.textContent=R.b.rs?'Ces réglages ne concernent que ce livre.':'Ce livre utilise les réglages par défaut. Si tu les changes, ils ne s’appliqueront qu’à ce livre.'}
-const LH={s:1.42,n:1.62,l:1.88},MG={s:.5,n:1,l:1.65},PAPER={day:'#fbf8f2',sepia:'#f4e8cf',night:'#121015',lamp:'#ecdab6'},INK={day:'#24201c',sepia:'#3a2d1f',night:'#d8d1c6',lamp:'#35281a'},DESK={day:'#8d6746',sepia:'#6b4c33',night:'#0b090c',lamp:'#22150c'};
+const LH={s:1.42,n:1.62,l:1.88},MG={s:.5,n:1,l:1.65},PAPER={day:'#fbf8f2',sepia:'#f4e8cf',night:'#121015',lamp:'#ecdab6'},PTOP={day:'#f9f6f0',sepia:'#f2e6ce',night:'#151318',lamp:'#e5d3b0'},INK={day:'#24201c',sepia:'#3a2d1f',night:'#d8d1c6',lamp:'#35281a'},DESK={day:'#8d6746',sepia:'#6b4c33',night:'#0b090c',lamp:'#22150c'};
 const FONTS=[['orig','Du livre','Literata,Georgia,serif'],['literata','Literata','Literata,Georgia,serif'],['garamond','Garamond','"EB Garamond",Garamond,Georgia,serif'],['classique','Classique','"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif'],['lisible','Très lisible','"Atkinson Hyperlegible",Verdana,sans-serif'],['moderne','Moderne','Figtree,system-ui,sans-serif']];
 const fontFam=()=>(FONTS.find(f=>f[0]===fontId)||FONTS[0])[2];
 const TC=document.querySelector('meta[name=theme-color]'),AMBC={light:'#d9dbcd',dark:'#222b28'};
@@ -1616,7 +1621,7 @@ $('#ambB').addEventListener('click',()=>{ls.set('amb',JSON.stringify({v:amb==='d
   if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(setAmb);else setAmb()});
 /* pendant la lecture, la bibliothèque est masquée et le fond de la page prend la couleur du papier : Safari n'a plus rien à flouter sous sa barre du haut */
 /* pendant l'ouverture animée, le meuble reste visible derrière le livre : le mode lecture ne s'installe qu'à la fin */
-function readingBg(on){if(on&&opening)return;const h=document.documentElement;h.classList.toggle('reading',on);const c=PAPER[theme];h.style.setProperty('--rpaper',c);setEdge(on?c:AMBC[amb]);if(TC)TC.content=on?c:AMBC[amb]}
+function readingBg(on){if(on&&opening)return;const h=document.documentElement;h.classList.toggle('reading',on);const c=PTOP[theme];h.style.setProperty('--rpaper',c);h.style.setProperty('--ptop',c);setEdge(on?c:AMBC[amb]);if(TC)TC.content=on?c:AMBC[amb]}
 function applyTheme(){theme=thPref==='auto'?(amb==='dark'?'lamp':'day'):PAPER[thPref]?thPref:'day';if(R)readingBg(true);const r=$('#reader');r.classList.toggle('night',theme==='night');r.classList.toggle('sepia',theme==='sepia');r.classList.toggle('lamp',theme==='lamp');page.classList.toggle('night',theme==='night')}
 applyTheme();thInit=true;applyBM();
 const RCSS=`:host{display:block;overflow:hidden}
