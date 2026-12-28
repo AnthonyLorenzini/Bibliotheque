@@ -468,29 +468,8 @@ html{overflow-x:clip}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 .opening{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;--ink:#24201c}
 .op-dim{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgb(20 12 6/.25),rgb(20 12 6/.55))}
-.op-mv{position:absolute;transform-origin:50% 30%}.op-cam{position:absolute;inset:0;perspective-origin:50% 30%}
-.op-book{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50%}
-.op-book>*{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.op-gnd{left:-8%;right:-8%;bottom:-6%;height:12%;transform:translateZ(calc(var(--d)*-.5)) rotateX(90deg);background:radial-gradient(closest-side,rgb(0 0 0/.5),transparent)}
-.op-side{top:.8%;height:98.4%;width:var(--d);left:calc(100% - var(--d)/2);transform:rotateY(90deg);background:linear-gradient(90deg,rgb(0 0 0/.25),transparent 30%,transparent 80%,rgb(0 0 0/.2)),repeating-linear-gradient(90deg,#f6f0e4 0 1.1px,#cfc3b0 1.1px 1.9px)}
-.op-spine{top:0;height:100%;width:var(--d);left:calc(var(--d)/-2);transform:rotateY(-90deg);background:linear-gradient(90deg,rgb(0 0 0/.45),rgb(255 255 255/.1) 30%,rgb(0 0 0/.15) 70%,rgb(0 0 0/.5)),var(--tint)}
-.op-back{inset:0;transform:translateZ(calc(var(--d)*-.5)) rotateY(180deg);background:var(--tint)}
-.op-pg{inset:0;background:var(--grain),var(--paper);transform:translateZ(calc(var(--d)*.5 - 2px));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);box-shadow:inset 14px 0 18px -12px rgb(0 0 0/.25)}
-.op-ti h4{font:600 calc(var(--tw)*.085)/1.1 Fraunces,Georgia,serif;margin:0 0 .6em;text-wrap:balance}
-.op-ti p{font:400 calc(var(--tw)*.045)/1.3 Literata,Georgia,serif;margin:0;opacity:.75}
-.op-ti hr{width:18%;border:0;border-top:1px solid currentColor;opacity:.35;margin:1.2em auto}
-.op-sh{inset:0;transform:translateZ(calc(var(--d)*.5 - 1.5px));background:linear-gradient(90deg,rgb(0 0 0/.55),rgb(0 0 0/.18) 35%,transparent 75%);opacity:0}
-.op-leaf,.op-leaf .s{transform-origin:0 50%;transform-style:preserve-3d;backface-visibility:visible!important;-webkit-backface-visibility:visible!important}
-.op-leaf{inset:0}.op-leaf .s{position:absolute;top:0;height:100%;left:calc(var(--sw) - .5px);width:var(--sw)}.op-leaf>.s{left:0}
-/* feuille souple : cinq bandes articulées, chacune avec son recto, son verso et son ombre */
-.op-leaf b{position:absolute;inset:0 -.5px 0 0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--grain),var(--paper)}.op-leaf b.k{transform:rotateY(180deg)}
-.op-leaf b i{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgb(50 28 8/.3),rgb(50 28 8/.12) 30%,rgb(255 255 255/.12) 55%,rgb(50 28 8/.05) 78%,rgb(50 28 8/.14)) calc(var(--sw)*var(--j)*-1) 0/var(--tw) 100% no-repeat}.op-leaf b.k i{background:linear-gradient(270deg,rgb(50 28 8/.26),rgb(50 28 8/.1) 30%,rgb(255 255 255/.12) 55%,rgb(50 28 8/.05) 78%,rgb(50 28 8/.12)) calc(var(--sw)*(var(--j) - 4)) 0/var(--tw) 100% no-repeat}
 .op-lit{position:absolute;inset:0;opacity:0;background:radial-gradient(75% 85% at 50% 32%,rgb(255 206 120/.1),transparent 45%,rgb(48 20 0/.2) 82%,rgb(30 10 0/.38))}
-.op-ti{position:absolute;top:0;width:var(--tw);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12%;box-sizing:border-box;color:var(--ink)}
-.op-tx{position:absolute;inset:0;transform:rotateY(180deg) translateZ(.7px);backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:0}
-.op-host{position:absolute;inset:0;overflow:hidden}
-.op-mk{position:absolute;top:-2px;right:14%;line-height:0;filter:drop-shadow(1px 3px 2px rgb(0 0 0/.3))}.op-mk svg{display:block;overflow:visible}
-.op-in .op-host{border-radius:0}
+#gl3{position:absolute;inset:0;width:100%;height:100%}
 /* saga : les tomes sortent de l'étagère et viennent vers toi, devant le meuble */
 #fanV{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;color:#f6ead6;overflow:auto;-webkit-overflow-scrolling:touch;-webkit-user-select:none;user-select:none}#fanV[hidden]{display:none}
 .fan-d{position:fixed;inset:0;background:radial-gradient(75% 75% at 50% 52%,rgb(22 12 5/.58),rgb(12 6 2/.78))}
@@ -506,7 +485,6 @@ body:has(#fanV:not([hidden])) :is(.top,#status){opacity:0}
 .op-cv>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1px 4px 4px 1px;overflow:hidden}
 .op-cv .cv{width:100%;height:100%;box-shadow:none;border-radius:inherit}
 .op-cv .gl{background:linear-gradient(90deg,rgb(0 0 0/.3),rgb(255 255 255/.15) 2.5%,transparent 8%),linear-gradient(112deg,transparent 35%,rgb(255 255 255/.14) 48%,transparent 62%);pointer-events:none}
-.op-in{transform:rotateY(180deg) translateZ(.5px);background:linear-gradient(90deg,rgb(0 0 0/.18),transparent 15%),var(--tint)}.op-in.tx{background:var(--grain),var(--paper)}.op-in.tx::after{display:none}
 .op-in::after{content:"";position:absolute;inset:3% 3% 3% 6%;background:linear-gradient(90deg,rgb(0 0 0/.08),transparent 20%),linear-gradient(rgb(90 60 20/.05),rgb(90 60 20/.05)),var(--paper);border-radius:1px}
 </style>
 <div id="fanV" role="dialog" aria-modal="true" hidden></div>
@@ -569,7 +547,7 @@ body:has(#fanV:not([hidden])) :is(.top,#status){opacity:0}
 :root{--grain:url(data:image/png;base64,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)}
 #reader{--desk:#8d6746;--desk2:#6d4c31;background:radial-gradient(90% 80% at 50% 30%,var(--desk),var(--desk2))}
 /* le livre ouvert : plats de la couverture, puis la tranche des pages lues (à gauche) et à lire (à droite) */
-#rbk i{position:absolute;display:block}#rbk .bd{left:5px;right:5px;top:var(--bt,5px);bottom:5px;border-radius:7px;background:linear-gradient(90deg,rgb(255 255 255/.13),transparent 6px,transparent calc(50% - 26px),rgb(0 0 0/.35) 50%,transparent calc(50% + 26px),transparent calc(100% - 6px),rgb(0 0 0/.25)),var(--grain),var(--tint,#5a3a26);box-shadow:0 1px 0 rgb(255 255 255/.12) inset,0 0 0 1px rgb(0 0 0/.35),0 4px 10px rgb(0 0 0/.45)}
+#rbk i{position:absolute;display:block}#rbk .bd{inset:0;background:linear-gradient(90deg,rgb(255 255 255/.13),transparent 6px,transparent calc(50% - 26px),rgb(0 0 0/.35) 50%,transparent calc(50% + 26px),transparent calc(100% - 6px),rgb(0 0 0/.25)),var(--grain),var(--tint,#5a3a26);box-shadow:0 1px 0 rgb(255 255 255/.12) inset,0 0 0 1px rgb(0 0 0/.35)}
 #reader:is(.lamp,.night) #rbk .bd{filter:brightness(.62)}#reader.one #rbk .bd{background:linear-gradient(90deg,rgb(0 0 0/.4),transparent 14px,transparent calc(100% - 6px),rgb(0 0 0/.25)),var(--grain),var(--tint,#5a3a26)}
 #rbk .st{top:calc(var(--pt)*1px);bottom:calc(var(--pb)*1px);width:calc(var(--pe)*1px);background:linear-gradient(180deg,rgb(0 0 0/.1),transparent 3%,transparent 97%,rgb(0 0 0/.2)),repeating-linear-gradient(90deg,rgb(70 48 22/.42) 0 .6px,transparent .6px 2px),repeating-linear-gradient(90deg,rgb(70 48 22/.2) 0 .8px,transparent .8px 3.1px),var(--paper);transition:transform .5s;box-shadow:0 0 3px rgb(0 0 0/.5)}
 #rbk .l{left:calc((var(--pl) - var(--pe))*1px);transform-origin:100% 50%;transform:scaleX(var(--pg,.1))}#rbk .r{right:calc((var(--pr) - var(--pe))*1px);transform-origin:0 50%;transform:scaleX(calc(1.04 - var(--pg,.1)))}
@@ -579,8 +557,8 @@ body:has(#fanV:not([hidden])) :is(.top,#status){opacity:0}
 #reader[hidden]{display:none}
 html.reading,html.reading body{background:var(--rpaper,#fbf8f2)!important;overflow:hidden}
 html.reading body>:not(#reader):not(.opening){visibility:hidden}
-#reader.ph #rbar{padding-top:max(8px,env(safe-area-inset-top))}
-#reader:not(.ph) .rch{left:calc(var(--pl)*1px);right:calc(var(--pr)*1px)}#reader:not(.ph) #rbar{top:calc(var(--pt)*1px)}#reader:not(.ph) #rscrub{bottom:calc(var(--pb)*1px)}#reader:not(.ph) #rfoot{bottom:calc(var(--pb)*1px)}#reader:not(.ph) #rmark{top:calc(var(--pt)*1px - 3px)}#reader:not(.ph) #rret{bottom:calc(var(--pb)*1px + 4px)}#reader:not(.ph) #rset{top:calc(var(--pt)*1px + 62px)}
+#reader #rbar{padding-top:max(8px,env(safe-area-inset-top))}
+#reader:not(.ph) .rch{left:calc(var(--pl)*1px);right:calc(var(--pr)*1px)}#reader:not(.ph) #rbar{top:calc(var(--pt)*1px)}#reader:not(.ph) #rscrub{bottom:calc(var(--pb)*1px)}#reader:not(.ph) #rfoot{bottom:calc(var(--pb)*1px)}#reader:not(.ph) #rmark{top:calc(var(--pt)*1px - 3px)}#reader:not(.ph) #rret{bottom:calc(var(--pb)*1px + 4px)}#reader #rset{top:calc(62px + env(safe-area-inset-top))}#reader .rch{box-shadow:0 0 18px rgb(40 20 0/.18)}
 /* zoom sur une image du livre */
 #zoomV{position:absolute;inset:0;z-index:12;background:rgb(12 9 7/.94);touch-action:none;overflow:hidden;animation:fade .18s;-webkit-user-select:none;user-select:none}
 #zoomV[hidden]{display:none}
@@ -601,7 +579,7 @@ html.reading body>:not(#reader):not(.opening){visibility:hidden}
 #rscrub .lab span:last-child{opacity:.65;white-space:nowrap}
 #rscrub input{width:100%;min-height:36px;margin:0;accent-color:var(--acc)}
 #reader.calm .rch{opacity:0;pointer-events:none}#reader.calm #rbar{transform:translateY(-10px)}#reader.calm #rscrub{transform:translateY(10px)}
-#rfoot{position:absolute;left:0;right:0;bottom:0;z-index:7;text-align:center;font-size:13px;padding:6px 12px 14px;opacity:.62;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#rfoot{position:absolute;left:0;right:0;bottom:0;z-index:7;text-align:center;font-size:13px;padding:4px 12px 10px;opacity:.62;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #reader.hasret #rfoot{visibility:hidden}
 #reader #rret{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:8;min-height:34px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--rink);color:var(--paper);border:0;font-variant-numeric:tabular-nums}#rret::after{content:"";position:absolute;inset:-6px -12px -5px}
 #reader #rret[hidden],#rnoteV[hidden]{display:none}
@@ -1600,7 +1578,7 @@ async function openBook(b,gate){
   R={b,zip,S:null,i:0,p:0,n:1,step:1,two:false,toc:[],counts:null,chars:null,last:null,hist:[],ht:0,anc:null};
   root.innerHTML=`<style>${RCSS}</style><x-st><x-w class="pw"><x-lay class="paper"><i></i></x-lay></x-w><x-sh class="ush"><i></i></x-sh><x-sh class="fsc"><i></i></x-sh></x-st>`;
   stage=root.querySelector('x-st');pw=root.querySelector('.pw');ush=root.querySelector('.ush');fsc=root.querySelector('.fsc');
-  $('#rtitle').textContent=b.title;$('#reader').hidden=false;readingBg(true);$('#reader').classList.remove('calm');$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow='hidden';
+  $('#rtitle').textContent=b.title;$('#reader').hidden=false;readingBg(true);$('#reader').classList.add('calm');$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow='hidden';
   useTypo({...TYPO(),...(b.rs||{})});rtLast=Date.now();if(!b.st&&!started(b))b.st=Date.now();
   try{R.toc=await readToc()}catch(e){R.toc=[]}
   await loadFont();
@@ -1634,10 +1612,11 @@ const setPos=(w,p)=>{w.querySelector('.bk').style.transform=`translateX(${-p*R.s
 const isPh=()=>Math.min(innerWidth,innerHeight)<600;
 let safeEl=null;const safeTop=()=>{if(!safeEl){safeEl=document.createElement('i');safeEl.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(safeEl)}return safeEl.offsetHeight||0};
 function bookGeo(b){const W=innerWidth,H=innerHeight;if(isPh())return {ph:true,two:W>760,l:0,r:0,t:0,b:0,e:0,top:0,W,H};
-  const two=W>H,top=Math.max(5,safeTop()),e=Math.round(Math.max(9,Math.min(26,thick(b)*95)));return {ph:false,two,e,top,l:two?14+e:12,r:14+e,t:top+8,b:13,W:W-(two?14+e:12)-14-e,H:H-top-21}}
+  /* bord à bord : de chaque côté, juste le chant de la couverture (2 px) et la tranche des pages */
+  const two=W>H,e=Math.round(Math.max(4,Math.min(8,thick(b)*30))),l=two?2+e:0,r=2+e;return {ph:false,two,e,top:0,l,r,t:0,b:0,W:W-l-r,H}}
 function setFrame(){const g=bookGeo(R.b),r=$('#reader');r.classList.toggle('ph',g.ph);r.classList.toggle('one',!g.two);const v={'--pl':g.l,'--pr':g.r,'--pt':g.t,'--pb':g.b,'--pe':g.e,'--bt':g.top+'px','--tint':R.b.tint||tintOfGen(R.b)};for(const k in v)r.style.setProperty(k,v[k]);return g}
 function setVars(){const geo=setFrame();
-  const W=page.clientWidth,H=page.clientHeight,two=geo.two,mx=Math.round(Math.min(two||W<600?72:96,Math.max(20,W*(two||W<600?.06:.1)))*MG[mgId]),mt=Math.round($('#rbar').offsetHeight+Math.min(34,Math.max(14,H*.025))),mb=44,G=two?Math.round(64*Math.max(.7,MG[mgId])):40,tw=W-2*mx,cw=two?(tw-G)/2:tw;
+  const W=page.clientWidth,H=page.clientHeight,two=geo.two,mx=Math.round((two?Math.min(58,W*.042):W<600?Math.max(20,W*.06):Math.min(76,W*.08))*MG[mgId]),/* les barres se posent par-dessus le texte : aucune place perdue pour elles */mt=Math.round(Math.max(26,safeTop()+12)),mb=36,G=two?Math.round(60*Math.max(.7,MG[mgId])):40,tw=W-2*mx,cw=two?(tw-G)/2:tw;
   const v={'--w':tw,'--h':H-mt-mb,'--cw':cw,'--g':G,'--fs':fs,'--mt':mt,'--mb':mb,'--mx':mx};for(const k in v)page.style.setProperty(k,v[k]+'px');page.style.setProperty('--lh',LH[lhId]);
   page.classList.toggle('two',two);page.classList.toggle('one',!two&&!geo.ph);R.two=two;R.step=tw+G;R.G=G;R.cw=cw;
 }
@@ -1963,7 +1942,7 @@ $('#rtB').addEventListener('click',openRT);
 $('#rtBox').addEventListener('click',e=>{const b=e.target.closest('[data-rtm]');if(b){rtMode=b.dataset.rtm;openRT()}});
 async function closeReader(){if(!R||opening)return;opening=true;const id=R.b.id;
   try{rtCredit();rtLast=0;R.cur=null;if(F)endFlip(F,F.goal);clearTimeout(saveT);putBook(R.b);closeSet();closeZoom();closeNote();$('#rnavV').hidden=true;
-    const r=$('#reader');r.classList.add('calm');readingBg(false);render();await tick();if(canAnim()&&R.S)await closeAnim(id,R.b.progress>=.995)}catch(e){}
+    const r=$('#reader');r.classList.add('calm');readingBg(false);render();if(canAnim()&&R.S)await closeAnim(id,R.b.progress>=.995)}catch(e){}
   opening=false;if(!R)return;const r=$('#reader'),fresh=R.fresh&&id;dropSet(R.S);R=null;root.innerHTML='';r.hidden=true;r.style.opacity='';paintBack();document.body.style.overflow='';if(fresh)openFiche(fresh,true)}
 $('#rback').addEventListener('click',closeReader);
 
@@ -2024,9 +2003,9 @@ $('#scr').addEventListener('change',async e=>{if(!R)return;const v=+e.target.val
 document.fonts?.addEventListener?.('loadingdone',function re(){if(!R||!R.S)return;if(F||R.busy)return void setTimeout(re,300);const c=R.S.cols;layout(keep());if(R.S.cols!==c){R.b.pc=null;R.ckey=null;countSoon()}});
 const ro=new ResizeObserver(()=>{if(R&&R.S)layout(keep())});ro.observe(page);
 
-/* ---------- le livre animé ----------
-   Il part exactement de sa place (même perspective que sur l'étagère, calée à l'écran) et arrive exactement sur le livre ouvert du lecteur : aucun saut, ni au départ ni à l'arrivée.
-   Les trajets sont calculés point par point sur une courbe sans à-coup, puis confiés à la carte graphique. */
+/* ---------- le livre en 3D ----------
+   Un vrai volume dessiné par la carte graphique : plats, dos, deux blocs de pages reliés au dos, feuilles souples, lumière et ombres.
+   Il part exactement de sa place sur l'étagère, s'ouvre à l'endroit du marque-page, puis s'aplatit exactement sur les pages du lecteur. */
 let opening=false;
 const canAnim=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!document.body.animate;
 const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(6*t-15)+10)},mix=(a,b,t)=>a+(b-a)*t;
@@ -2035,85 +2014,170 @@ const tick=()=>new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r
 const FANG=20,mid=r=>[r.left+r.width/2,r.top+r.height/2];
 const srcOf=id=>[...document.querySelectorAll('#shelf .pv[data-b]')].find(p=>p.dataset.b===id);
 const hidePv=(p,on)=>{if(p)p.style.visibility=on?'hidden':''};
-/* copie de la double page affichée (n : numéro de la page à montrer, moitié gauche ou droite) */
-function pageHost(half){const S=R.S,two=R.two,W=page.clientWidth,H=page.clientHeight,el=document.createElement('div'),h=document.createElement('div');el.className='op-host';
-  h.className=page.className;h.style.cssText=page.style.cssText+`;position:absolute;top:0;left:${half==='r'&&two?-W/2:0}px;width:${W}px;height:${H}px`;
-  const sr=h.attachShadow({mode:'open'}),st=document.createElement('style'),g=document.createElement('x-st'),w=S.L[0].cloneNode(true);st.textContent=RCSS;w.className='on';w.style.cssText='';g.appendChild(w);sr.append(S.st.cloneNode(true),st,g);el.appendChild(h);return el}
-function opBook(b){
-  const G=bookGeo(b),tw=G.two?G.W/2:G.W,th=G.H,x0=G.l+(G.two?tw:0),d=Math.max(6,thick(b)*tw),ov=document.createElement('div');ov.className='opening';
-  ov.style.cssText=`--paper:${PAPER[theme]};--rink:${INK[theme]};--ink:${INK[theme]}`;
-  ov.innerHTML=`<div class="op-dim"></div><div class="op-mv" style="left:${x0}px;top:${G.t}px;width:${tw}px;height:${th}px;--d:${d}px;--tw:${tw}px;--sw:${tw/5}px;--tint:${b.tint||tintOfGen(b)}"><div class="op-cam" style="perspective:${7*tw}px"><div class="op-book">
-    <span class="op-back"></span><span class="op-spine"></span><span class="op-side"></span><div class="op-pg"></div><span class="op-sh"></span>
-    <div class="op-cv" style="transform:translateZ(${(d*.5).toFixed(2)}px)">${coverHTML(b)}<span class="gl"></span><span class="op-in"></span></div></div></div></div>${theme==='lamp'?'<div class="op-lit"></div>':''}`;
-  document.body.appendChild(ov);const q=c=>ov.querySelector(c);
-  const O={ov,G,tw,th,d,mv:q('.op-mv'),bk:q('.op-book'),cv:q('.op-cv'),pg:q('.op-pg'),sh:q('.op-sh'),dim:q('.op-dim'),inn:q('.op-in')};O.sh.style.opacity=0;
-  O.tr=(x,y,ln,sx,sy)=>`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${ln.toFixed(4)}rad) scale(${sx.toFixed(5)},${sy.toFixed(5)})`;
-  O.tb=(ry,rx,z)=>`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${z.toFixed(2)}px)`;
-  O.at=t=>{O.mv.style.transform=O.pm(t);O.bk.style.transform=O.pb(t)};
-  O.fly=(back,o)=>{const f=x=>back?1-x:x;O.mv.animate(kfs(60,x=>({transform:O.pm(f(x))})),o);return O.bk.animate(kfs(60,x=>({transform:O.pb(f(x))})),o)};
-  O.cvT=a=>`translateZ(${(d*.5).toFixed(2)}px) rotateY(${a.toFixed(2)}deg)`;
-  return O}
-/* cale le livre animé sur un livre de l'étagère (fr = sa couverture) */
-function fit(O,fr,ang){const r=fr.getBoundingClientRect(),ln=+fr.closest('.lean')?.dataset.ln||0,c=mid(r),im=O.cv.firstElementChild,p={x:c[0]-innerWidth/2,y:c[1]-innerHeight/2,ln,sx:r.height/O.th*(O.th/1.5)/O.tw,sy:r.height/O.th};
-  for(let i=0;i<5;i++){O.mv.style.transform=O.tr(p.x,p.y,ln,p.sx,p.sy);O.bk.style.transform=O.tb(ang,0,0);const o=im.getBoundingClientRect(),m=mid(o);p.x+=c[0]-m[0];p.y+=c[1]-m[1];const kx=r.width/o.width,ky=r.height/o.height;if(ln){const k=(kx+ky)/2;p.sx*=k;p.sy*=k}else{p.sx*=kx;p.sy*=ky}}
-  /* t = 0 : sur l'étagère, fermé ; t = 1 : ouvert à plat, sur les pages du lecteur */
-  O.pm=t=>{const e=sm(t),m=sm((t-.04)/.96);
-    return O.tr(mix(p.x,0,m)-(O.G.two?O.tw*.5*sm(t/.6)*(1-sm((t-.42)/.58)):0),mix(p.y,0,m)-O.th*.035*Math.sin(Math.PI*e),ln*(1-sm(t/.5)),mix(p.sx,1,e),mix(p.sy,1,e))};
-  O.pb=t=>{const e=sm(t);return O.tb(ang*(1-sm(t/.82)),4*Math.sin(Math.PI*e),-O.d/2*e)};
-  return p}
-/* feuille souple n° k : la page part de la charnière, son bord libre suit avec un temps de retard */
-function leaf(O,k,N,title){const f=j=>`<b style="--j:${j}">${title?`<span class="op-ti" style="left:calc(var(--sw)*${-j})">${title}</span>`:''}<i></i></b><b class="k" style="--j:${j}"><i></i></b>`,el=document.createElement('div');el.className='op-leaf';
-  el.innerHTML=[0,1,2,3,4].map(j=>`<div class="s">${f(j)}`).join('')+'</div>'.repeat(5);const z0=O.d*.5-1.7+(N-k)*.4,z1=O.d*.5+1+k*.4;
-  el.style.transform=`translateZ(${z0.toFixed(2)}px)`;O.bk.insertBefore(el,O.cv);const S=[...el.querySelectorAll('.s')];
-  return {el,go(delay,dur){const o={duration:dur,delay,fill:'both'};const A=el.animate(kfs(30,t=>{const e=sm(t);return {transform:`translateZ(${mix(z0,z1,e).toFixed(2)}px) rotateY(${(-180*e).toFixed(2)}deg)`}}),o);
-    for(const n of S.slice(1))n.animate(kfs(30,t=>({transform:`rotateY(${(13*Math.sin(Math.PI*sm(t))).toFixed(2)}deg)`})),o);
-    el.querySelectorAll('b i').forEach(n=>n.animate(kfs(12,t=>({opacity:Math.sin(Math.PI*sm(t)).toFixed(3)})),o));return A}}}
+/* la double page affichée, redessinée mot à mot dans une image (texte, illustrations, papier, creux de la reliure) */
+let grainIm=null;{const m=getComputedStyle(document.documentElement).getPropertyValue('--grain').match(/url\(["']?([^"')]+)/);if(m){grainIm=new Image();grainIm.src=m[1]}}
+const texR=()=>Math.min(2,devicePixelRatio||1);
+function blank(w,h){const r=texR(),c=document.createElement('canvas');c.width=Math.max(2,Math.round(w*r));c.height=Math.max(2,Math.round(h*r));const x=c.getContext('2d');x.scale(r,r);x.fillStyle=PAPER[theme];x.fillRect(0,0,w,h);if(grainIm?.complete&&grainIm.naturalWidth){x.fillStyle=x.createPattern(grainIm,'repeat');x.fillRect(0,0,w,h)}return [c,x]}
+function paintSpread(){
+  const W=page.clientWidth,H=page.clientHeight,[c,x]=blank(W,H),o=page.getBoundingClientRect(),S=R.S,box=S.L[0].querySelector('x-tx').getBoundingClientRect(),rg=document.createRange(),vis=r=>r.width>.5&&r.right>box.left+1&&r.left<box.right-1&&r.bottom>box.top&&r.top<box.bottom;
+  try{x.save();x.beginPath();x.rect(box.left-o.left-6,box.top-o.top,box.width+12,box.height);x.clip();x.textBaseline='alphabetic';let lastF='',asc=0,desc=0;
+    const put=(t,r)=>{x.fillText(t,r.left-o.left,r.top-o.top+(r.height-asc-desc)/2+asc)};
+    for(const n of atoms(S)){
+      if(n.nodeType!==3){const im=n.localName==='svg'?n.querySelector('image'):n,r=n.getBoundingClientRect();if(!im||!vis(r))continue;let src=im;if(im.localName==='image'){src=new Image();src.src=im.getAttribute('href')||im.getAttributeNS('http://www.w3.org/1999/xlink','href');if(!src.complete)continue}try{const k=Math.min(r.width/src.naturalWidth,r.height/src.naturalHeight),w=src.naturalWidth*k,h=src.naturalHeight*k;x.drawImage(src,r.left-o.left+(r.width-w)/2,r.top-o.top+(r.height-h)/2,w,h)}catch(e){}continue}
+      rg.selectNodeContents(n);if(![...rg.getClientRects()].some(vis))continue;
+      const cs=getComputedStyle(n.parentNode),f=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;if(f!==lastF){x.font=lastF=f;const m=x.measureText('Hg');asc=m.fontBoundingBoxAscent||parseFloat(cs.fontSize)*.9;desc=m.fontBoundingBoxDescent||parseFloat(cs.fontSize)*.25}
+      x.fillStyle=cs.color;const up=cs.textTransform==='uppercase';
+      for(const m of n.data.matchAll(/\S+/g)){const a=m.index,b=a+m[0].length;rg.setStart(n,a);rg.setEnd(n,b);const q=[...rg.getClientRects()].filter(r=>r.width>.2),T=up?m[0].toUpperCase():m[0];if(!q.some(vis))continue;
+        if(q.length<2){put(T,q[0]);continue}
+        /* mot coupé en fin de ligne */
+        let k=a+1;for(;k<b;k++){rg.setStart(n,k);rg.setEnd(n,k+1);const r=rg.getClientRects()[0];if(r&&Math.abs(r.top-q[0].top)>2)break}const l=T.slice(0,k-a);put(l+(/[-‐–—]$/.test(l)?'':'-'),q[0]);put(T.slice(k-a),q[q.length-1])}}
+    x.restore()}catch(e){x.restore()}
+  const two=R.two,g=x.createLinearGradient(0,0,W,0),L=two?[[0,.06],[.025,0],[.45,.02],[.48,.07],[.496,.17],[.5,.26],[.505,.13],[.524,.05],[.55,.015],[.6,0],[.975,0],[1,.06]]:[[0,.2],[.02,.07],[.06,.015],[.1,0],[.97,0],[1,.06]];
+  for(const [p,a] of L)g.addColorStop(p,`rgba(50,28,8,${a})`);x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(!two)return {r:c,l:blank(W,H)[0]};
+  const cut=k=>{const d=document.createElement('canvas');d.width=c.width/2|0;d.height=c.height;d.getContext('2d').drawImage(c,k*(c.width-d.width),0,d.width,d.height,0,0,d.width,d.height);return d};return {l:cut(0),r:cut(1)}}
+function titleTex(b,w,h){const [c,x]=blank(w,h);x.fillStyle=INK[theme];x.textAlign='center';const fz=Math.min(w*.085,54);x.font=`600 ${fz}px Fraunces,Georgia,serif`;const ln=[];let l='';for(const m of b.title.split(/\s+/)){const t=l?l+' '+m:m;if(l&&x.measureText(t).width>w*.74){ln.push(l);l=m}else l=t}ln.push(l);
+  let y=h*.42-(ln.length-1)*fz*.55;for(const t of ln){x.fillText(t,w/2,y);y+=fz*1.12}x.globalAlpha=.35;x.fillRect(w*.41,y-fz*.35,w*.18,1);x.globalAlpha=.75;x.font=`400 ${fz*.52}px Literata,Georgia,serif`;x.fillText(b.author||'',w/2,y+fz*.7,w*.8);return c}
+async function coverTex(b){const c=document.createElement('canvas');c.width=640;c.height=960;const x=c.getContext('2d');let ok=false;if(b.cover&&!b.badCover)try{coverHTML(b);const im=new Image();im.src=covers.get(b.id);await im.decode();x.drawImage(im,0,0,640,960);ok=true}catch(e){}
+  if(!ok){const h=hue(b.title),g=x.createLinearGradient(0,0,500,960);g.addColorStop(0,`hsl(${h},45%,34%)`);g.addColorStop(1,`hsl(${(h+40)%360},50%,18%)`);x.fillStyle=g;x.fillRect(0,0,640,960);x.fillStyle='#fff';x.font='600 64px Fraunces,Georgia,serif';let y=150,l='';for(const m of (b.title+' ').split(' ')){if(l&&(!m||x.measureText(l+' '+m).width>520)){x.fillText(l,60,y);y+=74;l=m}else l=l?l+' '+m:m}}
+  const g=x.createLinearGradient(0,0,640,0);for(const [p,a] of [[0,.3],[.02,.04],[.045,.26],[.065,.02],[1,0]])g.addColorStop(p,`rgba(0,0,0,${a})`);x.fillStyle=g;x.fillRect(0,0,640,960);return c}
+async function markTex(){try{const im=new Image(),c=document.createElement('canvas'),x=c.getContext('2d');if(bmStyle==='photo'&&photoURL){im.src=photoURL;await im.decode();c.width=162;c.height=506;x.drawImage(im,0,0,162,506);return c}
+  const v=bmReaderSVG(bmStyle),[,w,h]=v.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);im.src='data:image/svg+xml,'+encodeURIComponent(v.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ').replace(/width="[\d.]+" height="[\d.]+"/,`width="${w*3}" height="${h*3}"`));await im.decode();c.width=w*3;c.height=h*3;x.drawImage(im,0,0,c.width,c.height);return c}catch(e){return null}}
+const rgbOf=css=>{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.fillStyle=css;x.fillRect(0,0,1,1);return [...x.getImageData(0,0,1,1).data].slice(0,3).map(v=>v/255)};
+
+/* moteur : une seule surface de dessin, gardée d'une fois sur l'autre */
+let G3=null;
+function gl3(){
+  if(G3)return G3.gl.isContextLost()?null:G3;
+  const cv=document.createElement('canvas');cv.id='gl3';const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});if(!gl)return null;
+  const vs=`attribute vec3 p;attribute vec3 n;attribute vec4 a;uniform vec3 C;uniform vec2 O,T,V;uniform vec4 A,Q;uniform float P;varying vec3 N,E;varying vec4 K;
+vec3 rot(vec3 v){v=vec3(v.x*Q.z+v.z*Q.w,v.y,-v.x*Q.w+v.z*Q.z);return vec3(v.x,v.y*Q.x-v.z*Q.y,v.y*Q.y+v.z*Q.x);}
+void main(){vec3 e=rot(p-C);N=rot(n);E=vec3(O,P)-e;K=a;float w=max(.05,(P-e.z)/P);vec2 q=O+(e.xy-O)/w,s=vec2(A.x*q.x+A.y*q.y,A.z*q.x+A.w*q.y)+T;gl_Position=vec4((s.x/V.x*2.-1.)*w,(1.-s.y/V.y*2.)*w,1.25*w-1.,w);}`;
+  /* a = (u, v, matière, donnée) ; matières : 0 page (recto / verso), 1 couverture imprimée, 2 carton teinté, 3 chant des pages, 4 ombre au sol, 5 contreplat, 6 ruban */
+  const fs=`precision highp float;varying vec3 N,E;varying vec4 K;uniform sampler2D F,B;uniform vec3 tint,paper;uniform vec4 sh;uniform float lit,al,glo,env;
+float h(float x){return fract(sin(x*127.1)*43758.5);}
+void main(){vec3 n=normalize(N),v=normalize(E);float fr=dot(n,v)<0.?-1.:1.;n*=fr;vec3 L=normalize(vec3(-.42,-.55,.85));float d=max(dot(n,L),0.)/L.z,m=K.z;vec3 c;float sp=0.;
+if(m>3.5&&m<4.5){vec2 q=abs(K.xy-.5)*2.;float f=(1.-smoothstep(.55,1.,q.x))*(1.-smoothstep(.55,1.,q.y));gl_FragColor=vec4(0.,0.,0.,f*f*al);return;}
+if(m<.5){c=fr>0.?texture2D(F,K.xy).rgb:texture2D(B,vec2(1.-K.x,K.y)).rgb;float g=K.x;d*=1.-.34*exp(-g*16.)*lit;if(K.w>.5){float z=smoothstep(sh.x+sh.y,sh.x-sh.y,g)*sh.z;d*=1.-z;}else if(K.w<-.5){float z=smoothstep(sh.w+.25,sh.w-.25,g)*.3;d*=1.-z*lit;}d=mix(d,1.,.4);d=min(d,1.);}
+else if(m<1.5){c=texture2D(F,K.xy).rgb;sp=glo;}
+else if(m<2.5){c=tint;sp=glo*.6;}
+else if(m<3.5){float i=floor(K.w*170.),j=floor(K.w*61.);c=paper*(.86+.12*h(i)-.09*h(j+7.))*(.8+.2*smoothstep(0.,.12,K.x));d=mix(d,1.,.5);}
+else if(m<5.5){c=paper*.95;d*=1.-.3*exp(-K.x*12.);}
+else{vec4 t=texture2D(F,K.xy);if(t.a<.5)discard;c=t.rgb/t.a;}
+float q=mix(1.,.34+.66*d,lit);q=min(q,1.08);c*=vec3(pow(q,.82),q,pow(q,1.22));c+=sp*lit*pow(max(dot(n,normalize(L+v)),0.),28.);c*=env;gl_FragColor=vec4(c,1.);}`;
+  const mk=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();try{gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs))}catch(e){console.warn(e);return null}
+  gl.linkProgram(pr);gl.useProgram(pr);const U={};for(const k of ['C','O','T','V','A','Q','P','F','B','tint','paper','sh','lit','al','glo','env'])U[k]=gl.getUniformLocation(pr,k);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);[['p',3,0],['n',3,12],['a',4,24]].forEach(([k,c,o])=>{const l=gl.getAttribLocation(pr,k);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,gl.FLOAT,false,40,o)});
+  gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1i(U.F,0);gl.uniform1i(U.B,1);
+  return G3={gl,cv,U,buf:new Float32Array(10*60000)}}
+setTimeout(()=>{if(canAnim()&&!opening)try{gl3()}catch(e){}},2500);
+
+const SI=a=>{let s=0;const n=12;for(let i=0;i<n;i++){const u=(i+.5)/n*a;s+=Math.sin(u)/u}return s*a/n};
+/* construit le livre pour un état donné et le dessine */
+function book3(b,X){
+  const g=gl3();if(!g)return null;const {gl,cv,U,buf}=g,geo=bookGeo(b),two=geo.two,w=two?geo.W/2:geo.W,h=geo.H,rel=fmtS(b)==='relie',T=Math.max(.05,thick(b))*w,tc=(rel?.022:.008)*w,ov=rel?.022*w:.003*w,NS=26,NJ=6;
+  const r=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*r;cv.height=innerHeight*r;gl.viewport(0,0,cv.width,cv.height);
+  const tex=(c,fm=gl.RGB)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,fm===gl.RGBA);gl.texImage2D(gl.TEXTURE_2D,0,fm,fm,gl.UNSIGNED_BYTE,c);for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+  const tx={};for(const k in X)if(X[k])tx[k]=tex(X[k],k==='m'?gl.RGBA:gl.RGB);const mw=X.m?X.m.width/3*1.35*Math.min(1.3,w/520):0,mh=X.m?X.m.height/3*1.35*Math.min(1.3,w/520):0;
+  const tint=rgbOf(b.tint||tintOfGen(b)),pap=rgbOf(PAPER[theme]);let n=0,bat=[];
+  const V=(x,y,z,nx,ny,nz,u,v,m,k)=>{const o=n*10;buf[o]=x;buf[o+1]=y;buf[o+2]=z;buf[o+3]=nx;buf[o+4]=ny;buf[o+5]=nz;buf[o+6]=u;buf[o+7]=v;buf[o+8]=m;buf[o+9]=k;n++};
+  /* surface tendue le long de la hauteur, à partir d'un profil [x,z] */
+  const sheet=(c,m,k,y0,y1)=>{const L=c.length;for(let i=0;i<L-1;i++){const P=c[i],Q=c[i+1],q=j=>{const a=c[Math.max(0,j-1)],e=c[Math.min(L-1,j+1)],dx=e[0]-a[0],dz=e[1]-a[1],l=Math.hypot(dx,dz)||1;return [-dz/l,dx/l]},A=q(i),B=q(i+1),u=i/(L-1),v=(i+1)/(L-1);
+    V(P[0],y0,P[1],A[0],0,A[1],u,0,m,k);V(Q[0],y0,Q[1],B[0],0,B[1],v,0,m,k);V(P[0],y1,P[1],A[0],0,A[1],u,1,m,k);V(P[0],y1,P[1],A[0],0,A[1],u,1,m,k);V(Q[0],y0,Q[1],B[0],0,B[1],v,0,m,k);V(Q[0],y1,Q[1],B[0],0,B[1],v,1,m,k)}};
+  const quad=(P,nn,uv,m,k)=>{for(const i of [0,1,2,2,1,3])V(P[i][0],P[i][1],P[i][2],nn[0],nn[1],nn[2],uv[i][0],uv[i][1],m,k)};
+  const batch=(f,F,B)=>{const s=n;f();bat.push([s,n-s,F,B])};
+  const UV=[[0,0],[1,0],[0,1],[1,1]];
+  /* profil d'une feuille reliée : elle quitte le dos à angle droit, puis se couche ; longueur constante */
+  const prof=(rx,rz,a0,a1,lam,bend=0)=>{const c=[[rx,rz]],N=NS;let x=rx,z=rz,s=0;for(let i=1;i<=N;i++){const t=(i/N)**1.5,ds=t-s,K=12;for(let q=0;q<K/4;q++){const u=s+ds*(q+.5)/(K/4),al=a1+(a0-a1)*Math.exp(-u*w/lam)+bend*u*u;x+=Math.cos(al)*w*ds/(K/4);z+=Math.sin(al)*w*ds/(K/4)}s=t;c.push([x,z])}return c};
+  const US=Array.from({length:NS+1},(_,i)=>(i/NS)**1.5);
+  /* st : {th angle d'ouverture, pr part lue, fl aplatissement, sh feuilles volantes [angle, sens], rb ruban} */
+  function draw(ps,st){
+    n=0;bat=[];const {th,pr,fl}=st,hf=th/2,Tl=Math.max(.012*w,T*pr),Tr=Math.max(.012*w,T-Tl),TT=Tl+Tr,dx=-Math.sin(hf),dz=Math.cos(hf),Hx=dx*TT,Hz=dz*TT,ct=Math.cos(th),sn=Math.sin(th),gx=dx*Tr,gz=dz*Tr;
+    const lam=q=>Math.max(.004*w,q*(1-Math.cos(hf))/Math.max(.02,SI(Math.max(.02,hf))));
+    const R1=j=>prof(dx*Tr*j,dz*Tr*j,hf,0,lam(Tr*j)),L1=j=>prof(Hx-dx*Tl*j,Hz-dz*Tl*j,hf,th,lam(Tl*j));
+    const flat=(c,sg,up)=>fl?c.map(([x,z],i)=>[mix(x,gx+sg*US[i]*w,fl),mix(z,up,fl)]):c;
+    const uvS=(c,m,k,y0,y1)=>{const s=n;sheet(c,m,k,y0,y1);for(let q=s;q<n;q++){const o=q*10+6;buf[o]=Math.pow(buf[o],1.5)}};
+    /* ombre portée du livre */
+    const ex=Math.min(Hx+ct*w,Hx,0),sm0=.1*w;batch(()=>{const x0=ex-sm0,x1=w+sm0*1.6,y0=-sm0*.6,y1=h+sm0*2.1,z=-tc-.05*w;quad([[x0,y0,z],[x1,y0,z],[x0,y1,z],[x1,y1,z]],[0,0,1],UV,4,0)});
+    /* plats et dos */
+    const slab=(ox,oz,c,s,len,m,top)=>{const nx=s,nz=-c,A=[ox,oz],B=[ox+c*len,oz+s*len],y0=-ov,y1=h+ov,o=k=>[k[0]-nx*tc,k[1]-nz*tc],Ao=o(A),Bo=o(B);
+      batch(()=>{quad([[Ao[0],y0,Ao[1]],[Bo[0],y0,Bo[1]],[Ao[0],y1,Ao[1]],[Bo[0],y1,Bo[1]]],[-nx,0,-nz],UV,m,0)},top);
+      batch(()=>{quad([[A[0],y0,A[1]],[B[0],y0,B[1]],[A[0],y1,A[1]],[B[0],y1,B[1]]],[nx,0,nz],UV,2,0);quad([[B[0],y0,B[1]],[Bo[0],y0,Bo[1]],[B[0],y1,B[1]],[Bo[0],y1,Bo[1]]],[c,0,s],UV,2,0);
+        for(const [y,ny] of [[y0,-1],[y1,1]])quad([[A[0],y,A[1]],[B[0],y,B[1]],[Ao[0],y,Ao[1]],[Bo[0],y,Bo[1]]],[0,ny,0],UV,2,0);
+        if(m!==9){const e=.0012*w,p=k=>[k[0]+nx*e,k[1]+nz*e],a=p(A),q=p([ox+c*w*.985,oz+s*w*.985]);if(len>w*.5)quad([[a[0],0,a[1]],[q[0],0,q[1]],[a[0],h,a[1]],[q[0],h,q[1]]],[nx,0,nz],UV,5,0)}})};
+    const zf=1-fl,dn=-.06*w*fl;/* aplati : les plats descendent sous les pages */
+    slab(Hx,Hz*zf+dn,ct,sn,w+ov,1,tx.c);
+    /* dos (légèrement galbé) et plat arrière */
+    batch(()=>{const c=[];for(let i=0;i<=8;i++){const t=i/8,b0=Math.sin(Math.PI*t)*TT*.09*(1-.6*th/Math.PI);c.push([Hx*(1-t)-Math.cos(hf)*(b0+tc),(Hz*(1-t))*zf+dn-Math.sin(hf)*(b0+tc)])}sheet(c,2,0,-ov,h+ov)});
+    batch(()=>{const x1=w+ov,a=dn,d=dn-tc;quad([[0,-ov,d],[x1,-ov,d],[0,h+ov,d],[x1,h+ov,d]],[0,0,-1],UV,2,0);quad([[0,-ov,a],[x1,-ov,a],[0,h+ov,a],[x1,h+ov,a]],[0,0,1],UV,2,0);quad([[x1,-ov,a],[x1,-ov,d],[x1,h+ov,a],[x1,h+ov,d]],[1,0,0],UV,2,0);for(const [y,ny] of [[-ov,-1],[h+ov,1]])quad([[0,y,a],[x1,y,a],[0,y,d],[x1,y,d]],[0,ny,0],UV,2,0)});
+    /* blocs de pages : chants (tête, queue, gouttière) puis page du dessus */
+    const block=(f,sg,F,B,k)=>{const C=[];for(let j=0;j<=NJ;j++)C.push(flat(f(Math.max(.02,j/NJ)),sg,-.004*w*(NJ-j)));
+      batch(()=>{for(let j=0;j<NJ;j++){const a=C[j],d=C[j+1],ja=j/NJ,jb=(j+1)/NJ,e=NS,P=a[e],Q=d[e];quad([[P[0],0,P[1]],[Q[0],0,Q[1]],[P[0],h,P[1]],[Q[0],h,Q[1]]],[sg>0?1:ct||-1,0,sg>0?0:sn],[[1,0],[1,0],[1,1],[1,1]],3,0);for(let q=n-6,o=[ja,jb,ja,ja,jb,jb],i=0;i<6;i++)buf[(q+i)*10+9]=o[i];
+        for(const [y,ny] of [[0,-1],[h,1]])for(let i=0;i<NS;i++){const W4=[a[i],a[i+1],d[i],d[i+1]],J=[ja,ja,jb,jb],u=[US[i],US[i+1],US[i],US[i+1]];for(const q of [0,1,2,2,1,3])V(W4[q][0],y,W4[q][1],0,ny,0,u[q],0,3,J[q])}}});
+      batch(()=>uvS(C[NJ],0,k,0,h),F,B);return C[NJ]};
+    block(R1,1,tx.r,tx.r,1);block(L1,-1,tx.l,tx.l,-1);
+    /* feuilles volantes */
+    let tipX=-9,tipZ=0,tipL=-9;
+    st.sh.forEach((q,i)=>{const [ps1,dir]=q,f=th>.01?Math.min(1,ps1/th):0,la=mix(lam(Tr),lam(Tl),f),nn=st.sh.length,of=(.0016*w)*(f<.5?nn-i:i+1),c=flat(prof(gx,gz,hf,ps1,Math.max(la,.03*w*Math.sin(ps1)),-dir*1.05*Math.sin(ps1)*(f<1?1:0)),f>.5?-1:1,0).map(([x,z],i2)=>{const t=Math.min(1,US[i2]*12),a=ps1;return [x-Math.sin(a)*of*t*Math.cos(a)*0,z+of*t*zf+(fl?.001*w*(i+1)*fl:0)]});
+      const e=c[NS];if(ps1<th-.02||th<3.1){if((e[0]-gx)/w>tipX){tipX=(e[0]-gx)/w;tipZ=e[1]/w}tipL=Math.max(tipL,-(e[0]-gx)/w)}
+      batch(()=>uvS(c,0,0,0,h),i===0&&tx.t?tx.t:tx.r,tx.l)});
+    /* le marque-page, posé à la page : il dépasse un peu en haut */
+    if(st.rb>0&&tx.m){const c=R1(1),a=c[Math.round(NS*.88)],z=mix(a[1],0,fl)+.004*w,x0=gx+.8*w-mw/2,y0=mix(-1.2*mh-.75*h,-.028*h,st.rb);batch(()=>quad([[x0,y0,z],[x0+mw,y0,z],[x0,y0+mh,z],[x0+mw,y0+mh,z]],[0,0,1],UV,6,0),tx.m)}
+    /* ombre que la partie qui se rabat jette sur la page de droite */
+    const cx=(Hx+ct*w-gx)/w,cz=sn;const px=Math.max(cx,tipX),pen=.12+.45*Math.max(0,cz),sa=.5*(1-fl)*(1-smst(.55*Math.PI,.98*Math.PI,th));
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,n*10),gl.DYNAMIC_DRAW);
+    const c0=Math.cos(ps.rx),s0=Math.sin(ps.rx),c1=Math.cos(ps.ry),s1=Math.sin(ps.ry),cl=Math.cos(ps.ln),sl=Math.sin(ps.ln);
+    gl.uniform3f(U.C,ps.cx,h/2,ps.cz);gl.uniform2f(U.O,0,-.2*h);gl.uniform2f(U.T,ps.x,ps.y);gl.uniform2f(U.V,innerWidth,innerHeight);gl.uniform4f(U.A,cl*ps.sx,-sl*ps.sy,sl*ps.sx,cl*ps.sy);gl.uniform4f(U.Q,c0,s0,c1,s1);gl.uniform1f(U.P,ps.P);
+    gl.uniform3fv(U.tint,tint);gl.uniform3fv(U.paper,pap);gl.uniform4f(U.sh,px,pen,sa,tipL);gl.uniform1f(U.lit,1-fl);gl.uniform1f(U.env,ps.env??1);gl.uniform1f(U.al,ps.sh);gl.uniform1f(U.glo,rel?.12:.2);
+    bat.forEach(([s,c,F,B],i)=>{if(i===0){gl.enable(gl.BLEND);gl.depthMask(false)}if(F){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,F)}if(B){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B)}gl.drawArrays(gl.TRIANGLES,s,c);if(i===0){gl.disable(gl.BLEND);gl.depthMask(true)}});
+    return {gx}}
+  /* point du livre fermé → écran (même calcul que la carte graphique), pour le caler sur l'étagère */
+  const proj=(p,ps)=>{let [x,y,z]=[p[0]-ps.cx,p[1]-h/2,p[2]-ps.cz];const c1=Math.cos(ps.ry),s1=Math.sin(ps.ry);[x,z]=[x*c1+z*s1,-x*s1+z*c1];const k=ps.P/(ps.P-z),qx=x*k,qy=-.2*h+(y+.2*h)*k,cl=Math.cos(ps.ln),sl=Math.sin(ps.ln),X=qx*ps.sx,Y=qy*ps.sy;return [cl*X-sl*Y+ps.x,sl*X+cl*Y+ps.y]};
+  function fit(fr,ang){const r=fr.getBoundingClientRect(),c=mid(r),ln=+fr.closest('.lean')?.dataset.ln||0,ps={x:c[0],y:c[1],ln,sx:r.height/h*(h/1.5)/w,sy:r.height/h,P:7*w,ry:ang*Math.PI/180,rx:0,cx:w/2,cz:T/2,sh:0};
+    for(let i=0;i<7;i++){const q=[[0,-ov],[w+ov,-ov],[0,h+ov],[w+ov,h+ov]].map(([x,y])=>proj([x,y,T+tc],ps)),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),o={l:Math.min(...xs),r:Math.max(...xs),t:Math.min(...ys),b:Math.max(...ys)};ps.x+=c[0]-(o.l+o.r)/2;ps.y+=c[1]-(o.t+o.b)/2;const kx=r.width/(o.r-o.l),ky=r.height/(o.b-o.t);if(ln){const k=(kx+ky)/2;ps.sx*=k;ps.sy*=k}else{ps.sx*=kx;ps.sy*=ky}}return ps}
+  const end=()=>{for(const k in tx)gl.deleteTexture(tx[k])};
+  return {cv,draw,fit,end,w,h,T,geo,two}}
+const smst=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+/* trajets : étagère (A) → livre entier devant toi (M) → plein écran (Z) */
+function route(B,A,pr){
+  const {w,h,T,geo,two}=B,W=innerWidth,H=innerHeight,rd=Math.PI/180,sM=Math.min(W*.86/(2*w),H*.74/h),Tl=Math.max(.012*w,T*pr),gx=-Math.max(.012*w,T-Tl);
+  const M={x:W/2,y:H*.5,ln:0,sx:sM,sy:sM,P:3.4*w,ry:0,rx:30*rd,sh:.5},Z={x:geo.l+(two?w:0),y:geo.t+h/2,ln:0,sx:1,sy:1,P:3.4*w,ry:0,rx:0,sh:0};
+  const L=(a,b,t)=>Math.exp(mix(Math.log(a),Math.log(b),t));
+  return (u,z,th)=>{const o={},e=sm(u),q=sm(z);for(const k of ['x','y','ln','ry','rx','sh'])o[k]=mix(mix(A[k],M[k],e),Z[k],q);o.P=mix(mix(A.P,M.P,e),Z.P,q);for(const k of ['sx','sy'])o[k]=L(L(A[k],M[k],e),Z[k],q);
+    /* en route : le livre s'avance vers toi et pivote en douceur */
+    const a=Math.sin(Math.PI*e);o.y-=H*.03*a;o.ry+=-9*rd*a;const k=sm(th/Math.PI);o.cx=mix(w/2,gx,k);o.cz=T/2*(1-q);o.env=mix(amb==='dark'?.68:.9,1,sm(u*1.3));return o}}
+const run3=(ms,f)=>new Promise(r=>{let t0=0,last=0,cr=450;const T=n=>{if(!t0)t0=n;/* un à-coup du système ne fait pas sauter l'animation */if(last&&n-last>60&&cr>0){const k=Math.min(cr,n-last-34);t0+=k;cr-=k}last=n;const t=Math.min(1,(n-t0)/ms);try{f(t)}catch(e){console.warn(e);return r()}t<1?requestAnimationFrame(T):r()};requestAnimationFrame(T)});
+function stage3(){const ov=document.createElement('div');ov.className='opening';ov.innerHTML=`<div class="op-dim"></div>${theme==='lamp'?'<div class="op-lit"></div>':''}`;document.body.appendChild(ov);return ov}
 async function openAnim(b,t){
   if(!b||opening)return;const box=t.closest('.slot')||t.closest('#hero'),fr=box?.querySelector('.fr'),fan=!!t.closest('#fanV');
-  if(!fr||!canAnim()){closeFan(null,true);return openBook(b)}
-  opening=true;let go,O;const src=srcOf(b.id),rd=$('#reader');
+  if(!fr||!canAnim()||!gl3()){closeFan(null,true);return openBook(b)}
+  opening=true;const src=srcOf(b.id),rd=$('#reader'),pv=box.querySelector('.fr').closest('.pv');let ov,B;
   try{
-    O=opBook(b);const {ov,cv,sh,dim}=O,N=2;fit(O,fr,fan?-FANG:-ANG);
-    const L=[1,2].map(k=>leaf(O,k,N,k===1?`<h4>${esc(b.title)}</h4><hr><p>${esc(b.author||'')}</p>`:''));
-    /* posé, prêt à l'écran, exactement sur celui de l'étagère */
-    O.at(0);dim.style.opacity=0;await Promise.race([cv.querySelector('img')?.decode().catch(()=>{}),new Promise(r=>setTimeout(r,250))]);await tick();
-    hidePv(src,true);if(fan){box.style.visibility='hidden';box.querySelector('.pv').style.visibility='hidden';closeFan(b.id)}
-    rd.style.opacity=0;const load=openBook(b,new Promise(r=>go=r));load.catch(()=>{});
-    dim.animate([{opacity:0},{opacity:1}],{duration:600,fill:'both',easing:'ease-out'});
-    O.fly(false,{duration:960,fill:'both'});
-    sh.animate([{opacity:0},{opacity:.8,offset:.4},{opacity:0}],{duration:640,delay:380,fill:'both'});
-    await cv.animate(kfs(40,x=>({transform:O.cvT(-180*sm(x))})),{duration:660,delay:350,fill:'both'}).finished;
-    /* page de titre sous les yeux : c'est là que le chapitre se met en page */
-    go();await load;if(!R||rd.hidden)throw 0;
-    $('#reader').classList.add('calm');
-    let tx=null;if(R.two&&R.S){tx=document.createElement('div');tx.className='op-tx';tx.appendChild(pageHost('l'));L[N-1].el.appendChild(tx)}
-    await tick();
-    /* le vrai livre ouvert prend place dessous : la dernière feuille découvre la page où tu en étais */
-    rd.style.opacity='';ov.querySelector('.op-lit')?.animate([{opacity:0},{opacity:1}],{duration:160,fill:'both'});await Promise.all([rd.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'}).finished,dim.animate([{opacity:1},{opacity:0}],{duration:160,fill:'both'}).finished]);
-    for(const c of ['.op-pg','.op-sh','.op-back','.op-side','.op-spine'])ov.querySelector(c).style.display='none';
-    const A=L.map((l,k)=>l.go(k*140,580));tx?.animate([{opacity:0},{opacity:1}],{duration:80,delay:140+500,fill:'both'});
-    await Promise.all(A.map(a=>a.finished));await ov.animate([{opacity:1},{opacity:0}],{duration:tx?90:200,fill:'forwards'}).finished;
-  }catch(e){}finally{go?.();opening=false;rd.style.opacity='';O?.ov.remove();hidePv(src,false);if(R){readingBg(true);$('#reader').classList.remove('calm')}}
+    /* le doigt tire le livre : il se soulève pendant que ses pages se préparent */
+    const up=pv.querySelector('.bk3'),yw=fan?-FANG:-ANG,lift=up.animate([{transform:`rotateY(${yw}deg) translateY(0)`},{transform:`rotateY(${yw}deg) translateY(-3.5%)`}],{duration:240,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+    const im=coverTex(b);rd.style.opacity=0;await tick();await openBook(b);if(!R||!R.S)throw 0;
+    const pr=Math.max(0,Math.min(1,b.progress||0)),X=paintSpread();X.c=await im;const rd1=started(b)&&pr<.995;if(rd1)X.m=await markTex();if(!started(b)||pr<.02)X.t=titleTex(b,X.r.width/texR(),X.r.height/texR());
+    await lift.finished;B=book3(b,X);if(!B)throw 0;ov=stage3();ov.insertBefore(B.cv,ov.querySelector('.op-lit'));const dim=ov.querySelector('.op-dim');dim.style.opacity=0;
+    const A=B.fit(fr,yw),pose=route(B,A,pr),N=pr<.02?3:4,pi=Math.PI,at=t=>{const th=pi*sm((t-.2)/.42),sh=Array.from({length:N},(_,i)=>[Math.min(th,pi*sm((t-.27-i*.055)/.36)),1]),z=(t-.7)/.3;B.draw(pose(t/.46,z,th),{th,pr,fl:sm((t-.76)/.24),sh,rb:rd1?1-sm((t-.56)/.16):0});dim.style.opacity=sm(t/.3)};
+    at(0);await tick();hidePv(src,true);pv.style.visibility='hidden';if(fan){box.style.visibility='hidden';closeFan(b.id)}
+    await run3(1950,at);
+    /* le vrai lecteur est dessous, au même endroit */
+    rd.style.opacity='';const lt=ov.querySelector('.op-lit');if(lt)await lt.animate([{opacity:0},{opacity:1}],{duration:140,fill:'forwards'}).finished;await tick();
+    await ov.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}).finished;lift.cancel();
+  }catch(e){if(e)console.warn(e)}finally{opening=false;rd.style.opacity='';ov?.remove();B?.end();hidePv(src,false);pv.style.visibility='';for(const a of pv.querySelector('.bk3')?.getAnimations?.()||[])a.cancel();if(!$('#fanV').hidden)closeFan(null,true);if(R)readingBg(true)}
 }
-/* fermeture : marque-page posé, couverture qui se rabat, retour à sa place sur l'étagère */
+/* fermeture : recul, ruban posé, le livre se referme et retourne à sa place */
 async function closeAnim(id,done){
-  const b=R.b,rd=$('#reader'),O=opBook(b),{ov,cv,pg,dim,sh}=O;let mk=null,pv=null;
+  const b=R.b,rd=$('#reader');let B,ov,pv=null;
   try{
-    pg.appendChild(pageHost('r'));if(R.two){O.inn.classList.add('tx');O.inn.appendChild(pageHost('l'))}
-    if(!done&&started(b)){mk=document.createElement('div');mk.className='op-mk';mk.innerHTML=bmReaderSVG(bmStyle);mk.style.transform='translateY(-130%)';pg.appendChild(mk)}
-    dim.style.opacity=0;cv.style.transform=O.cvT(0);pv=srcOf(id);let fr=pv?.querySelector('.fr');const r=fr?.getBoundingClientRect();
-    if(!r||r.bottom<40||r.top>innerHeight-40||r.right<0||r.left>innerWidth)fr=null;
-    if(fr)fit(O,fr,-ANG);else{O.pm=t=>O.tr(0,(1-sm(t))*innerHeight*.12,0,mix(.35,1,sm(t)),mix(.35,1,sm(t)));O.pb=t=>O.tb(-ANG*(1-sm(t)),0,-O.d/2*sm(t))}
-    O.at(1);cv.style.transform=O.cvT(-180);const lt=ov.querySelector('.op-lit');if(lt)lt.style.opacity=1;await tick();
-    if(fr)hidePv(pv,true);dim.style.opacity='';ov.querySelector('.op-lit')?.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-in-out',fill:'both'});
-    rd.style.opacity=0;rd.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-in-out'});
-    mk?.animate([{transform:'translateY(-130%)'},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
-    const D=mk?200:40;cv.animate(kfs(40,x=>({transform:O.cvT(-180*(1-sm(x)))})),{duration:680,delay:D,fill:'both'});
-    sh.animate([{opacity:0},{opacity:.7,offset:.6},{opacity:0}],{duration:680,delay:D,fill:'both'});
-    dim.animate([{opacity:1},{opacity:0}],{duration:600,delay:D+520,easing:'ease-in-out',fill:'both'});
-    await O.fly(true,{duration:960,delay:D+260,fill:'both'}).finished;
-    hidePv(pv,false);await ov.animate([{opacity:1},{opacity:0}],{duration:fr?130:200,fill:'forwards'}).finished;
-  }catch(e){}finally{hidePv(pv,false);ov.remove()}
+    const X=paintSpread();X.c=await coverTex(b);if(!done&&started(b))X.m=await markTex();B=book3(b,X);if(!B)return;ov=stage3();ov.insertBefore(B.cv,ov.querySelector('.op-lit'));const dim=ov.querySelector('.op-dim'),lt=ov.querySelector('.op-lit');dim.style.opacity=1;if(lt)lt.style.opacity=1;
+    pv=srcOf(id);let fr=pv?.querySelector('.fr');const r=fr?.getBoundingClientRect();if(!r||r.bottom<40||r.top>innerHeight-40||r.right<0||r.left>innerWidth)fr=null;
+    const pr=Math.max(0,Math.min(1,b.progress||0)),A=fr?B.fit(fr,-ANG):{x:innerWidth/2,y:innerHeight*.6,ln:0,sx:.12,sy:.12,P:7*B.w,ry:-.6,rx:0,sh:0},pose=route(B,A,pr),pi=Math.PI,mk=!done&&started(b);
+    const at=t=>{const th=pi*(1-sm((t-.3)/.38)),sh=[0,1].map(i=>[Math.min(th,pi*(1-sm((t-.24+i*.03)/.36))),-1]),z=1-t/.3;B.draw(pose((1-t)/.46,z,th),{th,pr,fl:sm(1-t/.24),sh:sh.reverse(),rb:mk?sm((t-.06)/.2):0});dim.style.opacity=sm((1-t)/.35)};
+    at(0);await tick();rd.style.opacity=0;if(fr)hidePv(pv,true);lt?.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'});
+    await run3(1750,at);hidePv(pv,false);await ov.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).finished;
+  }catch(e){console.warn(e)}finally{hidePv(pv,false);ov?.remove();B?.end()}
 }
 
 /* ---------- saga ouverte : les tomes quittent l'étagère et se présentent devant le meuble ---------- */
