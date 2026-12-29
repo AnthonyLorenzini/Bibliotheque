@@ -1614,7 +1614,7 @@ function applyBM(){const m=$('#rmark');if(!m)return;m.className='bm-'+bmStyle;m.
    Tourner une page = plier le feuillet du dessus le long d'une ligne qui suit le doigt :
    la partie pliée est découpée, son verso est le reflet de cette partie, avec ombres et reflets. */
 const page=$('#page'),root=page.attachShadow({mode:'open'});
-let R=null,fs=+ls.get('fs',19),saveT=0,fontId=ls.get('font','orig'),fxMode=ls.get('fx','curl'),stage,pw,ush,fsc,F=null;
+let R=null,fs=+ls.get('fs',19),saveT=0,fontId=ls.get('font','orig'),fxMode=ls.get('fx','curl'),stage,pw,ush,fsc,fsh,F=null;
 /* thPref = choix (auto, jour, sépia, nuit) ; theme = ce qui est affiché. Auto suit l'ambiance de la pièce */
 let thPref=ls.get('theme',ls.get('night','0')==='1'?'night':'auto'),thInit=false;if(!ls.get('thA',null)){if(thPref==='day')thPref='auto';ls.set('thA','1');ls.set('theme',thPref)}if(!['auto','day','sepia','night'].includes(thPref)){thPref='auto';ls.set('theme',thPref)}
 let theme='day',lhId=ls.get('lh','n'),mgId=ls.get('mg','n'),cps=+ls.get('cps',0)||0;
@@ -1652,7 +1652,7 @@ function applyTheme(){theme=thPref==='auto'?(amb==='dark'?'lamp':'day'):PAPER[th
 applyTheme();thInit=true;applyBM();
 const RCSS=`:host{display:block;overflow:hidden}
 x-st,x-w,x-lay,x-tx,x-sh{display:block;position:absolute}
-x-st,x-w,x-lay,x-sh{inset:0}
+x-st,x-w,x-sh{inset:0}x-lay{left:0;top:0;width:var(--pgw);height:var(--pgh)}
 x-w,x-sh{visibility:hidden}x-w.on,x-sh.on{visibility:visible}
 x-lay{background:var(--grain),var(--paper);transform-origin:0 0}
 x-tx{top:var(--mt);bottom:var(--mb);left:var(--mx);right:var(--mx);overflow:hidden}
@@ -1660,7 +1660,15 @@ x-hl{position:absolute;inset:0;pointer-events:none}x-hl i{position:absolute;bord
 x-lay.paper{background:none}x-lay.paper i{position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--grain),var(--paper)}
 :host(.two) x-lay:not(.paper)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(60 35 10/.06),transparent 2.5%,transparent 36%,rgb(255 255 255/.1) 41%,rgb(60 35 10/.02) 45%,rgb(50 28 8/.07) 48%,rgb(45 24 6/.17) 49.6%,rgb(40 20 4/.26) 50%,rgb(45 24 6/.13) 50.5%,rgb(50 28 8/.05) 52.4%,rgb(60 35 10/.015) 55%,rgb(255 255 255/.1) 60%,transparent 65%,transparent 97.5%,rgb(60 35 10/.06))}
 :host(.one) x-lay:not(.paper)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(45 24 6/.2),rgb(50 28 8/.07) 2%,rgb(60 35 10/.015) 6%,transparent 10%,transparent 97%,rgb(60 35 10/.06))}
-x-sh{pointer-events:none}x-sh i{position:absolute;left:0;top:0;display:block;transform-origin:0 0}
+/* fluidité : chaque page affichée a son propre calque, dessiné une fois ; pendant le pli on ne change que transform et opacity,
+   que la puce graphique applique sans rien redessiner. Ne pas remettre ici de filter, de clip-path, ni de dégradé ou de taille recalculés à chaque image.
+   Le découpage le long du pli : .cut = grande boîte (overflow) tournée, dont un bord est le pli ; son contenu est tourné en sens inverse. */
+x-w.on>x-lay{will-change:transform}
+.cut{inset:auto;left:0;top:0;width:var(--cut);height:var(--cut);overflow:hidden;transform-origin:0 0;will-change:transform}
+x-sh{pointer-events:none}x-sh i{position:absolute;left:0;top:0;display:block;transform-origin:0 0;width:100px;height:100px}x-sh.on,x-sh.on i{will-change:transform,opacity}
+.ush i{background:linear-gradient(90deg,rgb(0 0 0/.3),rgb(0 0 0/.21) 4%,rgb(0 0 0/.12) 13%,rgb(0 0 0/.06) 28%,rgb(0 0 0/.025) 50%,rgb(0 0 0/.008) 75%,transparent)}
+.fsc i{background:linear-gradient(90deg,rgb(0 0 0/.2),rgb(0 0 0/.11) 3%,rgb(0 0 0/.04) 9%,rgb(255 255 255/.06) 16%,rgb(255 255 255/.13) 27%,rgb(255 255 255/.07) 42%,transparent 62%,rgb(0 0 0/.03) 86%,rgb(0 0 0/.08))}
+.fsh i{box-shadow:0 1px 2.5px rgb(0 0 0/.22),0 5px 18px rgb(0 0 0/.2)}
 .bk{all:initial;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block;height:100%!important;width:var(--w)!important;margin:0!important;padding:0!important;columns:var(--cw) auto!important;column-gap:var(--g)!important;column-fill:auto!important;font-family:Literata,Georgia,serif;font-size:var(--fs);line-height:var(--lh);color:var(--rink);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 :host(.ff) .bk,:host(.ff) .bk :not(code):not(pre):not(kbd):not(samp){font-family:var(--ff)!important}
 .bk p{margin:0 0 .2em;text-indent:1.3em;text-align:justify}.bk p,.bk li,.bk blockquote,.bk dd{line-height:var(--lh)!important}.bk h1,.bk h2,.bk h3{font-family:Fraunces,Georgia,serif;line-height:1.15;text-indent:0;break-after:avoid}
@@ -1677,8 +1685,8 @@ async function openBook(b,gate){
   /* gate : la mise en page, lourde, attend que la couverture soit ouverte */
   const zip=await JSZip.loadAsync(f);if(gate)await gate;
   R={b,zip,S:null,i:0,p:0,n:1,step:1,two:false,toc:[],counts:null,chars:null,last:null,hist:[],ht:0,anc:null};
-  root.innerHTML=`<style>${RCSS}</style><x-st><x-w class="pw"><x-lay class="paper"><i></i></x-lay></x-w><x-sh class="ush"><i></i></x-sh><x-sh class="fsc"><i></i></x-sh></x-st>`;
-  stage=root.querySelector('x-st');pw=root.querySelector('.pw');ush=root.querySelector('.ush');fsc=root.querySelector('.fsc');
+  root.innerHTML=`<style>${RCSS}</style><x-st><x-w class="pw"><x-lay class="paper"><i></i></x-lay></x-w><x-sh class="ush"><i></i></x-sh><x-sh class="fsh"><i></i></x-sh><x-sh class="fsc"><i></i></x-sh></x-st>`;
+  stage=root.querySelector('x-st');pw=root.querySelector('.pw');ush=root.querySelector('.ush');fsc=root.querySelector('.fsc');fsh=root.querySelector('.fsh');
   $('#rtitle').textContent=b.title;$('#reader').hidden=false;readingBg(true);$('#reader').classList.add('calm');$('#rset').hidden=true;$('#rnavV').hidden=true;document.body.style.overflow='hidden';
   useTypo({...TYPO(),...(b.rs||{})});rtLast=Date.now();if(!b.st&&!started(b))b.st=Date.now();
   try{R.toc=await readToc()}catch(e){R.toc=[]}
@@ -1718,7 +1726,7 @@ function bookGeo(b){const W=innerWidth,H=innerHeight;if(isPh())return {ph:true,t
 function setFrame(){const g=bookGeo(R.b),r=$('#reader');r.classList.toggle('ph',g.ph);r.classList.toggle('one',!g.two);const v={'--pl':g.l,'--pr':g.r,'--pt':g.t,'--pb':g.b,'--pe':g.e,'--bt':g.top+'px','--tint':R.b.tint||tintOfGen(R.b)};for(const k in v)r.style.setProperty(k,v[k]);return g}
 function setVars(){const geo=setFrame();
   const W=page.clientWidth,H=page.clientHeight,two=geo.two,mx=Math.round((two?Math.min(58,W*.042):W<600?Math.max(20,W*.06):Math.min(76,W*.08))*MG[mgId]),/* les barres se posent par-dessus le texte : aucune place perdue pour elles */mt=geo.ph?Math.round(Math.max(26,safeTop()+12)):34,mb=geo.ph?36:34,G=two?Math.round(60*Math.max(.7,MG[mgId])):40,tw=W-2*mx,cw=two?(tw-G)/2:tw;
-  const v={'--w':tw,'--h':H-mt-mb,'--cw':cw,'--g':G,'--fs':fs,'--mt':mt,'--mb':mb,'--mx':mx};for(const k in v)page.style.setProperty(k,v[k]+'px');page.style.setProperty('--lh',LH[lhId]);
+  const v={'--w':tw,'--h':H-mt-mb,'--cw':cw,'--g':G,'--fs':fs,'--mt':mt,'--mb':mb,'--mx':mx,'--pgw':W,'--pgh':H,'--cut':Math.ceil(2.2*Math.hypot(W,H))};for(const k in v)page.style.setProperty(k,v[k]+'px');page.style.setProperty('--lh',LH[lhId]);
   page.classList.toggle('two',two);page.classList.toggle('one',!two&&!geo.ph);R.two=two;R.step=tw+G;R.G=G;R.cw=cw;
 }
 /* nombre de pages = position réelle de la fin du texte (les colonnes vides en fin de chapitre ne comptent pas) */
@@ -1728,7 +1736,7 @@ function measure(S){const bk=S.L[0].querySelector('.bk'),bl=bk.getBoundingClient
   S.cols=Math.max(1,Math.floor((end-1)/col)+1);S.n=R.two?Math.ceil(S.cols/2):S.cols;paintHl(S)}
 function idle(){
   for(const w of stage.querySelectorAll('x-w')){const on=!!R.S&&w===R.S.L[0];w.className=w===pw?'pw':on?'on':'';w.style.cssText=on?'z-index:1':'';const l=w.firstElementChild;l.style.transform='';l.style.clipPath='';l.style.webkitClipPath=''}
-  ush.className='ush';fsc.className='fsc';
+  ush.className='ush';fsc.className='fsc';fsh.className='fsh';fsc.style.cssText=fsh.style.cssText='';
 }
 /* repère de lecture : le premier mot affiché (n° du morceau de texte ou d'image dans le chapitre, n° du caractère, nombre de morceaux).
    Quand la taille, la police ou l'orientation change, on revient à la page qui contient ce mot, et pas à un pourcentage du chapitre. */
@@ -1836,7 +1844,7 @@ async function prepFlip(dir){
   R.busy=true;
   try{
     if(dir>0){
-      if(S.p<S.n-1){ensureClones(S);await imgsReady(S,S.L.slice(1),600);const q=S.p+1;top=S.L[0];under=S.L[1];setPos(under,q);back=two?S.L[2]:pw;if(two)setPos(back,q);done=()=>show(q)}
+      if(S.p<S.n-1){ensureClones(S);await imgsReady(S,S.L.slice(1),600);const q=S.p+1;top=S.L[0];under=S.L[1];setPos(under,q);back=two?S.L[2]:pw;if(two)setPos(back,q);done=()=>{/* la page du dessous, déjà dessinée, devient la page courante : rien à redessiner */const [A,B]=S.L;A.at=S.at;S.at=B.at;S.L[0]=B;S.L[1]=A;show(q)}}
       else if(S.i<last){const N=await buildSet(S.i+1);if(!R||R.S!==S){dropSet(N);return null}setPos(N.L[0],0);if(two){ensureClones(N);await imgsReady(N,N.L.slice(1),600);setPos(N.L[1],0)}
         top=S.L[0];under=N.L[0];back=two?N.L[1]:pw;done=()=>{dropSet(S);R.S=N;show(0)};cancel=()=>dropSet(N)}
       else return null;
@@ -1849,42 +1857,39 @@ async function prepFlip(dir){
   }finally{R&&(R.busy=false)}
   const W=page.clientWidth,H=page.clientHeight,Sx=two?W/2:0,g={W,H,S:Sx,w:W-Sx};
   for(const w of stage.querySelectorAll('x-w')){w.classList.remove('on');w.style.zIndex=''}
-  under.className='on';under.style.zIndex=1;ush.className='ush on';ush.style.zIndex=2;top.className='on';top.style.zIndex=3;
-  back.className=(back===pw?'pw ':'')+'on';back.style.zIndex=4;fsc.className='fsc on';fsc.style.zIndex=5;
+  under.className='on';under.style.zIndex=1;ush.className='ush on';ush.style.zIndex=2;top.className='on cut';top.style.zIndex=3;
+  back.className=(back===pw?'pw ':'')+'on cut';fsh.className='fsh on cut';fsh.style.zIndex=4;fsh.firstElementChild.style.cssText=`width:${g.w}px;height:${H}px`;back.style.zIndex=5;fsc.className='fsc on cut';fsc.style.cssText=`z-index:6;width:${g.w}px;height:${H}px`;g.cut=Math.ceil(2.2*Math.hypot(W,H));
   const st={dir,g,top,under,back,done,cancel,goal:false,raf:0};F=st;return st;
 }
 function setCorner(st,cy){const {g}=st;st.C=[g.W,cy];st.C2=[2*g.S-g.W,cy]}
 /* le pli ne doit jamais franchir le dos du livre (bord gauche du feuillet) */
 function clampP(P,st){const {g,C}=st;for(let k=0;k<3;k++)for(const K of [[g.S,0],[g.S,g.H]]){const rc=Math.hypot(C[0]-K[0],C[1]-K[1]),dx=P[0]-K[0],dy=P[1]-K[1],d=Math.hypot(dx,dy);if(d>rc)P=[K[0]+dx/d*rc,K[1]+dy/d*rc]}return P}
-function half(poly,M,n,sg){const out=[],f=X=>sg*((X[0]-M[0])*n[0]+(X[1]-M[1])*n[1]);
-  for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],fa=f(A),fb=f(B);if(fa>=0)out.push(A);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t])}}return out}
-const poly=pts=>pts.length>2?`polygon(${pts.map(p=>`${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',')})`:'polygon(0 0,0 0,0 0)';
-const clip=(el,v)=>{el.style.clipPath=v;el.style.webkitClipPath=v};
+/* matrices CSS [a,b,c,d,e,f] : produit, inverse (rotations pures), application */
+const mul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+const inv=A=>[A[0],A[2],A[1],A[3],-(A[0]*A[4]+A[1]*A[5]),-(A[2]*A[4]+A[3]*A[5])];
+const tf=(el,A)=>{el.style.transform=`matrix(${A.map(x=>x.toFixed(5)).join()})`};
 function frame(st,P){
   const {g,C,top,back}=st;P=clampP(P,st);st.P=P;const tl=top.firstElementChild,bl=back.firstElementChild;
-  const dx=C[0]-P[0],dy=C[1]-P[1],L=Math.hypot(dx,dy);
-  if(L<.5){clip(tl,'');clip(bl,poly([]));ush.style.opacity=0;fsc.style.opacity=0;back.style.filter='';return}
-  const n=[dx/L,dy/L],M=[(C[0]+P[0])/2,(C[1]+P[1])/2],rect=[[0,0],[g.W,0],[g.W,g.H],[0,g.H]];
-  const folded=half(rect,M,n,1),kept=half(rect,M,n,-1);
-  clip(tl,poly(kept));
+  const dx=C[0]-P[0],dy=C[1]-P[1],L=Math.hypot(dx,dy),n=L<.5?[1,0]:[dx/L,dy/L],M=[(C[0]+P[0])/2,(C[1]+P[1])/2];
+  /* boîte dont le bord droit est le pli : elle garde le côté encore à plat, et c'est aussi là que se rabat le verso */
+  const B=g.cut,K=mul([n[0],n[1],-n[1],n[0],M[0],M[1]],[1,0,0,1,-B,-B/2]),Ki=inv(K);
   /* verso : reflet par le dos puis par le pli (deux symétries = une rotation, le texte n'est pas inversé) */
-  clip(bl,poly(folded.map(([x,y])=>[2*g.S-x,y])));
-  const a=-(1-2*n[0]*n[0]),b=2*n[0]*n[1],c=-2*n[0]*n[1],d=1-2*n[1]*n[1],md=2*(M[0]*n[0]+M[1]*n[1]);
-  const e=2*g.S*(1-2*n[0]*n[0])+md*n[0],f=2*g.S*(-2*n[0]*n[1])+md*n[1];
-  bl.style.transform=`matrix(${a},${b},${c},${d},${e},${f})`;
+  const md=2*(M[0]*n[0]+M[1]*n[1]),a=-(1-2*n[0]*n[0]),b=2*n[0]*n[1],V=[a,b,-b,a,-2*g.S*a+md*n[0],-2*g.S*b+md*n[1]],Vp=mul(V,[1,0,0,1,2*g.S-g.W,0]);
+  tf(top,K);tf(tl,Ki);tf(back,K);tf(bl,mul(Ki,V));
   const q=Math.min(1,L/(2*g.w)),s=Math.sin(Math.PI*q);
-  /* deux ombres sous le feuillet plié : un contact net le long de son bord + une pénombre large et légère */
-  back.style.filter=`drop-shadow(0 ${(.5+s).toFixed(1)}px ${(1+1.5*s).toFixed(1)}px rgb(0 0 0/${(.2*s).toFixed(3)})) drop-shadow(0 ${(2+4*s).toFixed(1)}px ${(6+14*s).toFixed(1)}px rgb(0 0 0/${(.16*s).toFixed(3)}))`;
-  const big=4*g.H+2*g.W,ang=Math.atan2(n[1],n[0]);
+  /* ombre sous le feuillet plié : celle, fixe, d'une page entière qui suit le verso, limitée au côté où il se rabat */
+  tf(fsh,K);fsh.style.opacity=s;tf(fsh.firstElementChild,mul(Ki,Vp));
+  const big=4*g.H+2*g.W,strip=(d,w)=>mul([d*n[0],d*n[1],-d*n[1],d*n[0],M[0],M[1]],[w/100,0,0,big/100,-1,-big/2]);/* -1 : l'ombre passe un peu sous le pli, sans liseré clair */
   /* ombre portée sur la page qui apparaît */
   const sw=Math.min(g.w*.45,24+L*.34),ui=ush.firstElementChild;ush.style.opacity=s;
-  ui.style.cssText=`width:${sw}px;height:${big}px;transform:translate(${M[0]}px,${M[1]}px) rotate(${ang}rad) translate(0,${-big/2}px);background:linear-gradient(90deg,rgb(0 0 0/.3),rgb(0 0 0/.21) 4%,rgb(0 0 0/.12) 13%,rgb(0 0 0/.06) 28%,rgb(0 0 0/.025) 50%,rgb(0 0 0/.008) 75%,transparent)`;
+  tf(ui,strip(1,sw));
   /* courbure du papier sur le verso : sombre au pli, reflet, bord légèrement ombré */
-  const k=L/2+2,fi=fsc.firstElementChild;clip(fsc,poly(folded.map(X=>{const t=2*((X[0]-M[0])*n[0]+(X[1]-M[1])*n[1]);return [X[0]-t*n[0],X[1]-t*n[1]]})));fsc.style.opacity=s;
-  fi.style.cssText=`width:${k}px;height:${big}px;transform:translate(${M[0]}px,${M[1]}px) rotate(${ang+Math.PI}rad) translate(0,${-big/2}px);background:linear-gradient(90deg,rgb(0 0 0/.2),rgb(0 0 0/.11) 3%,rgb(0 0 0/.04) 9%,rgb(255 255 255/.06) 16%,rgb(255 255 255/.13) 27%,rgb(255 255 255/.07) 42%,transparent 62%,rgb(0 0 0/.03) 86%,rgb(0 0 0/.08))`;
+  const k=L/2+2,fi=fsc.firstElementChild;tf(fsc,Vp);fsc.style.opacity=s;
+  tf(fi,mul(inv(Vp),strip(-1,k)));
 }
-function play(st,from,to,dur,lift,ease,after){cancelAnimationFrame(st.raf);const t0=performance.now();
-  const tick=now=>{const t=Math.min(1,(now-t0)/dur),e=ease(t);frame(st,[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e-lift*Math.sin(Math.PI*e)]);if(t<1)st.raf=requestAnimationFrame(tick);else after()};
+function play(st,from,to,dur,lift,ease,after){cancelAnimationFrame(st.raf);let t0=0,last=0;
+  /* le chrono part à la première image affichée ; un à-coup du système décale l'animation au lieu de la faire sauter */
+  const tick=now=>{if(!t0)t0=now;else if(now-last>50)t0+=now-last-17;last=now;const t=Math.min(1,(now-t0)/dur),e=ease(t);frame(st,[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e-lift*Math.sin(Math.PI*e)]);if(t<1)st.raf=requestAnimationFrame(tick);else after()};
   st.raf=requestAnimationFrame(tick)}
 function endFlip(st,ok){if(st.ended)return;st.ended=true;cancelAnimationFrame(st.raf);if(F===st)F=null;ok?st.done():st.cancel();idle()}
 function jump(dir){if(dir>0){if(R.p<R.n-1)show(R.p+1);else if(R.i<R.b.spine.length-1)chapter(R.i+1,0)}else{if(R.p>0)show(R.p-1);else if(R.i>0)chapter(R.i-1,1)}}
@@ -1914,7 +1919,7 @@ page.addEventListener('pointermove',e=>{
   if(!d.on){const dx=d.lx-d.x,dy=d.ly-d.y;if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy))return;d.on=true;d.dir=dx<0?1:-1;calm();try{page.setPointerCapture(e.pointerId)}catch(err){}
     if(reduced()){d.jump=true;return}
     prepFlip(d.dir).then(st=>{if(!st)return;d.st=st;const H=st.g.H,y=d.y-page.getBoundingClientRect().top;/* même pli quelle que soit la hauteur du doigt : par le coin le plus proche */setCorner(st,y<H/2?0:H);if(d.up)release(d);else frame(st,dragP(d))});return}
-  if(d.st&&!d.up)frame(d.st,dragP(d));
+  if(d.st&&!d.up)d.raf||=requestAnimationFrame(()=>{d.raf=0;if(!d.up&&!d.st.ended)frame(d.st,dragP(d))});
 });
 function pUp(e){const d=D;if(!d||e.pointerId!==d.id)return;D=null;if(!d.on)return;noTap=Date.now();d.up=true;d.cut=e.type==='pointercancel';if(d.jump)return turn(d.dir);if(d.st)release(d)}
 page.addEventListener('pointerup',pUp);page.addEventListener('pointercancel',pUp);
